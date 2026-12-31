@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PI-01 公共支持底座 · 界面原型</title>
+<style>
+:root{
+  --primary:#1677ff;--primary-l:#e6f4ff;--primary-d:#0958d9;
+  --ink:#1f1f1f;--sub:#595959;--muted:#8c8c8c;--line:#f0f0f0;--line-d:#d9d9d9;
+  --bg:#f5f7fa;--card:#fff;--ok:#52c41a;--ok-l:#f6ffed;--warn:#faad14;--warn-l:#fffbe6;
+  --danger:#ff4d4f;--danger-l:#fff2f0;--radius:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{font:13px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+
+/* ---- 顶部标签条（原型标识） ---- */
+.pbar{background:#1e3a8a;color:#fff;padding:8px 18px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.pbar .tag{display:inline-block;background:rgba(255,255,255,.16);border-radius:4px;padding:2px 8px;margin-right:8px;font-weight:600}
+.pbar a{color:#bfdbfe;text-decoration:none;margin-left:14px;font-weight:600}
+.pbar a:hover{color:#fff;text-decoration:underline}
+
+.app{display:flex;min-height:calc(100vh - 36px)}
+
+/* ---- 侧边栏 ---- */
+.side{width:212px;flex:0 0 212px;background:#001529;color:#fff;padding:14px 0}
+.logo{padding:0 18px 14px;font-size:15px;font-weight:700;letter-spacing:.5px;color:#fff;display:flex;align-items:center;gap:8px}
+.logo b{background:var(--primary);border-radius:4px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.menu{list-style:none;margin:0;padding:0}
+.menu>li{padding:9px 18px 9px 20px;font-size:13px;color:rgba(255,255,255,.68);cursor:pointer;border-left:3px solid transparent;display:flex;justify-content:space-between;align-items:center}
+.menu>li:hover{color:#fff;background:rgba(255,255,255,.06)}
+.menu>li.on{color:#fff;background:var(--primary);border-left-color:#fff;font-weight:600}
+.menu .cnt{font-size:11px;opacity:.65}
+
+/* ---- 主区 ---- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:11px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font-size:13px;color:var(--sub)}
+.crumb b{color:var(--ink);font-weight:600}
+.topright{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--sub)}
+.sel{border:1px solid var(--line-d);border-radius:var(--radius);padding:4px 9px;background:#fff;font-size:12.5px;color:var(--ink);cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-d);border-radius:14px;padding:3px 10px;font-size:12px;background:#fff}
+
+.page{display:none;padding:18px 22px 40px}
+.page.on{display:block}
+
+.hero{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.hero h2{margin:0 0 4px;font-size:16px}
+.hero p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.65;max-width:760px}
+.hero .acts{display:flex;gap:8px;flex:0 0 auto}
+
+.btn{border:1px solid var(--line-d);background:#fff;border-radius:var(--radius);padding:5px 13px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.pri:hover{background:var(--primary-d);color:#fff}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.card-h{padding:11px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card-h .t{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.card-h .t code{font-size:11px;color:var(--muted);font-weight:400;background:#fafafa;padding:1px 5px;border-radius:3px;border:1px solid var(--line)}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filters input,.filters select{border:1px solid var(--line-d);border-radius:var(--radius);padding:4px 9px;font-size:12.5px;outline:none;color:var(--ink);background:#fff}
+.filters input:focus,.filters select:focus{border-color:var(--primary)}
+
+/* ---- 表格 ---- */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#fafafa;font-weight:600;color:#262626;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fafcff}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:Consolas,"Courier New",monospace;font-size:12px}
+.sub{color:var(--muted);font-size:11.5px}
+
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;line-height:1.7;border:1px solid transparent;white-space:nowrap}
+.tag.ok{background:var(--ok-l);color:#389e0d;border-color:#b7eb8f}
+.tag.warn{background:var(--warn-l);color:#d48806;border-color:#ffe58f}
+.tag.gray{background:#fafafa;color:#8c8c8c;border-color:#f0f0f0}
+.tag.blue{background:var(--primary-l);color:var(--primary-d);border-color:#91caff}
+.tag.red{background:var(--danger-l);color:#cf1322;border-color:#ffa39e}
+.tag.purple{background:#f9f0ff;color:#531dab;border-color:#d3adf7}
+
+/* ---- 期间状态卡 ---- */
+.periods{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:16px}
+.pbox{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;text-align:center;position:relative}
+.pbox .m{font-size:12.5px;font-weight:600}
+.pbox .d{font-size:10.5px;color:var(--muted);margin-top:2px}
+.pbox .st{font-size:10.5px;margin-top:5px;font-weight:600}
+.pbox.on{border-color:var(--primary);background:var(--primary-l)}
+.pbox.closed{background:#fafafa}
+.pbox.closed .st{color:#8c8c8c}
+.pbox.open .st{color:var(--primary-d)}
+.pbox.lock .st{color:#cf1322}
+
+/* ---- 表单 ---- */
+.formgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:16px}
+.fld label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.fld label i{color:var(--danger);font-style:normal;margin-right:2px}
+.fld input,.fld select{border:1px solid var(--line-d);border-radius:var(--radius);padding:5px 9px;font-size:12.5px;width:100%;background:#fff;color:var(--ink)}
+.fld .hint{font-size:11px;color:var(--muted);margin-top:3px}
+
+.note{display:flex;gap:8px;background:#fffbe6;border:1px solid #ffe58f;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:#874d00;line-height:1.65}
+.note b{color:#614700}
+.note.blue{background:#f0f7ff;border-color:#91caff;color:#0b3d91}
+.note.red{background:#fff2f0;border-color:#ffccc7;color:#a8071a}
+
+.statrow{display:flex;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.stat{flex:1;min-width:140px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat .k{font-size:11.5px;color:var(--muted)}
+.stat .v{font-size:20px;font-weight:700;margin-top:3px}
+.stat .v small{font-size:12px;font-weight:400;color:var(--muted);margin-left:4px}
+</style>
+</head>
+<body>
+
+<div class="pbar">
+  <div><span class="tag">PI-01 · 界面原型</span>公共支持底座：公司 / 核算体系 / 会计政策 / 账簿 / 会计日历 / 币种汇率（对应 A1-03 · A1-04 · A1-06 · A1-07）</div>
+  <div>
+    <a href="业账一体化_原型覆盖矩阵.html">← 原型覆盖矩阵</a>
+    <a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a>
+    <a href="业账一体化_需求分析文档索引.html">文档索引</a>
+    <a href="index.html">主页</a>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="logo"><b>F</b> 业财一体化 · VoionFMS</div>
+    <ul class="menu" id="menu">
+      <li data-p="p1" class="on">公司档案<span class="cnt">4</span></li>
+      <li data-p="p2">核算体系与账簿<span class="cnt">4</span></li>
+      <li data-p="p3">会计日历与期间<span class="cnt">12</span></li>
+      <li data-p="p4">币种与汇率<span class="cnt">5</span></li>
+      <li data-p="p5">辅助核算维度<span class="cnt">5</span></li>
+      <li data-p="p6">编码规则<span class="cnt">6</span></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="crumb">基础设置 / <b id="crumbTxt">公司档案</b></div>
+      <div class="topright">
+        <span class="chip">账簿：CNVO-主账簿（LOCAL_GAAP）</span>
+        <select class="sel" title="界面语言（A2 多语言底座）">
+          <option>简体中文 zh-CN</option><option>English en-US</option>
+          <option>Tiếng Việt vi-VN</option><option>ไทย th-TH</option>
+          <option>Filipino fil-PH</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ============ P1 公司档案 ============ -->
+    <section class="page on" id="p1">
+      <div class="hero">
+        <div>
+          <h2>公司档案</h2>
+          <p>目标表 <code>t_bd_company</code>，由 ERP <code>company</code> 单向只读同步（A1-07）。公司是全部业务表的隔离维度，所有表带 <code>companyid</code>；本页只做只读展示与人工补录目标字段，不允许改 ERP 源值。</p>
+        </div>
+        <div class="acts">
+          <button class="btn">同步日志</button>
+          <button class="btn pri">新增公司（备用）</button>
+        </div>
+      </div>
+      <div class="note blue">
+        <div><b>同步口径：</b>按 <code>erpSourceId</code> 幂等 UPSERT；<code>companyid</code> 超 10 位进异常池不截断（ERP 各处宽度为 4 / 10 / 14 / 20，见 A1-07 坑 3）。</div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="t">公司列表 <code>t_bd_company</code></div>
+          <div class="filters">
+            <input placeholder="搜索公司代号 / 名称">
+            <select><option>全部状态</option><option>启用</option><option>停用</option></select>
+          </div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th>companyid</th><th>公司名称</th><th>国家/地区</th><th>本位币</th><th>税号</th>
+              <th>来源</th><th>最近同步</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td class="mono">CNVO</td><td>华南运营中心（示例）</td><td>CN</td><td class="mono">CNY</td>
+                <td class="mono">9144****XK</td><td><span class="tag gray">ERP 同步</span></td>
+                <td class="mono">2026-12-30 02:10</td><td><span class="tag ok">启用</span></td>
+                <td><a href="#" class="sub">查看</a></td>
+              </tr>
+              <tr>
+                <td class="mono">VNVO</td><td>越南工厂（示例）</td><td>VN</td><td class="mono">VND</td>
+                <td class="mono">0312****89</td><td><span class="tag gray">ERP 同步</span></td>
+                <td class="mono">2026-12-30 02:10</td><td><span class="tag ok">启用</span></td>
+                <td><a href="#" class="sub">查看</a></td>
+              </tr>
+              <tr>
+                <td class="mono">THVO</td><td>泰国工厂（示例）</td><td>TH</td><td class="mono">THB</td>
+                <td class="mono">0105****331</td><td><span class="tag gray">ERP 同步</span></td>
+                <td class="mono">2026-12-30 02:10</td><td><span class="tag ok">启用</span></td>
+                <td><a href="#" class="sub">查看</a></td>
+              </tr>
+              <tr>
+                <td class="mono">FLVO</td><td>菲律宾工厂（示例）</td><td>PH</td><td class="mono">PHP</td>
+                <td class="mono">008-****-000</td><td><span class="tag gray">ERP 同步</span></td>
+                <td class="mono">2026-12-30 02:10</td><td><span class="tag ok">启用</span></td>
+                <td><a href="#" class="sub">查看</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="note">
+        <div><b>原型说明：</b>表内数据为界面示意（示例数据），实际值以 ERP <code>company</code> 同步结果为准；<code>税号 / 国家</code> 等对公字段若 ERP 缺失，由财务在本页补录并写 <code>modifier / modifyTime</code>，不会回写 ERP。</div>
+      </div>
+    </section>
+
+    <!-- ============ P2 核算体系与账簿 ============ -->
+    <section class="page" id="p2">
+      <div class="hero">
+        <div>
+          <h2>核算体系 · 会计政策 · 账簿</h2>
+          <p>三层结构：<code>t_bd_accountingSystem</code>（核算体系）→ <code>t_bd_accountPolicy</code>（会计政策，含 CAS/IFRS/LOCAL_GAAP）→ <code>t_bd_accountBook</code>（账簿，<code>isPrimary=1</code> 为唯一主账簿）。M0 决策 4：每公司唯一主账簿，首期只建主账簿、暂不启用 IFRS 平行账簿，字段已预留无需改表。</p>
+        </div>
+        <div class="acts"><button class="btn">导出</button><button class="btn pri">新增账簿</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="t">账簿列表 <code>t_bd_accountBook</code></div>
+          <div class="filters"><select><option>全部公司</option><option>CNVO</option><option>VNVO</option></select></div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th>账簿编码</th><th>账簿名称</th><th>公司</th><th>核算体系</th><th>会计政策 / 准则</th>
+              <th>本位币</th><th>会计日历</th><th>默认语种</th><th>主账簿</th><th>状态</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td class="mono">CNVO-MAIN</td><td>华南主账簿</td><td class="mono">CNVO</td><td>CNVO 核算体系</td>
+                <td>CAS（中国会计准则）</td><td class="mono">CNY</td><td>2026 自然年</td><td class="mono">zh-CN</td>
+                <td><span class="tag blue">主账簿</span></td><td><span class="tag ok">启用</span></td>
+              </tr>
+              <tr>
+                <td class="mono">VNVO-MAIN</td><td>越南主账簿</td><td class="mono">VNVO</td><td>VNVO 核算体系</td>
+                <td>LOCAL_GAAP / VN_GAAP</td><td class="mono">VND</td><td>2026 自然年</td><td class="mono">vi-VN</td>
+                <td><span class="tag blue">主账簿</span></td><td><span class="tag ok">启用</span></td>
+              </tr>
+              <tr>
+                <td class="mono">THVO-MAIN</td><td>泰国主账簿</td><td class="mono">THVO</td><td>THVO 核算体系</td>
+                <td>LOCAL_GAAP / TFRS</td><td class="mono">THB</td><td>2026 自然年</td><td class="mono">th-TH</td>
+                <td><span class="tag blue">主账簿</span></td><td><span class="tag ok">启用</span></td>
+              </tr>
+              <tr>
+                <td class="mono">FLVO-MAIN</td><td>菲律宾主账簿</td><td class="mono">FLVO</td><td>FLVO 核算体系</td>
+                <td>LOCAL_GAAP / PFRS</td><td class="mono">PHP</td><td>2026 自然年</td><td class="mono">fil-PH</td>
+                <td><span class="tag blue">主账簿</span></td><td><span class="tag ok">启用</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="t">会计政策 <code>t_bd_accountPolicy</code></div>
+          <div class="filters"><span class="sub">fiscalStartMonth 固定为 1（M0 决策 3：全部自然年）</span></div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>政策编码</th><th>政策名称</th><th>准则</th><th>本地准则代码</th><th>本位币</th><th>年度起始月</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">POL-CAS</td><td>中国企业会计准则</td><td><span class="tag blue">CAS</span></td><td class="mono">—</td><td class="mono">CNY</td><td>1</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">POL-VN</td><td>越南会计准则</td><td><span class="tag purple">LOCAL_GAAP</span></td><td class="mono">VN_GAAP</td><td class="mono">VND</td><td>1</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">POL-TH</td><td>泰国财务报告准则</td><td><span class="tag purple">LOCAL_GAAP</span></td><td class="mono">TFRS</td><td class="mono">THB</td><td>1</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">POL-PH</td><td>菲律宾财务报告准则</td><td><span class="tag purple">LOCAL_GAAP</span></td><td class="mono">PFRS</td><td class="mono">PHP</td><td>1</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">POL-IFRS</td><td>IFRS 平行口径（预留）</td><td><span class="tag gray">IFRS</span></td><td class="mono">—</td><td class="mono">—</td><td>1</td><td><span class="tag warn">未启用</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="note">
+        <div><b>IFRS 平行账簿（后期再开）：</b>页面已预留「新增平行账簿」入口与 <code>accountingStd=IFRS</code> 下拉项，但按钮灰置，待集团合并口径明确后开启。开启时只需在 <code>t_bd_accountBook</code> 插一行并配 <code>t_bd_accountStdMap</code>，不涉及改表。</div>
+      </div>
+    </section>
+
+    <!-- ============ P3 会计日历与期间 ============ -->
+    <section class="page" id="p3">
+      <div class="hero">
+        <div>
+          <h2>会计日历与期间</h2>
+          <p><code>t_fi_calendar</code>（日历头，1–12 自然月）与 <code>t_fi_period</code>（账簿期间状态，按账簿独立、<code>periodNo 1..12</code>，不设 13 调整期）。期间状态：<code>NOT_OPEN → OPEN → CLOSED</code>，支持反结账回溯但必须留痕。</p>
+        </div>
+        <div class="acts"><button class="btn">生成下一年度日历</button><button class="btn pri">打开期间</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="t">账簿期间状态 · 2026 年度（CNVO-MAIN）</div>
+          <div class="filters">
+            <select><option>2026</option><option>2025</option></select>
+            <select><option>CNVO-MAIN 主账簿</option><option>VNVO-MAIN 主账簿</option></select>
+          </div>
+        </div>
+        <div class="periods">
+          <div class="pbox closed"><div class="m">1 月</div><div class="d">01-01 ~ 01-31</div><div class="st">已结账</div></div>
+          <div class="pbox closed"><div class="m">2 月</div><div class="d">02-01 ~ 02-28</div><div class="st">已结账</div></div>
+          <div class="pbox closed"><div class="m">3 月</div><div class="d">03-01 ~ 03-31</div><div class="st">已结账</div></div>
+          <div class="pbox closed"><div class="m">4 月</div><div class="d">04-01 ~ 04-30</div><div class="st">已结账</div></div>
+          <div class="pbox closed"><div class="m">5 月</div><div class="d">05-01 ~ 05-31</div><div class="st">已结账</div></div>
+          <div class="pbox closed"><div class="m">6 月</div><div class="d">06-01 ~ 06-30</div><div class="st">已结账</div></div>
+          <div class="pbox closed"><div class="m">7 月</div><div class="d">07-01 ~ 07-31</div><div class="st">已结账</div></div>
+          <div class="pbox closed"><div class="m">8 月</div><div class="d">08-01 ~ 08-31</div><div class="st">已结账</div></div>
+          <div class="pbox closed"><div class="m">9 月</div><div class="d">09-01 ~ 09-30</div><div class="st">已结账</div></div>
+          <div class="pbox closed"><div class="m">10 月</div><div class="d">10-01 ~ 10-31</div><div class="st">已结账</div></div>
+          <div class="pbox on open"><div class="m">11 月</div><div class="d">11-01 ~ 11-30</div><div class="st">当前期间</div></div>
+          <div class="pbox lock"><div class="m">12 月</div><div class="d">12-01 ~ 12-31</div><div class="st">未打开</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="t">期间明细 <code>t_fi_period</code></div><div class="filters"><span class="sub">共 12 期，无第 13 期</span></div></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>年度</th><th>期间</th><th>开始日期</th><th>结束日期</th><th>状态</th><th>结账时间</th><th>结账人</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>2026</td><td class="mono">10</td><td class="mono">2026-10-01</td><td class="mono">2026-10-31</td><td><span class="tag gray">CLOSED</span></td><td class="mono">2026-11-05 15:20</td><td>财务部 / 王某</td><td><a href="#" class="sub">反结账</a></td></tr>
+              <tr><td>2026</td><td class="mono">11</td><td class="mono">2026-11-01</td><td class="mono">2026-11-30</td><td><span class="tag blue">OPEN</span></td><td class="sub">—</td><td class="sub">—</td><td><a href="#" class="sub">关闭期间</a></td></tr>
+              <tr><td>2026</td><td class="mono">12</td><td class="mono">2026-12-01</td><td class="mono">2026-12-31</td><td><span class="tag warn">NOT_OPEN</span></td><td class="sub">—</td><td class="sub">—</td><td><a href="#" class="sub">打开期间</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="note red">
+        <div><b>禁止：</b>不允许跳期打开或跨期结账；已关闭期间的反结账须走「期间反结账」审批并写入操作日志；<code>periodNo</code> 不存在 13 调整期（小程序/A1-03 的 xUnit 断言亦验证无第 13 期）。</div>
+      </div>
+    </section>
+
+    <!-- ============ P4 币种与汇率 ============ -->
+    <section class="page" id="p4">
+      <div class="hero">
+        <div>
+          <h2>币种与汇率</h2>
+          <p><code>t_bd_currency</code>（币种，源 <code>pbMoneyType</code> + <code>codeset_dl</code> 校验）与 <code>t_bd_exchangeRate</code>（汇率，源 <code>pbMoneyControl_hd/_dl</code>，<code>SetType</code> 区分 Financial / Estimated）。目标是全部金额折算的基准。</p>
+        </div>
+        <div class="acts"><button class="btn">导入 ER P汇率</button><button class="btn pri">新增汇率</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="t">币种 <code>t_bd_currency</code></div>
+          <div class="filters"><input placeholder="搜索币种代码"></div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>币种代码</th><th>币种名称</th><th>符号</th><th>小数位</th><th>是否本位币</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">CNY</td><td>人民币</td><td>¥</td><td class="num">2</td><td><span class="tag blue">CNVO 本位币</span></td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">VND</td><td>越南盾</td><td>₫</td><td class="num">0</td><td><span class="tag blue">VNVO 本位币</span></td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">THB</td><td>泰铢</td><td>฿</td><td class="num">2</td><td><span class="tag blue">THVO 本位币</span></td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">PHP</td><td>菲律宾比索</td><td>₱</td><td class="num">2</td><td><span class="tag blue">FLVO 本位币</span></td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">USD</td><td>美元</td><td>$</td><td class="num">2</td><td><span class="tag gray">外币</span></td><td><span class="tag ok">启用</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="t">汇率 <code>t_bd_exchangeRate</code></div>
+          <div class="filters">
+            <select><option>全部类型</option><option>Financial 财务汇率</option><option>Estimated 记账汇率</option></select>
+            <input placeholder="生效日期" value="2026-12-01">
+          </div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>源币</th><th>目标币</th><th>汇率类型</th><th>汇率</th><th>生效日期</th><th>来源单据</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">USD</td><td class="mono">CNY</td><td><span class="tag blue">Financial</span></td><td class="num mono">7.0825</td><td class="mono">2026-12-01</td><td class="mono">EX2026120001</td><td><span class="tag ok">生效</span></td></tr>
+              <tr><td class="mono">USD</td><td class="mono">CNY</td><td><span class="tag gray">Estimated</span></td><td class="num mono">7.1000</td><td class="mono">2026-12-01</td><td class="mono">EX2026120001</td><td><span class="tag ok">生效</span></td></tr>
+              <tr><td class="mono">USD</td><td class="mono">VND</td><td><span class="tag blue">Financial</span></td><td class="num mono">25 340</td><td class="mono">2026-12-01</td><td class="mono">EX2026120002</td><td><span class="tag ok">生效</span></td></tr>
+              <tr><td class="mono">USD</td><td class="mono">THB</td><td><span class="tag blue">Financial</span></td><td class="num mono">34.86</td><td class="mono">2026-12-01</td><td class="mono">EX2026120003</td><td><span class="tag ok">生效</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="note">
+        <div><b>待你确认（A1-07 第七节）：</b><code>pbMoneyControl_hd</code> 在 ERP 中无 <code>companyid</code>（集团共享单）——是按公司各存一份，还是集团一张表全局共享？原型按「按公司落地」画，如你确认全局共享，我会把 <code>companyid</code> 设为固定值 <code>GLOBAL</code> 并改同步 SQL。</div>
+      </div>
+    </section>
+
+    <!-- ============ P5 辅助核算维度 ============ -->
+    <section class="page" id="p5">
+      <div class="hero">
+        <div>
+          <h2>辅助核算维度</h2>
+          <p><code>t_bd_accountAuxDim</code> 定义可用维度（PARTNER / DEPT / PROJECT / EMPLOYEE / CASHFLOW），科目通过 <code>t_bd_account.auxDimMask</code> 组合启用。凭证录入时强制校验必填维度（A3-03）。</p>
+        </div>
+        <div class="acts"><button class="btn pri">新增维度</button></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="t">维度清单 <code>t_bd_accountAuxDim</code></div></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>维度编码</th><th>维度名称</th><th>取值来源表</th><th>已启用科目数</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">PARTNER</td><td>客商</td><td class="mono">t_bd_partner</td><td class="num">38</td><td><span class="tag ok">启用</span></td><td><a href="#" class="sub">配置</a></td></tr>
+              <tr><td class="mono">DEPT</td><td>部门</td><td class="mono">t_bd_dept</td><td class="num">22</td><td><span class="tag ok">启用</span></td><td><a href="#" class="sub">配置</a></td></tr>
+              <tr><td class="mono">PROJECT</td><td>项目</td><td class="mono">t_bd_project（待建）</td><td class="num">9</td><td><span class="tag warn">待补源表</span></td><td><a href="#" class="sub">配置</a></td></tr>
+              <tr><td class="mono">EMPLOYEE</td><td>员工</td><td class="mono">t_bd_employee（待建）</td><td class="num">6</td><td><span class="tag warn">待补源表</span></td><td><a href="#" class="sub">配置</a></td></tr>
+              <tr><td class="mono">CASHFLOW</td><td>现金流量项目</td><td class="mono">t_bd_cashflowItem（待建）</td><td class="num">14</td><td><span class="tag warn">待补源表</span></td><td><a href="#" class="sub">配置</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="note">
+        <div><b>说明：</b>后三维度的源表在既有分析文档中尚未冻结（A3-01 已标「待补源表」），原型保留入口、不臆造字段；待 A3 补表后再补原型与同步脚本。</div>
+      </div>
+    </section>
+
+    <!-- ============ P6 编码规则 ============ -->
+    <section class="page" id="p6">
+      <div class="hero">
+        <div>
+          <h2>编码规则</h2>
+          <p>对应 A1-04《权限与编码规则扩展方案》：<code>t_fi_codeRule</code> 管理各类单据/科目/凭证号段，<code>GetNextCode</code> 并发取号不重复（xUnit 已验证）。</p>
+        </div>
+        <div class="acts"><button class="btn pri">新增规则</button></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="t">规则清单 <code>t_fi_codeRule</code></div></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>规则编码</th><th>适用对象</th><th>前缀</th><th>日期段</th><th>流水位数</th><th>示例</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">VOUCHER</td><td>记账凭证</td><td class="mono">记</td><td>yyyyMM</td><td class="num">4</td><td class="mono">记-202612-0001</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">ACCOUNT</td><td>会计科目</td><td class="mono">—</td><td>—</td><td class="num">4</td><td class="mono">1001 / 1002.01</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">PAYSLIP</td><td>付款单</td><td class="mono">PAY</td><td>yyyyMMdd</td><td class="num">4</td><td class="mono">PAY202612300001</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">RECEIPT</td><td>收款单</td><td class="mono">REC</td><td>yyyyMMdd</td><td class="num">4</td><td class="mono">REC202612300001</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">INVOICE_AP</td><td>进项发票</td><td class="mono">AP</td><td>yyyyMM</td><td class="num">5</td><td class="mono">AP20261200001</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td class="mono">INVOICE_AR</td><td>销项发票</td><td class="mono">AR</td><td>yyyyMM</td><td class="num">5</td><td class="mono">AR20261200001</td><td><span class="tag ok">启用</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var items = document.querySelectorAll('#menu > li');
+  var pages = document.querySelectorAll('.page');
+  var crumb = document.getElementById('crumbTxt');
+  for (var i=0;i<items.length;i++){
+    items[i].addEventListener('click', function(){
+      var id = this.getAttribute('data-p');
+      for (var j=0;j<items.length;j++){ items[j].classList.remove('on'); }
+      this.classList.add('on');
+      for (var k=0;k<pages.length;k++){ pages[k].classList.remove('on'); }
+      var t = document.getElementById(id);
+      if (t) { t.classList.add('on'); }
+      crumb.textContent = this.textContent.replace(/\d+$/,'');
+    });
+  }
+})();
+</script>
+</body>
+</html>

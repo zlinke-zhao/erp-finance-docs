@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PI-02 会计科目设定（多准则）· 界面原型</title>
+<style>
+:root{
+  --primary:#1677ff;--primary-l:#e6f4ff;--primary-d:#0958d9;
+  --ink:#1f1f1f;--sub:#595959;--muted:#8c8c8c;--line:#f0f0f0;--line-d:#d9d9d9;
+  --bg:#f5f7fa;--card:#fff;--ok:#52c41a;--ok-l:#f6ffed;--warn:#faad14;--warn-l:#fffbe6;
+  --danger:#ff4d4f;--danger-l:#fff2f0;--radius:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font:13px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+
+.pbar{background:#1e3a8a;color:#fff;padding:8px 18px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.pbar .tag{display:inline-block;background:rgba(255,255,255,.16);border-radius:4px;padding:2px 8px;margin-right:8px;font-weight:600}
+.pbar a{color:#bfdbfe;text-decoration:none;margin-left:14px;font-weight:600}
+.pbar a:hover{color:#fff;text-decoration:underline}
+
+.wrap{display:flex;min-height:calc(100vh - 36px)}
+.side{width:196px;flex:0 0 196px;background:#001529;color:#fff;padding:14px 0}
+.logo{padding:0 18px 14px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.logo b{background:var(--primary);border-radius:4px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.menu{list-style:none;margin:0;padding:0}
+.menu>li{padding:9px 18px 9px 20px;font-size:13px;color:rgba(255,255,255,.68);cursor:pointer;border-left:3px solid transparent}
+.menu>li:hover{color:#fff;background:rgba(255,255,255,.06)}
+.menu>li.on{color:#fff;background:var(--primary);border-left-color:#fff;font-weight:600}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:11px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.crumb{font-size:13px;color:var(--sub)}
+.crumb b{color:var(--ink);font-weight:600}
+.topright{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--sub)}
+.sel{border:1px solid var(--line-d);border-radius:var(--radius);padding:4px 9px;background:#fff;font-size:12.5px;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-d);border-radius:14px;padding:3px 10px;font-size:12px;background:#fff}
+
+.page{display:none;padding:16px 22px 40px}
+.page.on{display:block}
+
+.hero{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.hero h2{margin:0 0 4px;font-size:16px}
+.hero p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.65;max-width:800px}
+.acts{display:flex;gap:8px;flex:0 0 auto}
+.btn{border:1px solid var(--line-d);background:#fff;border-radius:var(--radius);padding:5px 13px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.pri:hover{background:var(--primary-d);color:#fff}
+
+/* 左右分栏：科目树 + 详情 */
+.split{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.tree-box{flex:0 0 320px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:280px}
+.tree-h{padding:10px 13px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.tree-h code{font-size:11px;font-weight:400;color:var(--muted);background:#fafafa;border:1px solid var(--line);padding:1px 5px;border-radius:3px}
+.tree-h input{border:1px solid var(--line-d);border-radius:var(--radius);padding:3px 8px;font-size:12px;width:130px;outline:none}
+.tree{padding:6px 0;max-height:560px;overflow:auto}
+.node{display:flex;align-items:center;gap:6px;padding:5px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.node:hover{background:#fafcff}
+.node.on{background:var(--primary-l);color:var(--primary-d);font-weight:600}
+.node .ar{width:12px;color:var(--muted);font-size:10px;flex:0 0 12px}
+.node .cd{font-family:Consolas,"Courier New",monospace;font-size:12px;flex:0 0 58px;color:var(--sub)}
+.node.on .cd{color:var(--primary-d)}
+.node .nm{overflow:hidden;text-overflow:ellipsis}
+.node .flag{margin-left:auto;font-size:10px;color:var(--muted)}
+.lv1{padding-left:12px}
+.lv2{padding-left:30px}
+.lv3{padding-left:48px}
+
+.detail{flex:1;min-width:340px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.card-h{padding:10px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card-h .t{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.card-h .t code{font-size:11px;font-weight:400;color:var(--muted);background:#fafafa;border:1px solid var(--line);padding:1px 5px;border-radius:3px}
+.card-b{padding:14px 16px}
+
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px}
+.kv .k{font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.kv .v{font-size:13px;color:var(--ink)}
+.kv .v.mono{font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;line-height:1.7;border:1px solid transparent;white-space:nowrap;margin:1px 3px 1px 0}
+.tag.ok{background:var(--ok-l);color:#389e0d;border-color:#b7eb8f}
+.tag.warn{background:var(--warn-l);color:#d48806;border-color:#ffe58f}
+.tag.gray{background:#fafafa;color:#8c8c8c;border-color:#f0f0f0}
+.tag.blue{background:var(--primary-l);color:var(--primary-d);border-color:#91caff}
+.tag.red{background:var(--danger-l);color:#cf1322;border-color:#ffa39e}
+.tag.purple{background:#f9f0ff;color:#531dab;border-color:#d3adf7}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#fafafa;font-weight:600;color:#262626;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fafcff}
+.mono{font-family:Consolas,"Courier New",monospace;font-size:12px}
+.sub{color:var(--muted);font-size:11.5px}
+.tw{overflow-x:auto}
+
+.formgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fld label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.fld label i{color:var(--danger);font-style:normal;margin-right:2px}
+.fld input,.fld select{border:1px solid var(--line-d);border-radius:var(--radius);padding:5px 9px;font-size:12.5px;width:100%;background:#fff;color:var(--ink)}
+.fld .hint{font-size:11px;color:var(--muted);margin-top:3px}
+.fld.dis input{background:#fafafa;color:var(--muted)}
+
+.checkline{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}
+.checkline label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink)}
+.langrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.langrow .lc{flex:0 0 76px;font-size:12px;color:var(--sub)}
+.langrow input{flex:1;border:1px solid var(--line-d);border-radius:var(--radius);padding:5px 9px;font-size:12.5px}
+
+.note{display:flex;gap:8px;background:#fffbe6;border:1px solid #ffe58f;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:#874d00;line-height:1.65}
+.note.blue{background:#f0f7ff;border-color:#91caff;color:#0b3d91}
+.note.red{background:#fff2f0;border-color:#ffccc7;color:#a8071a}
+</style>
+</head>
+<body>
+
+<div class="pbar">
+  <div><span class="tag">PI-02 · 界面原型</span>会计科目设定（多准则）：科目树 / 五语种名称 / 辅助核算维度 / 准则映射（对应 A3-02 · A3-03 · A3-04）</div>
+  <div>
+    <a href="业账一体化_原型覆盖矩阵.html">← 原型覆盖矩阵</a>
+    <a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a>
+    <a href="A3-02_多准则科目体系数据模型.html">A3-02 数据模型</a>
+    <a href="index.html">主页</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="logo"><b>F</b> 业财一体化 · VoionFMS</div>
+    <ul class="menu" id="menu">
+      <li data-p="p1" class="on">会计科目</li>
+      <li data-p="p2">准则映射</li>
+      <li data-p="p3">变更审批</li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="crumb">基础设置 / 会计科目 / <b id="crumbTxt">会计科目</b></div>
+      <div class="topright">
+        <span class="chip">账簿：CNVO-MAIN</span>
+        <select class="sel">
+          <option>中文名称</option><option>English Name</option><option>Tên tiếng Việt</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ============ P1 科目树 ============ -->
+    <section class="page on" id="p1">
+      <div class="hero">
+        <div>
+          <h2>会计科目设定</h2>
+          <p>数据结构 <code>t_bd_account</code>：<code>accountStd</code>（准则代码）、<code>accountCode</code>、<code>accountType</code>（ASSET/LIABILITY/EQUITY/COST/PROFIT）、<code>balanceDir</code>、<code>auxDimMask</code>、<code>isCash/isBank</code>；名称五语种走 <code>t_fi_mlRes</code>（<code>moduleCode=FI.ACCOUNT</code>）。</p>
+        </div>
+        <div class="acts">
+          <button class="btn">导出科目表</button>
+          <button class="btn pri">新增科目</button>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="tree-box">
+          <div class="tree-h">
+            <span>科目树 · 2026</span>
+            <input placeholder="搜索编码/名称">
+          </div>
+          <div class="tree" id="tree">
+            <div class="node lv1 on"><span class="ar">▾</span><span class="cd">1001</span><span class="nm">库存现金</span><span class="flag">现金</span></div>
+            <div class="node lv1"><span class="ar">▾</span><span class="cd">1002</span><span class="nm">银行存款</span><span class="flag">银行</span></div>
+            <div class="node lv1"><span class="ar">▾</span><span class="cd">1122</span><span class="nm">应收账款</span><span class="flag"></span></div>
+            <div class="node lv2"><span class="ar">·</span><span class="cd">1122.01</span><span class="nm">应收账款-国内</span><span class="flag">客商</span></div>
+            <div class="node lv2"><span class="ar">·</span><span class="cd">1122.02</span><span class="nm">应收账款-海外</span><span class="flag">客商</span></div>
+            <div class="node lv1"><span class="ar">▾</span><span class="cd">2202</span><span class="nm">应付账款</span><span class="flag"></span></div>
+            <div class="node lv2"><span class="ar">·</span><span class="cd">2202.01</span><span class="nm">应付账款-货款</span><span class="flag">客商</span></div>
+            <div class="node lv2"><span class="ar">·</span><span class="cd">2202.02</span><span class="nm">应付账款-暂估</span><span class="flag">客商</span></div>
+            <div class="node lv1"><span class="ar">▾</span><span class="cd">6001</span><span class="nm">主营业务收入</span><span class="flag"></span></div>
+            <div class="node lv2"><span class="ar">·</span><span class="cd">6001.01</span><span class="nm">主营业务收入-内销</span><span class="flag">项目</span></div>
+            <div class="node lv2"><span class="ar">·</span><span class="cd">6001.02</span><span class="nm">主营业务收入-外销</span><span class="flag">项目</span></div>
+            <div class="node lv1"><span class="ar">▾</span><span class="cd">6602</span><span class="nm">管理费用</span><span class="flag"></span></div>
+            <div class="node lv2"><span class="ar">·</span><span class="cd">6602.01</span><span class="nm">管理费用-办公费</span><span class="flag">部门</span></div>
+            <div class="node lv2"><span class="ar">·</span><span class="cd">6602.02</span><span class="nm">管理费用-差旅费</span><span class="flag">部门</span></div>
+            <div class="node lv2"><span class="ar">·</span><span class="cd">6602.03</span><span class="nm">管理费用-社保</span><span class="flag">部门/员工</span></div>
+          </div>
+        </div>
+
+        <div class="detail">
+          <div class="card">
+            <div class="card-h"><div class="t">科目详情 <code>1001 库存现金</code></div>
+              <div class="acts"><button class="btn">停用</button><button class="btn pri">编辑</button></div>
+            </div>
+            <div class="card-b">
+              <div class="kv">
+                <div><div class="k">科目编码 accountCode</div><div class="v mono">1001</div></div>
+                <div><div class="k">科目名称</div><div class="v">库存现金</div></div>
+                <div><div class="k">科目类别 accountType</div><div class="v"><span class="tag blue">ASSET 资产</span></div></div>
+                <div><div class="k">余额方向 balanceDir</div><div class="v"><span class="tag">DEBIT 借</span></div></div>
+                <div><div class="k">准则 accountStd</div><div class="v"><span class="tag purple">CAS</span></div></div>
+                <div><div class="k">现金科目 isCash</div><div class="v"><span class="tag ok">是</span></div></div>
+                <div><div class="k">银行科目 isBank</div><div class="v"><span class="tag gray">否</span></div></div>
+                <div><div class="k">状态</div><div class="v"><span class="tag ok">ACTIVE</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><div class="t">辅助核算维度 <code>auxDimMask</code></div></div>
+            <div class="card-b">
+              <div class="checkline">
+                <label><input type="checkbox" checked> PARTNER 客商</label>
+                <label><input type="checkbox"> DEPT 部门</label>
+                <label><input type="checkbox"> PROJECT 项目</label>
+                <label><input type="checkbox"> EMPLOYEE 员工</label>
+                <label><input type="checkbox" checked> CASHFLOW 现金流量项目</label>
+              </div>
+              <div class="sub" style="margin-top:8px">凭证录入时按此组合强制校验必填维度；现金/银行科目（isCash/isBank=1）必须指定现金流量项目（A3-03）。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><div class="t">多语种名称 <code>t_fi_mlRes</code> · FI.ACCOUNT.1001</div>
+              <div class="sub">缺翻译按 A2-03 回退链</div>
+            </div>
+            <div class="card-b">
+              <div class="langrow"><span class="lc">zh-CN</span><input value="库存现金" readonly></div>
+              <div class="langrow"><span class="lc">en-US</span><input value="Cash on Hand" readonly></div>
+              <div class="langrow"><span class="lc">vi-VN</span><input value="Tiền mặt" readonly></div>
+              <div class="langrow"><span class="lc">th-TH</span><input value="เงินสดในมือ" readonly></div>
+              <div class="langrow"><span class="lc">fil-PH</span><input value="Cash on Hand" readonly></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note red">
+        <div><b>红线（A3-03）：</b>科目启用后，<b>编码 / 余额方向 / 科目类别禁止变更</b>；停用前须确认无当期凭证、无期初余额、无在途单据引用；停用后不可逆转回 ACTIVE，只能新开科目。</div>
+      </div>
+    </section>
+
+    <!-- ============ P2 准则映射 ============ -->
+    <section class="page" id="p2">
+      <div class="hero">
+        <div>
+          <h2>多准则科目映射</h2>
+          <p><code>t_bd_accountStdMap</code>：<code>fromStandard → toStandard</code> 的科目对照。M0 决策 4：首期只建映射字典，<b>不启用 IFRS 平行记账</b>；后期开启平行账簿时直接读取本表生成转换凭证。</p>
+        </div>
+        <div class="acts"><button class="btn">导入映射</button><button class="btn pri">新增映射</button></div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="t">映射清单 <code>t_bd_accountStdMap</code></div>
+          <div class="sub">from LOCAL_GAAP / CAS → to IFRS</div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>来源准则</th><th>来源科目</th><th>目标准则</th><th>目标科目</th><th>映射规则</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag purple">CAS</span></td><td class="mono">1001 库存现金</td><td><span class="tag gray">IFRS</span></td><td class="mono">1001 Cash and cash equivalents</td><td>1:1</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td><span class="tag purple">CAS</span></td><td class="mono">1122 应收账款</td><td><span class="tag gray">IFRS</span></td><td class="mono">1101 Trade receivables</td><td>1:1</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td><span class="tag purple">CAS</span></td><td class="mono">2202 应付账款</td><td><span class="tag gray">IFRS</span></td><td class="mono">2101 Trade payables</td><td>1:1</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td><span class="tag purple">CAS</span></td><td class="mono">6602 管理费用</td><td><span class="tag gray">IFRS</span></td><td class="mono">6101 Administrative expenses</td><td>多对一</td><td><span class="tag ok">启用</span></td></tr>
+              <tr><td><span class="tag purple">LOCAL_GAAP</span></td><td class="mono">511 管理费用（VN）</td><td><span class="tag gray">IFRS</span></td><td class="mono">6101 Administrative expenses</td><td>1:1</td><td><span class="tag warn">待财务确认</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="note blue">
+        <div><b>说明：</b>映射表内容由财务确认后录入（A3-04），原型仅示意字段结构；<b>不启用 IFRS 平行账簿</b>时，本表仅作文档与后期准备，不参与凭证生成。</div>
+      </div>
+    </section>
+
+    <!-- ============ P3 变更审批 ============ -->
+    <section class="page" id="p3">
+      <div class="hero">
+        <div>
+          <h2>科目变更审批</h2>
+          <p>状态机 <code>DRAFT → APPROVED → ACTIVE → DISABLED</code>，权限码 <code>FI_ACCT_VIEW / EDIT / APPROVE / DISABLE</code>（A1-04）。变更须记《基线变更台账》（M0 决策 5）。</p>
+        </div>
+        <div class="acts"><button class="btn pri">发起变更</button></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="t">待审变更单</div></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>变更单号</th><th>变更类型</th><th>科目</th><th>变更内容</th><th>申请人</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">CHG-2026-0012</td><td><span class="tag blue">新增</span></td><td class="mono">6602.04 研发费用</td><td>新增科目，启用部门维度</td><td>财务部 / 李某</td><td><span class="tag warn">待审批</span></td><td><a href="#" class="sub">通过</a> / <a href="#" class="sub">驳回</a></td></tr>
+              <tr><td class="mono">CHG-2026-0011</td><td><span class="tag gray">改名</span></td><td class="mono">1002.01 基本户</td><td>更名为「基本存款账户」</td><td>财务部 / 王某</td><td><span class="tag ok">已通过</span></td><td><a href="#" class="sub">查看</a></td></tr>
+              <tr><td class="mono">CHG-2026-0010</td><td><span class="tag red">停用</span></td><td class="mono">2202.03 应付-工程款</td><td>无余额后停用</td><td>财务部 / 王某</td><td><span class="tag ok">已生效</span></td><td><a href="#" class="sub">查看</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="note">
+        <div><b>审批规则：</b>编码 / 余额方向 / 科目类别一经启用禁止变更；需改动时只能停用旧科目 + 新开科目，并在变更单中说明影响范围。</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var items = document.querySelectorAll('#menu > li');
+  var pages = document.querySelectorAll('.page');
+  var crumb = document.getElementById('crumbTxt');
+  for (var i=0;i<items.length;i++){
+    items[i].addEventListener('click', function(){
+      var id = this.getAttribute('data-p');
+      for (var j=0;j<items.length;j++){ items[j].classList.remove('on'); }
+      this.classList.add('on');
+      for (var k=0;k<pages.length;k++){ pages[k].classList.remove('on'); }
+      var t = document.getElementById(id); if (t) t.classList.add('on');
+      crumb.textContent = this.textContent;
+    });
+  }
+  var nodes = document.querySelectorAll('#tree .node');
+  for (var m=0;m<nodes.length;m++){
+    nodes[m].addEventListener('click', function(){
+      for (var n=0;n<nodes.length;n++){ nodes[n].classList.remove('on'); }
+      this.classList.add('on');
+    });
+  }
+})();
+</script>
+</body>
+</html>

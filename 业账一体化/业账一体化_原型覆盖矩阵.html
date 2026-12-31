@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>业账一体化 · 原型覆盖矩阵</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600;margin-right:14px}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 34px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:22px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:17px;margin:26px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15px;margin:18px 0 8px}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+.tablewrap{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+tr:nth-child(even) td{background:#fafcff}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;border:1px solid transparent;white-space:nowrap}
+.tag.ok{background:#f6ffed;color:#389e0d;border-color:#b7eb8f}
+.tag.warn{background:#fffbe6;color:#d48806;border-color:#ffe58f}
+.tag.blue{background:#e6f4ff;color:#0958d9;border-color:#91caff}
+.tag.gray{background:#fafafa;color:#8c8c8c;border-color:#f0f0f0}
+.pill{display:inline-block;background:#eff6ff;border:1px solid #dbeafe;color:#1d4ed8;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin-right:6px}
+a.lnk{color:var(--blue);text-decoration:none;font-weight:600}
+a.lnk:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar"><span>业账一体化 · 原型覆盖矩阵｜旧原型 16 模块 23 文件 · 新增 PI-01 / PI-02</span><span><a href="index.html">🏠 主页</a><a href="业账一体化_需求分析文档索引.html">📚 文档索引</a><a href="业账一体化_开发需求分析勾选清单.html">☑ 交付验收清单</a><a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a></span></div>
+<div class="doc">
+<h1>业账一体化 · 原型覆盖矩阵</h1>
+<blockquote><p><strong>结论先行：</strong>旧仓库有 <strong>16 个模块 / 23 个原型文件</strong>，只覆盖后端财务（凭证、收付、票据、成本、税务、预算），<strong>前端基础设置与结账类几乎空白</strong>；且此前新文档站里 <strong>0 处链接指向它们</strong>，全是孤岛。本轮补齐 M0/M1 最缺的 2 个（PI-01 公共支持底座、PI-02 会计科目设定），并把旧原型统一挂进本矩阵。</p></blockquote>
+<h2>一、已补的新原型（按最终基线重做）</h2>
+<div class="tablewrap"><table><thead><tr><th>编号</th><th>原型</th><th>对应任务</th><th>说明</th><th>打开</th></tr></thead><tbody>
+<tr><td><span class="pill">PI-01</span></td><td><strong>公共支持底座</strong></td><td>A1</td><td>公司档案 / 核算体系与政策 / 账簿 / 会计日历与期间 / 币种汇率 / 辅助维度 / 编码规则，字段对齐 A1-03 DDL</td><td><a class="lnk" href="PI-01_公共支持底座.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td><span class="pill">PI-02</span></td><td><strong>会计科目设定（多准则）</strong></td><td>A3</td><td>科目树 + 五语种名称 + 辅助核算维度 + 准则映射 t_bd_accountStdMap + 变更审批</td><td><a class="lnk" href="PI-02_会计科目设定.html" target="_blank">打开 ↗</a></td></tr>
+</tbody></table></div>
+<h2>二、旧原型清单（16 个模块 / 23 个文件，已挂入）</h2>
+<blockquote><p>均为旧仓库在「对标金蝶」阶段做的界面示意（2026-05），当时技术栈口径为 React 静态稿；<strong>只作布局参考，字段与交互以新设计文档为准</strong>。各文件顶部已带《业账一体化适配声明》。</p></blockquote>
+<div class="tablewrap"><table><thead><tr><th>模块</th><th>对应任务</th><th>处置</th><th>旧原型</th></tr></thead><tbody>
+<tr><td>会计科目设定</td><td>A3</td><td><span class="tag ok">已重做</span> 已按新基线重做（PI-02）</td><td><a class="lnk" href="参考资产/flowcharts/会计科目设定UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>总账凭证</td><td>A4</td><td><span class="tag blue">可参考</span> 复用（旧布局仅作参考，字段以 A4 设计为准）</td><td><a class="lnk" href="参考资产/flowcharts/总账凭证UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>AR 销项发票</td><td>B6 / B9</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/flowcharts/AR销项发票UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>厂商现金扣款</td><td>B8</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/flowcharts/厂商现金扣款处理UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>实付付款</td><td>B4 / B8</td><td><span class="tag warn">需重做</span> 复用（旧流程，费用主线已改，需重做）</td><td><a class="lnk" href="参考资产/prototypes/实付付款UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>实收收款</td><td>B5</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/prototypes/实收收款UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>应付票据</td><td>B3 / B8</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/flowcharts/应付票据UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>应收票据</td><td>B3</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/flowcharts/应收票据UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>成本核算</td><td>C5 / C6 / C7</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/flowcharts/成本核算UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>税务申报</td><td>B9</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/tax-prototypes/税务申报UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>税金计提</td><td>B9</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/tax-prototypes/税金计提UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>费用报销</td><td>B4</td><td><span class="tag warn">需重做</span> 流程已改：沿用费用支出主线并推送到已开发报销系统，原型须重做</td><td><a class="lnk" href="参考资产/flowcharts/费用报销UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>银行日记账对账</td><td>B8 / B11</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/flowcharts/银行日记账对账UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>预算分析</td><td>C8</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/prototypes/预算分析UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>预算编制</td><td>C8</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/prototypes/预算编制UI原型.html" target="_blank">打开 ↗</a></td></tr>
+<tr><td>票据往来</td><td>B3</td><td><span class="tag blue">可参考</span> 复用（仅布局参考）</td><td><a class="lnk" href="参考资产/prototypes/票据管理UI原型.html" target="_blank">打开 ↗</a></td></tr>
+</tbody></table></div>
+<h2>三、缺口清单（按 36 条任务）</h2>
+<div class="tablewrap"><table><thead><tr><th>顺序位任务</th><th>模块</th><th>需要哪些页面</th><th>优先级</th></tr></thead><tbody>
+<tr><td><strong>A1</strong></td><td>公共支持底座</td><td>公司档案 / 核算体系与账簿 / 会计日历与期间 / 币种汇率 / 辅助维度 / 编码规则</td><td><span class="tag ok">已补 PI-01</span></td></tr>
+<tr><td><strong>A1</strong></td><td>权限、用户与角色</td><td>用户管理 / 角色权限矩阵 / 菜单权限（A1-04）</td><td><span class="tag warn">P1</span></td></tr>
+<tr><td><strong>A2</strong></td><td>多语言术语管理</td><td>术语库列表 / 待审翻译队列 / 语种回退配置 / 界面语言切换</td><td><span class="tag warn">P1</span></td></tr>
+<tr><td><strong>B2</strong></td><td>客商主数据</td><td>客户档案 / 供应商档案 / 银行账户 / 客商合并与停用</td><td><span class="tag warn">P1</span></td></tr>
+<tr><td><strong>B3</strong></td><td>期初余额与票据</td><td>往来期初导入 / 试算平衡表 / 银行对账单 / 票据台账</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>C2</strong></td><td>计价与成本对象</td><td>计价方法配置 / 成本对象映射 / 成本中心与作业</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>C3</strong></td><td>固定资产卡片</td><td>资产卡片列表 / 卡片详情 / 新增转固 / 变更与处置</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>C4</strong></td><td>折旧与转固</td><td>折旧计算 / 折旧凭证生成 / 减值与转固</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>A4</strong></td><td>凭证管理</td><td>凭证录入 / 审核 / 红冲 / 附件 / 多语言打印（旧原型可参考，需按新表重做）</td><td><span class="tag warn">P1</span></td></tr>
+<tr><td><strong>A5</strong></td><td>凭证模板引擎</td><td>模板列表 / 模板规则配置 / 自动制单日志 / 生凭证失败重试</td><td><span class="tag warn">P1</span></td></tr>
+<tr><td><strong>A6</strong></td><td>期末处理</td><td>调汇 / 待摊预提 / 损益结转 / 跨年调整</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>A7</strong></td><td>账簿查询</td><td>总账 / 明细账 / 多栏账 / 科目余额表（多语言）</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>A8</strong></td><td>法定财务报表</td><td>资产负债表 / 利润表 / 现金流量表 / 准则切换</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>A9</strong></td><td>合并报表</td><td>内部往来抵销 / 合并工作底稿 / 多层组织合并</td><td><span class="tag gray">P3</span></td></tr>
+<tr><td><strong>A10</strong></td><td>一键月结编排器</td><td>月结任务清单 / 关账校验 / 进度看板 / 异常预警</td><td><span class="tag warn">P1</span></td></tr>
+<tr><td><strong>B4</strong></td><td>费用支出主线</td><td>费用支出 / 付款申请单(VAP) / 付款单 / 推送到报销系统</td><td><span class="tag warn">P1</span></td></tr>
+<tr><td><strong>B7</strong></td><td>应付三单匹配</td><td>三单匹配 / 进项发票核销 / 暂估冲回</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>B8</strong></td><td>出纳与资金</td><td>现金银行日记账 / 资金调拨 / 资金计划</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>C5</strong></td><td>成本核算</td><td>费用归集 / 制费分摊 / 在产品与完工</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>C8</strong></td><td>预算控制</td><td>预算编制 / 下达 / 实时控制 / 执行分析（旧原型可参考）</td><td><span class="tag gray">P2</span></td></tr>
+<tr><td><strong>C11</strong></td><td>多维利润管理</td><td>利润中心 / 项目核算 / IFRS-CAS 差异报表</td><td><span class="tag gray">P3</span></td></tr>
+<tr><td><strong>A12</strong></td><td>验收与切换</td><td>切换检查清单 / 并行对账</td><td><span class="tag gray">P3</span></td></tr>
+</tbody></table></div>
+<blockquote><p>优先级说明：<code>已补</code> = 本轮已交付；<code>P1</code> = 当前 M1/M2 阶段开发要动到的页面，优先补；<code>P2</code> = 后续阶段；<code>P3</code> = 收尾阶段。</p></blockquote>
+<h2>四、原型制作规范（统一口径）</h2>
+<ol><li><strong>视觉基线</strong>：Ant Design Vue 4.x 语义 —— 主色 <code>#1677ff</code>、圆角 6px、表格线 <code>#f0f0f0</code>、字号 13px。</li><li><strong>命名</strong>：<code>PI-序号_模块名.html</code>，与业务单据编号区分开（PI = Prototype Interface）。</li><li><strong>字段忠实</strong>：原型里出现的每个字段名必须能在已冻结的 DDL 中找到；未定字段标注「待补源表」，不臆造。</li><li><strong>多语言</strong>：页面顶部提供语种切换（zh-CN / en-US / vi-VN / th-TH / fil-PH），名称列展示多语种回退示例。</li><li><strong>公司隔离</strong>：所有列表页带公司/账簿切换，列表行不跨公司混排。</li><li><strong>不画假流程</strong>：费用主线固定 <code>费用支出 → 付款申请单(VAP) → 付款单 → 推送到已开发报销系统</code>；不画「独立费用申请→报销单」流程。</li></ol>
+</div>
+</div>
+</body>
+</html>
