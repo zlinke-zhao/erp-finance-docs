@@ -41,20 +41,20 @@ strong{color:#0f172a}
 .adapt{background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:12px 16px;margin:0 0 16px;font-size:13px;color:#78350f}
 .adapt b{color:#92400e}
 blockquote{background:#eff6ff;border-left-color:#2563eb}
-</style></head><body><div class="wrap"><div class="bar"><span>参考资产 · 业务规则层（已按 VoionERP.Net 基线改造）</span><a href="../../index.html">🏠 主页</a> <a href="../../业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="../../业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="../../业账一体化_参考资产复用与适配说明.html">📚 适配说明</a> <a href="../../财务模块对标金蝶_项目管理甘特图.html">开发顺序路线图</a> <a href="../../业账一体化_需求分析文档索引.html">📚 文档索引</a> <span>Markdown 源文件：<code>参考资产/specs/银行日记账对账管理规格书.md</code></span></div><div class="doc"><div class="adapt"><b>★ 工程契约已改造：</b>本页建表语句（SQL Server 2008 R2+ / t_fi_ / t_bd_ / companyid / keyno）、WCF 服务契约、技术栈（.NET Framework 4.0 + DevExpress 15.1 + WCF）均按 VoionERP.Net 现行基线重写；仅业务规则层可复用。详见本页顶部《VoionERP.Net 适配声明》与 <a href="../../业账一体化_参考资产改造对照台账.html">改造对照台账</a>。</div><h1>银行日记账与对账管理模块规格书</h1>
-<blockquote><p>## ★ VoionERP.Net 适配声明（开发前必读，以本节为准）</p></blockquote>
+</style></head><body><div class="wrap"><div class="bar"><span>参考资产 · 业务规则层（已按业账一体化 Web 版基线改造）</span><a href="../../index.html">🏠 主页</a> <a href="../../业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="../../业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="../../业账一体化_参考资产复用与适配说明.html">📚 适配说明</a> <a href="../../财务模块对标金蝶_项目管理甘特图.html">开发顺序路线图</a> <a href="../../业账一体化_需求分析文档索引.html">📚 文档索引</a> <span>Markdown 源文件：<code>参考资产/specs/银行日记账对账管理规格书.md</code></span></div><div class="doc"><div class="adapt"><b>★ 工程契约已改造：</b>本页建表语句（独立 <code>VoionFMS</code> 库 / SQL Server 2008 R2+ / t_fi_ / t_bd_ / companyid / keyno / ERP 同步追踪列）、RESTful 接口归属 ASP.NET Core 8 Web API 控制器、前端落地 Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia（Web B/S）；现有 ERP 数据按《A1-06 数据同步方案》同步过来。仅业务规则层可复用，详见本页顶部《业账一体化适配声明》与 <a href="../../业账一体化_参考资产改造对照台账.html">改造对照台账</a>。</div><h1>银行日记账与对账管理模块规格书</h1>
+<blockquote><p>## ★ 业账一体化适配声明（开发前必读，以本节为准）</p></blockquote>
 <p>&gt;</p>
-<blockquote><p>本文件来源：历史资产库 <code>erp-finance-docs</code>，<strong>仅业务规则层可复用</strong>；工程契约层（DDL、表头、服务接口、技术栈）已按 VoionERP.Net 现行基线统一改造。<strong>禁止再按原仓库建表或写接口</strong>。</p></blockquote>
+<blockquote><p>本文件来源：历史资产库 <code>erp-finance-docs</code>，<strong>仅业务规则层可复用</strong>；工程契约层（DDL、表头、服务接口、技术栈）已按业账一体化现行基线统一改造。<strong>禁止再按原仓库建表或写老 ERP 的 C/S 代码</strong>。</p></blockquote>
 <p>&gt;</p>
-<blockquote><p>| 项 | 现行基线（以此为准） |</p><p>|---|---|</p><p>| 技术栈 | .NET Framework 4.0 + C# + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+ |</p><p>| 开发方式 | Codex + VS2022，传统 .csproj 需手工添加 &lt;Compile Include&gt;；SVN 工作副本，不自行 commit |</p><p>| 分层落地 | *.Interface/（IXxxService.cs）、*.Services/、*.Biz/、*.DataRepositories/、*.UI/ |</p><p>| 实体与数据访问 | EntityBase&lt;T&gt; + [DbTable]/[DbColumn]；CRUD 首选 EntityDataFactory&lt;T&gt;；复杂查询 Voion.DataMapping.DbHelper；跨公司事务 DataRepository.CreateTransactionWithCompanyId() |</p><p>| 表命名与表头 | t_fi_* / t_bd_* 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10) 与 creator/createTime/modifier/modifyTime 审计列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |</p><p>| 服务契约 | IFi&lt;模块&gt;Service WCF 接口 [ServiceContract]/[OperationContract]，非 RESTful；禁止 /api/v1/... 路径 |</p><p>| 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |</p><p>| 多语言与准则 | 复用 f_ml_get_language_res / sys_dict_multi / @languageCode / LanguageId；CAS / IFRS / 本地 GAAP 平行账簿 |</p><p>| 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |</p></blockquote>
+<blockquote><p>| 项 | 现行基线（以此为准） |</p><p>|---|---|</p><p>| 系统架构 | 新业账一体化系统为 <strong>Web B/S</strong>：服务端 <code>ASP.NET Core 8 / C# / RESTful Web API</code>，PC 前端 <code>Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia</code>；<strong>不再是 C/S、不再使用 DevExpress WinForms、不再使用 WCF</strong> |</p><p>| 数据库边界 | <strong>独立 <code>VoionFMS</code> 数据库（SQL Server）</strong>，不直接读写现有 ERP 库；所有财务表在 VoionFMS 内单独建表，现有 ERP 的基础资料、往来、单据与余额按《A1-06 VoionFMS 数据库与 ERP 数据同步方案》同步过来，并做幂等与对账 |</p><p>| 现有 ERP 边界 | 现有 ERP 保留 <code>.NET Framework 4.0 + WCF + DevExpress 15.1</code> C/S 架构，作为业务单据来源；新系统<strong>不引用</strong>旧 ERP 的 <code>EntityBase&lt;T&gt;</code> / <code>EntityDataFactory&lt;T&gt;</code> / WCF 程序集（运行时与数据库均独立） |</p><p>| 开发与协作 | Codex + VS2022（后端 <code>.sln</code> / 前端 <code>npm + Vite</code>）；不自行 <code>svn commit</code> / <code>git commit</code>，由用户自行挑时机执行 |</p><p>| 后端分层落地 | <code>Fi.Api/Controllers/</code>（Web API 控制器）、<code>Fi.Application/</code>（服务与业务规则）、<code>Fi.Domain/</code>（实体与领域模型）、<code>Fi.Infrastructure/</code>（Dapper 数据访问 + ERP 同步器）；4 空格缩进、左大括号另起一行 |</p><p>| 前端分层落地 | <code>fi-web/src/{api,views,stores,components,router}/</code>；<code>src/api/</code> 封装 HTTP 请求，<code>Pinia</code> 管状态，<code>Ant Design Vue</code> 做组件，路由按模块域组织 |</p><p>| 实体与数据访问 | 新系统 C# POCO + <strong>Dapper</strong>，连接 <code>VoionFMS</code> 库；表名/列名与本文件 DDL 一一对应，参数化 SQL + <code>SqlConnection</code> 事务，所有查询带 <code>companyid</code> 隔离；同步层按 <code>erpSourceId</code> 幂等键从 ERP 只读抽取 |</p><p>| 表命名与表头 | <code>VoionFMS</code> 库内 <code>t_fi_*</code> / <code>t_bd_*</code> 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10)、creator/createTime/modifier/modifyTime 审计列与 erpSourceId/erpSyncTime ERP 同步追踪列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |</p><p>| 服务契约 | <code>[ApiController] [Route(&quot;api/v1/&lt;模块&gt;&quot;)]</code> 继承 <code>ControllerBase</code>，<code>[HttpGet]/[HttpPost]/[HttpPut]/[HttpDelete]</code> + <code>ActionResult&lt;T&gt;</code>；JSON 请求/响应体即 <code>[FromBody]</code> DTO，Vue 3 经 <code>src/api/</code> 调用 |</p><p>| 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |</p><p>| 多语言与准则 | 多语言按 <code>zh-CN / en-US / vi-VN / th-TH / fil-PH</code> 前后端双层资源（后端资源表 + 前端 i18n）；CAS / IFRS / 本地 GAAP 平行账簿 |</p><p>| 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |</p></blockquote>
 <p>&gt;</p>
-<blockquote><p><strong>本文件 WCF 服务契约</strong>：<code>IFiBankReconService</code> ｜ <strong>代码落点</strong>：<code>FiCashier</code></p><p><strong>改造统计</strong>：DDL 5 处、接口 29 处、表名引用 10 处、口径修正 2 处</p></blockquote>
+<blockquote><p><strong>本文件 Web API 控制器</strong>：<code>BankReconController</code>（路由前缀 <code>api/v1（各 Action 以 [HttpXxx(&quot;/api/v1/...&quot;)] 绝对路由声明）</code>）｜ <strong>代码落点</strong>：<code>Fi.Api / Fi.Application/Cashier ｜ fi-web/src/views/bank-recon</code></p><p><strong>改造统计</strong>：DDL 5 处、接口 29 处、表名引用 10 处、口径修正 2 处</p></blockquote>
 <p><strong>本文件表名映射（旧 → 现行）</strong>：</p>
-<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>原表名</th><th>现行表名</th><th>说明</th></tr></thead><tbody><tr><td><code>bank_account</code></td><td><code>dbo.t_fi_bankAccount</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>bank_diary</code></td><td><code>dbo.t_fi_bankDiary</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>bank_statement</code></td><td><code>dbo.t_fi_bankStatement</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>reconciliation</code></td><td><code>dbo.t_fi_reconciliation</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>reconciliation_report</code></td><td><code>dbo.t_fi_reconciliationReport</code></td><td>按现行表头规范新建/扩展</td></tr></tbody></table></div>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>原表名</th><th>现行表名</th><th>说明</th></tr></thead><tbody><tr><td><code>bank_account</code></td><td><code>dbo.t_fi_bankAccount</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr><tr><td><code>bank_diary</code></td><td><code>dbo.t_fi_bankDiary</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr><tr><td><code>bank_statement</code></td><td><code>dbo.t_fi_bankStatement</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr><tr><td><code>reconciliation</code></td><td><code>dbo.t_fi_reconciliation</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr><tr><td><code>reconciliation_report</code></td><td><code>dbo.t_fi_reconciliationReport</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr></tbody></table></div>
 <blockquote><p><strong>⚠ 本文件特别提示</strong>：注意源码复核结论：CapitalList 是资产资本台账，不是出纳现金银行；本模块须从零建设。</p></blockquote>
 <blockquote><p>逐份改造明细与风险提示见：<a href="../../业账一体化_参考资产改造对照台账.html">《参考资产改造对照台账》</a> ｜ <a href="../../A1-03_公共支持底座数据模型.html">《公共支持底座数据模型 A1-03》</a></p></blockquote>
 <p>&gt; ---</p>
-<blockquote><p><strong>版本</strong>: v1.0</p><p><strong>日期</strong>: 2026-04-17</p><p><strong>作者</strong>: VoionERP.Net 项目组 ERP团队</p></blockquote>
+<blockquote><p><strong>版本</strong>: v1.0</p><p><strong>日期</strong>: 2026-04-17</p><p><strong>作者</strong>: 业账一体化项目组 ERP团队</p></blockquote>
 <hr>
 <h2>一、模块概述</h2>
 <h3>1.1 功能定位</h3>
@@ -69,7 +69,7 @@ blockquote{background:#eff6ff;border-left-color:#2563eb}
 <hr>
 <h2>三、业务流程</h2>
 <h3>3.1 整体流程</h3>
-<p>```csharp ┌─────────────────────────────────────────────────────────────────┐ │                     银行日记账对账完整流程                        │ ├─────────────────────────────────────────────────────────────────┤ │                                                                 │ │  【日常业务触发】                                                │ │  收款单审核 → 自动登记企业日记账                                 │ │  付款单审核 → 自动登记企业日记账                                 │ │                                                                 │ │  【银行流水采集】                                                │ │  手工录入 / Excel导入 / 银企直连(预留)                           │ │        ↓                                                        │ │  【对账处理】                                                   │ │  自动勾对 → 人工确认 → 余额调节                                  │ │        ↓                                                        │ │  【月末结账】                                                   │ │  余额调节表 → 存档 → 结账锁定                                   │ │                                                                 │ └─────────────────────────────────────────────────────────────────┘</p>
+<p>```csharp // ASP.NET Core 8 Web API：Fi.Api/Controllers/BankReconController.cs [ApiController] [Route(&quot;api/v1&quot;)] public class BankReconController : ControllerBase { ┌─────────────────────────────────────────────────────────────────┐ │                     银行日记账对账完整流程                        │ ├─────────────────────────────────────────────────────────────────┤ │                                                                 │ │  【日常业务触发】                                                │ │  收款单审核 → 自动登记企业日记账                                 │ │  付款单审核 → 自动登记企业日记账                                 │ │                                                                 │ │  【银行流水采集】                                                │ │  手工录入 / Excel导入 / 银企直连(预留)                           │ │        ↓                                                        │ │  【对账处理】                                                   │ │  自动勾对 → 人工确认 → 余额调节                                  │ │        ↓                                                        │ │  【月末结账】                                                   │ │  余额调节表 → 存档 → 结账锁定                                   │ │                                                                 │ └─────────────────────────────────────────────────────────────────┘</p>
 <pre><code>
 ### 3.2 银行流水采集流程
 </code></pre>
@@ -120,6 +120,8 @@ CREATE TABLE dbo.t_fi_bankAccount
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_bankAccount_account_no UNIQUE (account_no)
     CONSTRAINT PK_t_fi_bankAccount PRIMARY KEY CLUSTERED (keyno)
 );
@@ -129,7 +131,7 @@ CREATE NONCLUSTERED INDEX IX_t_fi_bankAccount_3 ON dbo.t_fi_bankAccount (status)
 END
 GO</code></pre>
 <h3>4.2 企业银行日记账 t_fi_bankDiary</h3>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_bankDiary&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_bankDiary (     keyno INT IDENTITY(1,1) NOT NULL,     account_id INT NOT NULL,  -- 银行账户ID     source_doc_type VARCHAR(20) NOT NULL,  -- 来源单据类型: RECEIPT(收款单)/PAYMENT(付款单)/MANUAL(手工)/TRANSFER(转账)     source_doc_id INT NULL,  -- 来源单据ID     source_doc_no VARCHAR(32) NULL,  -- 来源单据编号     amount DECIMAL(14,2) NOT NULL,  -- 金额(正数=收入/收款,负数=支出/付款)     currency VARCHAR(6) NOT NULL DEFAULT &#x27;CNY&#x27;,  -- 币种     amount_cny DECIMAL(14,2) NOT NULL,  -- 折合人民币金额     business_date DATE NOT NULL,  -- 业务日期     counterparty VARCHAR(200) NULL,  -- 对手方名称     remark VARCHAR(500) NULL,  -- 摘要/备注     voucher_id INT NULL,  -- 关联的记账凭证ID     voucher_no VARCHAR(32) NULL,  -- 凭证编号     match_status VARCHAR(16) NOT NULL DEFAULT &#x27;UNMATCHED&#x27;,  -- UNMATCHED(未勾对)/MATCHED(已勾对)/PENDING(待确认)     created_by INT NULL,  -- 创建人ID     created_at DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT PK_t_fi_bankDiary PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_bankDiary_1 ON dbo.t_fi_bankDiary (account_id, business_date); CREATE NONCLUSTERED INDEX IX_t_fi_bankDiary_2 ON dbo.t_fi_bankDiary (source_doc_type, source_doc_id); CREATE NONCLUSTERED INDEX IX_t_fi_bankDiary_3 ON dbo.t_fi_bankDiary (match_status); CREATE NONCLUSTERED INDEX IX_t_fi_bankDiary_4 ON dbo.t_fi_bankDiary (counterparty); END GO</p>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_bankDiary&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_bankDiary (     keyno INT IDENTITY(1,1) NOT NULL,     account_id INT NOT NULL,  -- 银行账户ID     source_doc_type VARCHAR(20) NOT NULL,  -- 来源单据类型: RECEIPT(收款单)/PAYMENT(付款单)/MANUAL(手工)/TRANSFER(转账)     source_doc_id INT NULL,  -- 来源单据ID     source_doc_no VARCHAR(32) NULL,  -- 来源单据编号     amount DECIMAL(14,2) NOT NULL,  -- 金额(正数=收入/收款,负数=支出/付款)     currency VARCHAR(6) NOT NULL DEFAULT &#x27;CNY&#x27;,  -- 币种     amount_cny DECIMAL(14,2) NOT NULL,  -- 折合人民币金额     business_date DATE NOT NULL,  -- 业务日期     counterparty VARCHAR(200) NULL,  -- 对手方名称     remark VARCHAR(500) NULL,  -- 摘要/备注     voucher_id INT NULL,  -- 关联的记账凭证ID     voucher_no VARCHAR(32) NULL,  -- 凭证编号     match_status VARCHAR(16) NOT NULL DEFAULT &#x27;UNMATCHED&#x27;,  -- UNMATCHED(未勾对)/MATCHED(已勾对)/PENDING(待确认)     created_by INT NULL,  -- 创建人ID     created_at DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键     erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间     CONSTRAINT PK_t_fi_bankDiary PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_bankDiary_1 ON dbo.t_fi_bankDiary (account_id, business_date); CREATE NONCLUSTERED INDEX IX_t_fi_bankDiary_2 ON dbo.t_fi_bankDiary (source_doc_type, source_doc_id); CREATE NONCLUSTERED INDEX IX_t_fi_bankDiary_3 ON dbo.t_fi_bankDiary (match_status); CREATE NONCLUSTERED INDEX IX_t_fi_bankDiary_4 ON dbo.t_fi_bankDiary (counterparty); END GO</p>
 <pre><code>
 ### 4.3 银行流水表 t_fi_bankStatement
 
@@ -159,6 +161,8 @@ CREATE TABLE dbo.t_fi_bankStatement
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_fi_bankStatement PRIMARY KEY CLUSTERED (keyno)
 );
 CREATE NONCLUSTERED INDEX IX_t_fi_bankStatement_1 ON dbo.t_fi_bankStatement (account_id, tx_date);
@@ -168,7 +172,7 @@ CREATE NONCLUSTERED INDEX IX_t_fi_bankStatement_4 ON dbo.t_fi_bankStatement (cou
 END
 GO</code></pre>
 <h3>4.4 勾对记录表 t_fi_reconciliation</h3>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_reconciliation&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_reconciliation (     keyno INT IDENTITY(1,1) NOT NULL,     account_id INT NOT NULL,  -- 银行账户ID     statement_id INT NOT NULL,  -- 银行流水ID     diary_id INT NOT NULL,  -- 企业日记账ID     amount DECIMAL(14,2) NOT NULL,  -- 勾对金额     match_type VARCHAR(16) NOT NULL,  -- 匹配类型: P1_EXACT(精准)/P2_AMOUNT_DATE(金额日期)/P3_COUNTERPARTY(对手)/P4_FUZZY(模糊)     match_score DECIMAL(5,2) DEFAULT 100,  -- 匹配得分(0-100)     confirm_status VARCHAR(16) NOT NULL DEFAULT &#x27;PENDING&#x27;,  -- PENDING(待确认)/CONFIRMED(已确认)/CANCELLED(已取消)     confirmed_by INT NULL,  -- 确认人ID     confirmed_at DATETIME NULL,  -- 确认时间     cancel_reason VARCHAR(200) NULL,  -- 取消原因     created_at DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT UQ_t_fi_reconciliation_1 UNIQUE (statement_id, diary_id)     CONSTRAINT PK_t_fi_reconciliation PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_reconciliation_1 ON dbo.t_fi_reconciliation (account_id, confirm_status); END GO</p>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_reconciliation&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_reconciliation (     keyno INT IDENTITY(1,1) NOT NULL,     account_id INT NOT NULL,  -- 银行账户ID     statement_id INT NOT NULL,  -- 银行流水ID     diary_id INT NOT NULL,  -- 企业日记账ID     amount DECIMAL(14,2) NOT NULL,  -- 勾对金额     match_type VARCHAR(16) NOT NULL,  -- 匹配类型: P1_EXACT(精准)/P2_AMOUNT_DATE(金额日期)/P3_COUNTERPARTY(对手)/P4_FUZZY(模糊)     match_score DECIMAL(5,2) DEFAULT 100,  -- 匹配得分(0-100)     confirm_status VARCHAR(16) NOT NULL DEFAULT &#x27;PENDING&#x27;,  -- PENDING(待确认)/CONFIRMED(已确认)/CANCELLED(已取消)     confirmed_by INT NULL,  -- 确认人ID     confirmed_at DATETIME NULL,  -- 确认时间     cancel_reason VARCHAR(200) NULL,  -- 取消原因     created_at DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键     erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间     CONSTRAINT UQ_t_fi_reconciliation_1 UNIQUE (statement_id, diary_id)     CONSTRAINT PK_t_fi_reconciliation PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_reconciliation_1 ON dbo.t_fi_reconciliation (account_id, confirm_status); END GO</p>
 <pre><code>
 ### 4.5 余额调节表 t_fi_reconciliationReport
 
@@ -201,6 +205,8 @@ CREATE TABLE dbo.t_fi_reconciliationReport
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_reconciliationReport_1 UNIQUE (account_id, period_year, period_month)
     CONSTRAINT PK_t_fi_reconciliationReport PRIMARY KEY CLUSTERED (keyno)
 );
@@ -208,53 +214,78 @@ CREATE NONCLUSTERED INDEX IX_t_fi_reconciliationReport_1 ON dbo.t_fi_reconciliat
 END
 GO</code></pre>
 <hr>
-<h2>五、接口设计（WCF 服务契约）</h2>
+<h2>五、接口设计（ASP.NET Core Web API）</h2>
 <h3>5.1 银行账户管理</h3>
-<pre><code>[OperationContract] IFiBankReconService.GetAccounts(/* 请求DTO */)  // 查询账户列表
-[OperationContract] IFiBankReconService.ExecuteAccounts(/* 请求DTO */)  // 新增账户
-[OperationContract] IFiBankReconService.GetAccounts2(/* 请求DTO */)  // 查询账户详情
-[OperationContract] IFiBankReconService.UpdateAccounts(/* 请求DTO */)  // 修改账户
-[OperationContract] IFiBankReconService.UpdateStatus(/* 请求DTO */)  // 启用/停用账户
-[OperationContract] IFiBankReconService.GetBalance(/* 请求DTO */)  // 查询账户余额```
+<pre><code>    // [HttpGet(&quot;/api/v1/bank/accounts&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询账户列表
+    // [HttpPost(&quot;/api/v1/bank/accounts&quot;)] -&gt; ActionResult&lt;T&gt;  // 新增账户
+    // [HttpGet(&quot;/api/v1/bank/accounts/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询账户详情
+    // [HttpPut(&quot;/api/v1/bank/accounts/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 修改账户
+    // [HttpPut(&quot;/api/v1/bank/accounts/{id}/status&quot;)] -&gt; ActionResult&lt;T&gt;  // 启用/停用账户
+    // [HttpGet(&quot;/api/v1/bank/accounts/{id}/balance&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询账户余额
+}```
 
 ### 5.2 企业日记账
 
 ```csharp
-[OperationContract] IFiBankReconService.GetDiary(/* 请求DTO */)  // 查询日记账列表
-[OperationContract] IFiBankReconService.GetDiary2(/* 请求DTO */)  // 查询详情
-[OperationContract] IFiBankReconService.ExecuteManual(/* 请求DTO */)  // 手工新增日记账
-[OperationContract] IFiBankReconService.UpdateDiary(/* 请求DTO */)  // 修改（仅未勾对）
-[OperationContract] IFiBankReconService.DeleteDiary(/* 请求DTO */)  // 删除（仅未勾对）
-[OperationContract] IFiBankReconService.GetUnmatched(/* 请求DTO */)  // 查询未勾对记录```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/BankReconController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class BankReconController : ControllerBase
+{
+    // [HttpGet(&quot;/api/v1/bank/diary&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询日记账列表
+    // [HttpGet(&quot;/api/v1/bank/diary/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询详情
+    // [HttpPost(&quot;/api/v1/bank/diary/manual&quot;)] -&gt; ActionResult&lt;T&gt;  // 手工新增日记账
+    // [HttpPut(&quot;/api/v1/bank/diary/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 修改（仅未勾对）
+    // [HttpDelete(&quot;/api/v1/bank/diary/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 删除（仅未勾对）
+    // [HttpGet(&quot;/api/v1/bank/diary/unmatched&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询未勾对记录
+}```
 
 ### 5.3 银行流水
 
 ```csharp
-[OperationContract] IFiBankReconService.GetStatements(/* 请求DTO */)  // 查询流水列表
-[OperationContract] IFiBankReconService.ExecuteStatements(/* 请求DTO */)  // 手工录入流水
-[OperationContract] IFiBankReconService.Import(/* 请求DTO */)  // Excel导入
-[OperationContract] IFiBankReconService.GetTemplate(/* 请求DTO */)  // 下载导入模板
-[OperationContract] IFiBankReconService.ExecuteParse(/* 请求DTO */)  // 预览解析结果
-[OperationContract] IFiBankReconService.GetUnmatched(/* 请求DTO */)  // 查询未勾对流水
-[OperationContract] IFiBankReconService.DeleteStatements(/* 请求DTO */)  // 删除流水（仅未勾对）```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/BankReconController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class BankReconController : ControllerBase
+{
+    // [HttpGet(&quot;/api/v1/bank/statements&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询流水列表
+    // [HttpPost(&quot;/api/v1/bank/statements&quot;)] -&gt; ActionResult&lt;T&gt;  // 手工录入流水
+    // [HttpPost(&quot;/api/v1/bank/statements/import&quot;)] -&gt; ActionResult&lt;T&gt;  // Excel导入
+    // [HttpGet(&quot;/api/v1/bank/statements/template&quot;)] -&gt; ActionResult&lt;T&gt;  // 下载导入模板
+    // [HttpPost(&quot;/api/v1/bank/statements/parse&quot;)] -&gt; ActionResult&lt;T&gt;  // 预览解析结果
+    // [HttpGet(&quot;/api/v1/bank/statements/unmatched&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询未勾对流水
+    // [HttpDelete(&quot;/api/v1/bank/statements/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 删除流水（仅未勾对）
+}```
 
 ### 5.4 对账处理
 
 ```csharp
-[OperationContract] IFiBankReconService.AutoMatch(/* 请求DTO */)  // 执行自动勾对
-[OperationContract] IFiBankReconService.GetPending(/* 请求DTO */)  // 查询待确认勾对
-[OperationContract] IFiBankReconService.Confirm(/* 请求DTO */)  // 确认勾对
-[OperationContract] IFiBankReconService.Cancel(/* 请求DTO */)  // 取消勾对
-[OperationContract] IFiBankReconService.GetUnmatched(/* 请求DTO */)  // 查询未达账项```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/BankReconController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class BankReconController : ControllerBase
+{
+    // [HttpPost(&quot;/api/v1/bank/t_fi_reconciliation/auto-match&quot;)] -&gt; ActionResult&lt;T&gt;  // 执行自动勾对
+    // [HttpGet(&quot;/api/v1/bank/t_fi_reconciliation/pending&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询待确认勾对
+    // [HttpPost(&quot;/api/v1/bank/t_fi_reconciliation/confirm&quot;)] -&gt; ActionResult&lt;T&gt;  // 确认勾对
+    // [HttpPost(&quot;/api/v1/bank/t_fi_reconciliation/cancel&quot;)] -&gt; ActionResult&lt;T&gt;  // 取消勾对
+    // [HttpGet(&quot;/api/v1/bank/t_fi_reconciliation/unmatched&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询未达账项
+}```
 
 ### 5.5 余额调节表
 
 ```csharp
-[OperationContract] IFiBankReconService.GetBalance(/* 请求DTO */)  // 查询余额调节表
-[OperationContract] IFiBankReconService.ExecuteGenerate(/* 请求DTO */)  // 生成调节表
-[OperationContract] IFiBankReconService.Confirm(/* 请求DTO */)  // 确认调节表
-[OperationContract] IFiBankReconService.GetExport(/* 请求DTO */)  // 导出调节表(PDF)
-[OperationContract] IFiBankReconService.GetDashboard(/* 请求DTO */)  // 对账状态看板```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/BankReconController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class BankReconController : ControllerBase
+{
+    // [HttpGet(&quot;/api/v1/bank/reports/balance&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询余额调节表
+    // [HttpPost(&quot;/api/v1/bank/reports/generate&quot;)] -&gt; ActionResult&lt;T&gt;  // 生成调节表
+    // [HttpPut(&quot;/api/v1/bank/reports/{id}/confirm&quot;)] -&gt; ActionResult&lt;T&gt;  // 确认调节表
+    // [HttpGet(&quot;/api/v1/bank/reports/{id}/export&quot;)] -&gt; ActionResult&lt;T&gt;  // 导出调节表(PDF)
+    // [HttpGet(&quot;/api/v1/bank/reports/dashboard&quot;)] -&gt; ActionResult&lt;T&gt;  // 对账状态看板
+}```
 
 ---
 

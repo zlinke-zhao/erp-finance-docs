@@ -1,35 +1,38 @@
 # AR销项发票管理模块 — 需求分析与技术规格说明书
 
-> ## ★ VoionERP.Net 适配声明（开发前必读，以本节为准）
+> ## ★ 业账一体化适配声明（开发前必读，以本节为准）
 >
-> 本文件来源：历史资产库 `erp-finance-docs`，**仅业务规则层可复用**；工程契约层（DDL、表头、服务接口、技术栈）已按 VoionERP.Net 现行基线统一改造。**禁止再按原仓库建表或写接口**。
+> 本文件来源：历史资产库 `erp-finance-docs`，**仅业务规则层可复用**；工程契约层（DDL、表头、服务接口、技术栈）已按业账一体化现行基线统一改造。**禁止再按原仓库建表或写老 ERP 的 C/S 代码**。
 >
 > | 项 | 现行基线（以此为准） |
 > |---|---|
-> | 技术栈 | .NET Framework 4.0 + C# + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+ |
-> | 开发方式 | Codex + VS2022，传统 .csproj 需手工添加 <Compile Include>；SVN 工作副本，不自行 commit |
-> | 分层落地 | *.Interface/（IXxxService.cs）、*.Services/、*.Biz/、*.DataRepositories/、*.UI/ |
-> | 实体与数据访问 | EntityBase<T> + [DbTable]/[DbColumn]；CRUD 首选 EntityDataFactory<T>；复杂查询 Voion.DataMapping.DbHelper；跨公司事务 DataRepository.CreateTransactionWithCompanyId() |
-> | 表命名与表头 | t_fi_* / t_bd_* 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10) 与 creator/createTime/modifier/modifyTime 审计列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |
-> | 服务契约 | IFi<模块>Service WCF 接口 [ServiceContract]/[OperationContract]，非 RESTful；禁止 /api/v1/... 路径 |
+> | 系统架构 | 新业账一体化系统为 **Web B/S**：服务端 `ASP.NET Core 8 / C# / RESTful Web API`，PC 前端 `Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia`；**不再是 C/S、不再使用 DevExpress WinForms、不再使用 WCF** |
+> | 数据库边界 | **独立 `VoionFMS` 数据库（SQL Server）**，不直接读写现有 ERP 库；所有财务表在 VoionFMS 内单独建表，现有 ERP 的基础资料、往来、单据与余额按《A1-06 VoionFMS 数据库与 ERP 数据同步方案》同步过来，并做幂等与对账 |
+> | 现有 ERP 边界 | 现有 ERP 保留 `.NET Framework 4.0 + WCF + DevExpress 15.1` C/S 架构，作为业务单据来源；新系统**不引用**旧 ERP 的 `EntityBase<T>` / `EntityDataFactory<T>` / WCF 程序集（运行时与数据库均独立） |
+> | 开发与协作 | Codex + VS2022（后端 `.sln` / 前端 `npm + Vite`）；不自行 `svn commit` / `git commit`，由用户自行挑时机执行 |
+> | 后端分层落地 | `Fi.Api/Controllers/`（Web API 控制器）、`Fi.Application/`（服务与业务规则）、`Fi.Domain/`（实体与领域模型）、`Fi.Infrastructure/`（Dapper 数据访问 + ERP 同步器）；4 空格缩进、左大括号另起一行 |
+> | 前端分层落地 | `fi-web/src/{api,views,stores,components,router}/`；`src/api/` 封装 HTTP 请求，`Pinia` 管状态，`Ant Design Vue` 做组件，路由按模块域组织 |
+> | 实体与数据访问 | 新系统 C# POCO + **Dapper**，连接 `VoionFMS` 库；表名/列名与本文件 DDL 一一对应，参数化 SQL + `SqlConnection` 事务，所有查询带 `companyid` 隔离；同步层按 `erpSourceId` 幂等键从 ERP 只读抽取 |
+> | 表命名与表头 | `VoionFMS` 库内 `t_fi_*` / `t_bd_*` 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10)、creator/createTime/modifier/modifyTime 审计列与 erpSourceId/erpSyncTime ERP 同步追踪列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |
+> | 服务契约 | `[ApiController] [Route("api/v1/<模块>")]` 继承 `ControllerBase`，`[HttpGet]/[HttpPost]/[HttpPut]/[HttpDelete]` + `ActionResult<T>`；JSON 请求/响应体即 `[FromBody]` DTO，Vue 3 经 `src/api/` 调用 |
 > | 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |
-> | 多语言与准则 | 复用 f_ml_get_language_res / sys_dict_multi / @languageCode / LanguageId；CAS / IFRS / 本地 GAAP 平行账簿 |
+> | 多语言与准则 | 多语言按 `zh-CN / en-US / vi-VN / th-TH / fil-PH` 前后端双层资源（后端资源表 + 前端 i18n）；CAS / IFRS / 本地 GAAP 平行账簿 |
 > | 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |
 >
-> **本文件 WCF 服务契约**：`IFiArInvoiceService` ｜ **代码落点**：`FiArInvoice`
-> **改造统计**：DDL 7 处、接口 22 处、表名引用 14 处、口径修正 5 处
+> **本文件 Web API 控制器**：`ArInvoiceController`（路由前缀 `api/v1（各 Action 以 [HttpXxx("/api/v1/...")] 绝对路由声明）`）｜ **代码落点**：`Fi.Api / Fi.Application/ArInvoice ｜ fi-web/src/views/ar-invoice`
+> **改造统计**：DDL 7 处、接口 22 处、表名引用 14 处、口径修正 27 处
 
 **本文件表名映射（旧 → 现行）**：
 
 | 原表名 | 现行表名 | 说明 |
 |---|---|---|
-| `ar_invoice_apply` | `dbo.t_fi_arInvoiceApply` | 按现行表头规范新建/扩展 |
-| `ar_invoice_apply_line` | `dbo.t_fi_arInvoiceApplyLine` | 按现行表头规范新建/扩展 |
-| `ar_invoice` | `dbo.t_fi_arInvoice` | 按现行表头规范新建/扩展 |
-| `ar_invoice_item` | `dbo.t_fi_arInvoiceItem` | 按现行表头规范新建/扩展 |
-| `ar_invoice_deliver` | `dbo.t_fi_arInvoiceDeliver` | 按现行表头规范新建/扩展 |
-| `ar_revenue_confirm` | `dbo.t_fi_arRevenueConfirm` | 按现行表头规范新建/扩展 |
-| `ar_red_letter` | `dbo.t_fi_arRedLetter` | 按现行表头规范新建/扩展 |
+| `ar_invoice_apply` | `dbo.t_fi_arInvoiceApply` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ar_invoice_apply_line` | `dbo.t_fi_arInvoiceApplyLine` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ar_invoice` | `dbo.t_fi_arInvoice` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ar_invoice_item` | `dbo.t_fi_arInvoiceItem` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ar_invoice_deliver` | `dbo.t_fi_arInvoiceDeliver` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ar_revenue_confirm` | `dbo.t_fi_arRevenueConfirm` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ar_red_letter` | `dbo.t_fi_arRedLetter` | VoionFMS 库内按现行表头规范新建/扩展 |
 
 > **⚠ 本文件特别提示**：现有 InvoiceSystem 已覆盖销项开票部分能力，本文件仅作增强参考；新建表与接口按本声明执行。
 
@@ -39,7 +42,7 @@
 
 ## AR Sales Invoice Management Module — Technical Specification
 
-> **项目**: VoionERP.Net（业账一体化 · 替代金蝶）  
+> **项目**: 业账一体化系统（VoionERP.Net · 替代金蝶）  
 > **模块**: AR销项发票管理 (Accounts Receivable Sales Invoice Management)  
 > **版本**: v1.1
 > **日期**: 2026-04-20（初版）→ 2026-05-06（v1.1 补充企业收据/商业发票类型）
@@ -274,6 +277,8 @@ CREATE TABLE dbo.t_fi_arInvoiceApply
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_arInvoiceApply_apply_no UNIQUE (apply_no)
     CONSTRAINT PK_t_fi_arInvoiceApply PRIMARY KEY CLUSTERED (keyno)
 );
@@ -312,6 +317,8 @@ CREATE TABLE dbo.t_fi_arInvoiceApplyLine
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_fi_arInvoiceApplyLine PRIMARY KEY CLUSTERED (keyno)
 );
 CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceApplyLine_1 ON dbo.t_fi_arInvoiceApplyLine (apply_id);
@@ -360,6 +367,8 @@ CREATE TABLE dbo.t_fi_arInvoice
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_arInvoice_1 UNIQUE (invoice_no)
     CONSTRAINT PK_t_fi_arInvoice PRIMARY KEY CLUSTERED (keyno)
 );
@@ -399,6 +408,8 @@ CREATE TABLE dbo.t_fi_arInvoiceItem
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_fi_arInvoiceItem PRIMARY KEY CLUSTERED (keyno)
 );
 CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceItem_1 ON dbo.t_fi_arInvoiceItem (invoice_id);
@@ -433,6 +444,8 @@ CREATE TABLE dbo.t_fi_arInvoiceDeliver
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_fi_arInvoiceDeliver PRIMARY KEY CLUSTERED (keyno)
 );
 CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceDeliver_1 ON dbo.t_fi_arInvoiceDeliver (invoice_id);
@@ -471,6 +484,8 @@ CREATE TABLE dbo.t_fi_arRevenueConfirm
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_fi_arRevenueConfirm PRIMARY KEY CLUSTERED (keyno)
 );
 CREATE NONCLUSTERED INDEX IX_t_fi_arRevenueConfirm_1 ON dbo.t_fi_arRevenueConfirm (invoice_id);
@@ -513,6 +528,8 @@ CREATE TABLE dbo.t_fi_arRedLetter
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_arRedLetter_red_no UNIQUE (red_no)
     CONSTRAINT PK_t_fi_arRedLetter PRIMARY KEY CLUSTERED (keyno)
 );
@@ -623,7 +640,7 @@ GO
 
 ### 4.5 凭证模板JSON定义
 
-```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+```json  // ASP.NET Core Web API [FromBody] 请求 DTO / 响应体示例
 {
   "AR.INVOICE.SPECIAL": "AR01",
   "AR.INVOICE.COMMON": "AR02",
@@ -651,34 +668,35 @@ GO
 
 ---
 
-## 5. 接口设计（WCF 服务契约）
+## 5. 接口设计（ASP.NET Core Web API）
 
-### 5.1 WCF 服务契约清单
+### 5.1 ASP.NET Core Web API清单
 
-| WCF 契约方法 | 契约标记 | 说明 | 权限 |
+> **Web API 控制器**：`ArInvoiceController`（`[ApiController] [Route("api/v1")]`，各 Action 用绝对路由；前端经 `fi-web/src/api/` 调用）
+| 方法 | 路径 | 说明 | 权限 |
 |:---|:---|:---|:---|
-| IFiArInvoiceService.InvoiceApply. | [OperationContract] | 创建开票申请 | 销售助理+ |
-| IFiArInvoiceService.GetInvoiceApply. | [OperationContract] | 查询开票申请详情 | 全部只读 |
-| IFiArInvoiceService.GetInvoiceApply2. | [OperationContract] | 开票申请列表（分页+筛选） | 全部只读 |
-| IFiArInvoiceService.UpdateInvoiceApply. | [OperationContract] | 修改开票申请（DRAFT状态） | 销售助理+ |
-| IFiArInvoiceService.Submit. | [OperationContract] | 提交审核 | 销售助理+ |
-| IFiArInvoiceService.Approve. | [OperationContract] | 审核通过 | 财务会计+ |
-| IFiArInvoiceService.ExecuteReject. | [OperationContract] | 审核驳回 | 财务会计+ |
-| IFiArInvoiceService.Cancel. | [OperationContract] | 撤回申请 | 销售助理(本人) |
-| IFiArInvoiceService.ExecuteInvoice. | [OperationContract] | 创建发票（开票） | 财务会计+ |
-| IFiArInvoiceService.GetInvoice. | [OperationContract] | 查询发票详情 | 全部只读 |
-| IFiArInvoiceService.GetInvoice2. | [OperationContract] | 发票列表（分页+筛选） | 全部只读 |
-| IFiArInvoiceService.Void. | [OperationContract] | 发票作废（当月） | 财务会计+ |
-| IFiArInvoiceService.Deliver. | [OperationContract] | 发票交付 | 财务会计+ |
-| IFiArInvoiceService.ConfirmRevenue. | [OperationContract] | 收入确认 | 财务会计+ |
-| IFiArInvoiceService.ReverseRevenue. | [OperationContract] | 收入确认撤回 | 财务主管+ |
-| IFiArInvoiceService.ConvertOfficial. | [OperationContract] | 企业收据转正式开票 | 财务会计+ |
-| IFiArInvoiceService.ExecuteRedLetter. | [OperationContract] | 申请红字信息表 | 财务会计+ |
-| IFiArInvoiceService.GetRedLetter. | [OperationContract] | 红字信息表详情 | 全部只读 |
-| IFiArInvoiceService.BuyerConfirm. | [OperationContract] | 购买方确认 | 外部接口 |
-| IFiArInvoiceService.Issue. | [OperationContract] | 开具红字发票 | 财务会计+ |
-| IFiArInvoiceService.GetTaxSummary. | [OperationContract] | 销项税月度汇总 | 税务专员+ |
-| IFiArInvoiceService.GetInvoiceStatistics. | [OperationContract] | 开票统计报表 | 全部只读 |
+| POST | `/api/v1/ar/invoice-apply` | 创建开票申请 | 销售助理+ |
+| GET | `/api/v1/ar/invoice-apply/{id}` | 查询开票申请详情 | 全部只读 |
+| GET | `/api/v1/ar/invoice-apply` | 开票申请列表（分页+筛选） | 全部只读 |
+| PUT | `/api/v1/ar/invoice-apply/{id}` | 修改开票申请（DRAFT状态） | 销售助理+ |
+| POST | `/api/v1/ar/invoice-apply/{id}/submit` | 提交审核 | 销售助理+ |
+| POST | `/api/v1/ar/invoice-apply/{id}/approve` | 审核通过 | 财务会计+ |
+| POST | `/api/v1/ar/invoice-apply/{id}/reject` | 审核驳回 | 财务会计+ |
+| POST | `/api/v1/ar/invoice-apply/{id}/cancel` | 撤回申请 | 销售助理(本人) |
+| POST | `/api/v1/ar/invoice` | 创建发票（开票） | 财务会计+ |
+| GET | `/api/v1/ar/invoice/{id}` | 查询发票详情 | 全部只读 |
+| GET | `/api/v1/ar/invoice` | 发票列表（分页+筛选） | 全部只读 |
+| POST | `/api/v1/ar/invoice/{id}/void` | 发票作废（当月） | 财务会计+ |
+| POST | `/api/v1/ar/invoice/{id}/deliver` | 发票交付 | 财务会计+ |
+| POST | `/api/v1/ar/invoice/{id}/confirm-revenue` | 收入确认 | 财务会计+ |
+| POST | `/api/v1/ar/invoice/{id}/reverse-revenue` | 收入确认撤回 | 财务主管+ |
+| POST | `/api/v1/ar/invoice/{id}/convert-official` | 企业收据转正式开票 | 财务会计+ |
+| POST | `/api/v1/ar/red-letter` | 申请红字信息表 | 财务会计+ |
+| GET | `/api/v1/ar/red-letter/{id}` | 红字信息表详情 | 全部只读 |
+| POST | `/api/v1/ar/red-letter/{id}/buyer-confirm` | 购买方确认 | 外部接口 |
+| POST | `/api/v1/ar/red-letter/{id}/issue` | 开具红字发票 | 财务会计+ |
+| GET | `/api/v1/ar/tax-summary` | 销项税月度汇总 | 税务专员+ |
+| GET | `/api/v1/ar/invoice-statistics` | 开票统计报表 | 全部只读 |
 
 ---
 

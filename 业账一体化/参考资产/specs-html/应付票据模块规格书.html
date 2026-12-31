@@ -41,28 +41,28 @@ strong{color:#0f172a}
 .adapt{background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:12px 16px;margin:0 0 16px;font-size:13px;color:#78350f}
 .adapt b{color:#92400e}
 blockquote{background:#eff6ff;border-left-color:#2563eb}
-</style></head><body><div class="wrap"><div class="bar"><span>参考资产 · 业务规则层（已按 VoionERP.Net 基线改造）</span><a href="../../index.html">🏠 主页</a> <a href="../../业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="../../业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="../../业账一体化_参考资产复用与适配说明.html">📚 适配说明</a> <a href="../../财务模块对标金蝶_项目管理甘特图.html">开发顺序路线图</a> <a href="../../业账一体化_需求分析文档索引.html">📚 文档索引</a> <span>Markdown 源文件：<code>参考资产/specs/应付票据模块规格书.md</code></span></div><div class="doc"><div class="adapt"><b>★ 工程契约已改造：</b>本页建表语句（SQL Server 2008 R2+ / t_fi_ / t_bd_ / companyid / keyno）、WCF 服务契约、技术栈（.NET Framework 4.0 + DevExpress 15.1 + WCF）均按 VoionERP.Net 现行基线重写；仅业务规则层可复用。详见本页顶部《VoionERP.Net 适配声明》与 <a href="../../业账一体化_参考资产改造对照台账.html">改造对照台账</a>。</div><h1>应付票据往来模块 — 补充需求规格书</h1>
-<blockquote><p>## ★ VoionERP.Net 适配声明（开发前必读，以本节为准）</p></blockquote>
+</style></head><body><div class="wrap"><div class="bar"><span>参考资产 · 业务规则层（已按业账一体化 Web 版基线改造）</span><a href="../../index.html">🏠 主页</a> <a href="../../业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="../../业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="../../业账一体化_参考资产复用与适配说明.html">📚 适配说明</a> <a href="../../财务模块对标金蝶_项目管理甘特图.html">开发顺序路线图</a> <a href="../../业账一体化_需求分析文档索引.html">📚 文档索引</a> <span>Markdown 源文件：<code>参考资产/specs/应付票据模块规格书.md</code></span></div><div class="doc"><div class="adapt"><b>★ 工程契约已改造：</b>本页建表语句（独立 <code>VoionFMS</code> 库 / SQL Server 2008 R2+ / t_fi_ / t_bd_ / companyid / keyno / ERP 同步追踪列）、RESTful 接口归属 ASP.NET Core 8 Web API 控制器、前端落地 Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia（Web B/S）；现有 ERP 数据按《A1-06 数据同步方案》同步过来。仅业务规则层可复用，详见本页顶部《业账一体化适配声明》与 <a href="../../业账一体化_参考资产改造对照台账.html">改造对照台账</a>。</div><h1>应付票据往来模块 — 补充需求规格书</h1>
+<blockquote><p>## ★ 业账一体化适配声明（开发前必读，以本节为准）</p></blockquote>
 <p>&gt;</p>
-<blockquote><p>本文件来源：历史资产库 <code>erp-finance-docs</code>，<strong>仅业务规则层可复用</strong>；工程契约层（DDL、表头、服务接口、技术栈）已按 VoionERP.Net 现行基线统一改造。<strong>禁止再按原仓库建表或写接口</strong>。</p></blockquote>
+<blockquote><p>本文件来源：历史资产库 <code>erp-finance-docs</code>，<strong>仅业务规则层可复用</strong>；工程契约层（DDL、表头、服务接口、技术栈）已按业账一体化现行基线统一改造。<strong>禁止再按原仓库建表或写老 ERP 的 C/S 代码</strong>。</p></blockquote>
 <p>&gt;</p>
-<blockquote><p>| 项 | 现行基线（以此为准） |</p><p>|---|---|</p><p>| 技术栈 | .NET Framework 4.0 + C# + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+ |</p><p>| 开发方式 | Codex + VS2022，传统 .csproj 需手工添加 &lt;Compile Include&gt;；SVN 工作副本，不自行 commit |</p><p>| 分层落地 | *.Interface/（IXxxService.cs）、*.Services/、*.Biz/、*.DataRepositories/、*.UI/ |</p><p>| 实体与数据访问 | EntityBase&lt;T&gt; + [DbTable]/[DbColumn]；CRUD 首选 EntityDataFactory&lt;T&gt;；复杂查询 Voion.DataMapping.DbHelper；跨公司事务 DataRepository.CreateTransactionWithCompanyId() |</p><p>| 表命名与表头 | t_fi_* / t_bd_* 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10) 与 creator/createTime/modifier/modifyTime 审计列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |</p><p>| 服务契约 | IFi&lt;模块&gt;Service WCF 接口 [ServiceContract]/[OperationContract]，非 RESTful；禁止 /api/v1/... 路径 |</p><p>| 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |</p><p>| 多语言与准则 | 复用 f_ml_get_language_res / sys_dict_multi / @languageCode / LanguageId；CAS / IFRS / 本地 GAAP 平行账簿 |</p><p>| 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |</p></blockquote>
+<blockquote><p>| 项 | 现行基线（以此为准） |</p><p>|---|---|</p><p>| 系统架构 | 新业账一体化系统为 <strong>Web B/S</strong>：服务端 <code>ASP.NET Core 8 / C# / RESTful Web API</code>，PC 前端 <code>Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia</code>；<strong>不再是 C/S、不再使用 DevExpress WinForms、不再使用 WCF</strong> |</p><p>| 数据库边界 | <strong>独立 <code>VoionFMS</code> 数据库（SQL Server）</strong>，不直接读写现有 ERP 库；所有财务表在 VoionFMS 内单独建表，现有 ERP 的基础资料、往来、单据与余额按《A1-06 VoionFMS 数据库与 ERP 数据同步方案》同步过来，并做幂等与对账 |</p><p>| 现有 ERP 边界 | 现有 ERP 保留 <code>.NET Framework 4.0 + WCF + DevExpress 15.1</code> C/S 架构，作为业务单据来源；新系统<strong>不引用</strong>旧 ERP 的 <code>EntityBase&lt;T&gt;</code> / <code>EntityDataFactory&lt;T&gt;</code> / WCF 程序集（运行时与数据库均独立） |</p><p>| 开发与协作 | Codex + VS2022（后端 <code>.sln</code> / 前端 <code>npm + Vite</code>）；不自行 <code>svn commit</code> / <code>git commit</code>，由用户自行挑时机执行 |</p><p>| 后端分层落地 | <code>Fi.Api/Controllers/</code>（Web API 控制器）、<code>Fi.Application/</code>（服务与业务规则）、<code>Fi.Domain/</code>（实体与领域模型）、<code>Fi.Infrastructure/</code>（Dapper 数据访问 + ERP 同步器）；4 空格缩进、左大括号另起一行 |</p><p>| 前端分层落地 | <code>fi-web/src/{api,views,stores,components,router}/</code>；<code>src/api/</code> 封装 HTTP 请求，<code>Pinia</code> 管状态，<code>Ant Design Vue</code> 做组件，路由按模块域组织 |</p><p>| 实体与数据访问 | 新系统 C# POCO + <strong>Dapper</strong>，连接 <code>VoionFMS</code> 库；表名/列名与本文件 DDL 一一对应，参数化 SQL + <code>SqlConnection</code> 事务，所有查询带 <code>companyid</code> 隔离；同步层按 <code>erpSourceId</code> 幂等键从 ERP 只读抽取 |</p><p>| 表命名与表头 | <code>VoionFMS</code> 库内 <code>t_fi_*</code> / <code>t_bd_*</code> 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10)、creator/createTime/modifier/modifyTime 审计列与 erpSourceId/erpSyncTime ERP 同步追踪列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |</p><p>| 服务契约 | <code>[ApiController] [Route(&quot;api/v1/&lt;模块&gt;&quot;)]</code> 继承 <code>ControllerBase</code>，<code>[HttpGet]/[HttpPost]/[HttpPut]/[HttpDelete]</code> + <code>ActionResult&lt;T&gt;</code>；JSON 请求/响应体即 <code>[FromBody]</code> DTO，Vue 3 经 <code>src/api/</code> 调用 |</p><p>| 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |</p><p>| 多语言与准则 | 多语言按 <code>zh-CN / en-US / vi-VN / th-TH / fil-PH</code> 前后端双层资源（后端资源表 + 前端 i18n）；CAS / IFRS / 本地 GAAP 平行账簿 |</p><p>| 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |</p></blockquote>
 <p>&gt;</p>
-<blockquote><p><strong>本文件 WCF 服务契约</strong>：<code>IFiPayableBillService</code> ｜ <strong>代码落点</strong>：<code>FiBill</code></p><p><strong>改造统计</strong>：DDL 3 处、接口 7 处、表名引用 8 处、口径修正 10 处</p></blockquote>
+<blockquote><p><strong>本文件 Web API 控制器</strong>：<code>PayableBillController</code>（路由前缀 <code>api/v1（各 Action 以 [HttpXxx(&quot;/api/v1/...&quot;)] 绝对路由声明）</code>）｜ <strong>代码落点</strong>：<code>Fi.Api / Fi.Application/Bill ｜ fi-web/src/views/payable-bill</code></p><p><strong>改造统计</strong>：DDL 3 处、接口 7 处、表名引用 8 处、口径修正 9 处</p></blockquote>
 <p><strong>本文件表名映射（旧 → 现行）</strong>：</p>
-<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>原表名</th><th>现行表名</th><th>说明</th></tr></thead><tbody><tr><td><code>payable_bill</code></td><td><code>dbo.t_fi_payableBill</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>payable_bill_settlement</code></td><td><code>dbo.t_fi_payableBillSettlement</code></td><td>按现行表头规范新建/扩展</td></tr></tbody></table></div>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>原表名</th><th>现行表名</th><th>说明</th></tr></thead><tbody><tr><td><code>payable_bill</code></td><td><code>dbo.t_fi_payableBill</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr><tr><td><code>payable_bill_settlement</code></td><td><code>dbo.t_fi_payableBillSettlement</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr></tbody></table></div>
 <blockquote><p><strong>⚠ 本文件特别提示</strong>：原文 TEXT 字段与 MySQL 语法已改 SQL Server；票据往来口径与 t_fi_billNote 对齐。</p></blockquote>
 <blockquote><p>逐份改造明细与风险提示见：<a href="../../业账一体化_参考资产改造对照台账.html">《参考资产改造对照台账》</a> ｜ <a href="../../A1-03_公共支持底座数据模型.html">《公共支持底座数据模型 A1-03》</a></p></blockquote>
 <p>&gt; ---</p>
 <blockquote><p><strong>版本</strong>: v1.0 | <strong>日期</strong>: 2026-04-15 | <strong>优先级</strong>: P2（票据管理）  </p><p><strong>对标系统</strong>: 金蝶云星空 · 应付票据管理  </p><p><strong>所属流程</strong>: 采购入库 → 应付确认 → <strong>应付票据</strong> → 总账凭证  </p><p><strong>定位</strong>: 本文档为 <code>票据往来模块规格书.md</code> 的<strong>补充规格</strong>，覆盖应付端票据管理</p></blockquote>
 <hr>
 <h2>目录</h2>
-<ol><li><a href="#1-模块概述">模块概述</a></li><li><a href="#2-功能全景图">功能全景图</a></li><li><a href="#3-数据模型补充">数据模型补充</a></li><li><a href="#4-业务规则定义">业务规则定义</a></li><li><a href="#5-凭证模板矩阵">凭证模板矩阵</a></li><li><a href="#6-内部api设计">内部接口设计（WCF 服务契约）</a></li><li><a href="#7-备付金管理机制">备付金管理机制</a></li><li><a href="#8-安全与风控">安全与风控</a></li><li><a href="#9-测试用例">测试用例</a></li><li><a href="#10-实施路线图">实施路线图</a></li></ol>
+<ol><li><a href="#1-模块概述">模块概述</a></li><li><a href="#2-功能全景图">功能全景图</a></li><li><a href="#3-数据模型补充">数据模型补充</a></li><li><a href="#4-业务规则定义">业务规则定义</a></li><li><a href="#5-凭证模板矩阵">凭证模板矩阵</a></li><li><a href="#6-内部api设计">内部接口设计（ASP.NET Core Web API）</a></li><li><a href="#7-备付金管理机制">备付金管理机制</a></li><li><a href="#8-安全与风控">安全与风控</a></li><li><a href="#9-测试用例">测试用例</a></li><li><a href="#10-实施路线图">实施路线图</a></li></ol>
 <hr>
 <h2>1. 模块概述</h2>
 <h3>1.1 业务定位</h3>
 <p>应付票据模块是ERP财务管理中<strong>采购端票据支付</strong>的核心枢纽，负责管理我方开出的商业汇票从开立、交付、持有、到期兑付的全生命周期。</p>
-<p>```csharp ┌──────────────────────────────────────────────────────────┐ │                  应付票据模块架构定位                       │ ├──────────────────────────────────────────────────────────┤ │                                                          │ │  上游: 采购入库/应付确认 ───→ 开出票据 ───→ 应付票据模块   │ │                                       │                 │ │                            ┌──────────┼──────────┐       │ │                            ↓          ↓          ↓       │ │                         到期兑付    票据展期    票据退回   │ │                            │          │          │       │ │  下游:                     ↓          ↓          ↓       │ │  ┌──────────────┐  ┌──────────┐  ┌──────────┐          │ │  │ 银企直连     │  │ 应付票据  │  │ 应付账款  │          │ │  │ (资金划出)   │  │ (新票据)  │  │ (恢复)   │          │ │  └──────────────┘  └──────────┘  └──────────┘          │ │                                                          │ │  特殊场景:                                               │ │  ┌──────────────────────────────────────────┐            │ │  │ 供应商背书转让票据给我方（收票抵付）      │            │ │  │ → 应收票据入池 + 应付账款核销            │            │ │  └──────────────────────────────────────────┘            │ └──────────────────────────────────────────────────────────┘</p>
+<p>```csharp // ASP.NET Core 8 Web API：Fi.Api/Controllers/PayableBillController.cs [ApiController] [Route(&quot;api/v1&quot;)] public class PayableBillController : ControllerBase { ┌──────────────────────────────────────────────────────────┐ │                  应付票据模块架构定位                       │ ├──────────────────────────────────────────────────────────┤ │                                                          │ │  上游: 采购入库/应付确认 ───→ 开出票据 ───→ 应付票据模块   │ │                                       │                 │ │                            ┌──────────┼──────────┐       │ │                            ↓          ↓          ↓       │ │                         到期兑付    票据展期    票据退回   │ │                            │          │          │       │ │  下游:                     ↓          ↓          ↓       │ │  ┌──────────────┐  ┌──────────┐  ┌──────────┐          │ │  │ 银企直连     │  │ 应付票据  │  │ 应付账款  │          │ │  │ (资金划出)   │  │ (新票据)  │  │ (恢复)   │          │ │  └──────────────┘  └──────────┘  └──────────┘          │ │                                                          │ │  特殊场景:                                               │ │  ┌──────────────────────────────────────────┐            │ │  │ 供应商背书转让票据给我方（收票抵付）      │            │ │  │ → 应收票据入池 + 应付账款核销            │            │ │  └──────────────────────────────────────────┘            │ └──────────────────────────────────────────────────────────┘</p>
 <pre><code>
 ### 1.2 核心目标
 
@@ -173,6 +173,8 @@ CREATE TABLE dbo.t_fi_payableBill
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_payableBill_bill_no UNIQUE (bill_no)
     CONSTRAINT PK_t_fi_payableBill PRIMARY KEY CLUSTERED (keyno)
 );
@@ -184,7 +186,7 @@ CREATE NONCLUSTERED INDEX IX_t_fi_payableBill_5 ON dbo.t_fi_payableBill (bill_nu
 END
 GO</code></pre>
 <h3>3.2 辅助表: <code>t_fi_payableBillSettlement</code>（应付票据结算/处置记录表）</h3>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_payableBillSettlement&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_payableBillSettlement (     keyno INT IDENTITY(1,1) NOT NULL,     bill_id INT NOT NULL,  -- 应付票据ID     bill_no VARCHAR(20) NOT NULL,  -- 应付票据编号     settle_type TINYINT NOT NULL,  -- 结算类型: 1=到期付款 2=票据展期 3=票据退回 4=背书收票抵付     settle_date DATE NOT NULL,  -- 结算日期     settle_amount DECIMAL(18,2) NOT NULL,  -- 结算金额     pay_bank_account VARCHAR(30) NULL,  -- 付款银行账户     pay_voucher_no VARCHAR(30) NULL,  -- 银行付款凭证号     new_bill_id INT NULL,  -- 新票据ID（展期时）     new_bill_no VARCHAR(20) NULL,  -- 新票据编号     interest_diff DECIMAL(18,2) NULL,  -- 展期利息差额     approval_status TINYINT NOT NULL DEFAULT 0,  -- 审批状态: 0=无需审批 1=待审批 2=已审批 3=已驳回     approver VARCHAR(20) NULL,  -- 审批人     approved_at DATETIME NULL,  -- 审批时间     voucher_id INT NULL,  -- 生成的凭证ID     remark NVARCHAR(MAX) NULL,  -- 备注     created_by VARCHAR(20) NOT NULL,     created_at DATETIME NOT NULL DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT PK_t_fi_payableBillSettlement PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_payableBillSettlement_1 ON dbo.t_fi_payableBillSettlement (bill_id); CREATE NONCLUSTERED INDEX IX_t_fi_payableBillSettlement_2 ON dbo.t_fi_payableBillSettlement (bill_no); CREATE NONCLUSTERED INDEX IX_t_fi_payableBillSettlement_3 ON dbo.t_fi_payableBillSettlement (settle_type); CREATE NONCLUSTERED INDEX IX_t_fi_payableBillSettlement_4 ON dbo.t_fi_payableBillSettlement (settle_date); END GO</p>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_payableBillSettlement&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_payableBillSettlement (     keyno INT IDENTITY(1,1) NOT NULL,     bill_id INT NOT NULL,  -- 应付票据ID     bill_no VARCHAR(20) NOT NULL,  -- 应付票据编号     settle_type TINYINT NOT NULL,  -- 结算类型: 1=到期付款 2=票据展期 3=票据退回 4=背书收票抵付     settle_date DATE NOT NULL,  -- 结算日期     settle_amount DECIMAL(18,2) NOT NULL,  -- 结算金额     pay_bank_account VARCHAR(30) NULL,  -- 付款银行账户     pay_voucher_no VARCHAR(30) NULL,  -- 银行付款凭证号     new_bill_id INT NULL,  -- 新票据ID（展期时）     new_bill_no VARCHAR(20) NULL,  -- 新票据编号     interest_diff DECIMAL(18,2) NULL,  -- 展期利息差额     approval_status TINYINT NOT NULL DEFAULT 0,  -- 审批状态: 0=无需审批 1=待审批 2=已审批 3=已驳回     approver VARCHAR(20) NULL,  -- 审批人     approved_at DATETIME NULL,  -- 审批时间     voucher_id INT NULL,  -- 生成的凭证ID     remark NVARCHAR(MAX) NULL,  -- 备注     created_by VARCHAR(20) NOT NULL,     created_at DATETIME NOT NULL DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键     erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间     CONSTRAINT PK_t_fi_payableBillSettlement PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_payableBillSettlement_1 ON dbo.t_fi_payableBillSettlement (bill_id); CREATE NONCLUSTERED INDEX IX_t_fi_payableBillSettlement_2 ON dbo.t_fi_payableBillSettlement (bill_no); CREATE NONCLUSTERED INDEX IX_t_fi_payableBillSettlement_3 ON dbo.t_fi_payableBillSettlement (settle_type); CREATE NONCLUSTERED INDEX IX_t_fi_payableBillSettlement_4 ON dbo.t_fi_payableBillSettlement (settle_date); END GO</p>
 <pre><code>
 ### 3.3 应收票据表扩展字段
 
@@ -280,7 +282,7 @@ def get_approval_chain(amount: float) -&gt; list[str]:
 
 ### 5.2 凭证模板JSON定义
 
-```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+```json  // ASP.NET Core Web API [FromBody] 请求 DTO / 响应体示例
 {
   &quot;PA01&quot;: {
     &quot;name&quot;: &quot;应付票据开立&quot;,
@@ -312,12 +314,13 @@ def get_approval_chain(amount: float) -&gt; list[str]:
 <h3>5.3 与应收票据凭证对照</h3>
 <div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>应收端（已有）</th><th>对应应付端（补充）</th><th>关系说明</th></tr></thead><tbody><tr><td>B01 票据收取（借应收票据/贷应收账款）</td><td>PA01 票据开立（借应付账款/贷应付票据）</td><td><strong>镜像操作</strong></td></tr><tr><td>B02 票据背书（借应付账款/贷应收票据）</td><td>PA05 背书收票（借应付账款/贷应收票据）</td><td><strong>互为对手方</strong></td></tr><tr><td>B06 到期兑付（借银行存款/贷应收票据）</td><td>PA03 到期付款（借应付票据/贷银行存款）</td><td><strong>镜像操作</strong></td></tr><tr><td>B07 票据退回（借应收账款/贷应收票据）</td><td>PA06 票据退回（借应付票据/贷应付账款）</td><td><strong>镜像操作</strong></td></tr></tbody></table></div>
 <hr>
-<h2>6. 内部接口设计（WCF 服务契约）</h2>
+<h2>6. 内部接口设计（ASP.NET Core Web API）</h2>
 <h3>6.1 应付票据开立</h3>
-<pre><code>[OperationContract] IFiPayableBillService.CreatePayableBills(/* 请求DTO */)```
+<pre><code>    // [HttpPost(&quot;/api/v1/payable-bills&quot;)] -&gt; ActionResult&lt;T&gt;  // 
+}```
 
 **请求体:**
-```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+```json  // ASP.NET Core Web API [FromBody] 请求 DTO / 响应体示例
 {
   &quot;bill_type&quot;: 1,
   &quot;bill_number&quot;: &quot;GA0203010001256789&quot;,
@@ -341,8 +344,13 @@ def get_approval_chain(amount: float) -&gt; list[str]:
   &quot;remark&quot;: &quot;支付3月采购货款&quot;
 }
 ```csharp
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/PayableBillController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class PayableBillController : ControllerBase
+{
 **响应:**
-```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+```json  // ASP.NET Core Web API [FromBody] 请求 DTO / 响应体示例
 {
   &quot;code&quot;: 0,
   &quot;message&quot;: &quot;应付票据开立成功，待审批&quot;,
@@ -354,10 +362,11 @@ def get_approval_chain(amount: float) -&gt; list[str]:
   }
 }</code></pre>
 <h3>6.2 应付票据到期付款</h3>
-<pre><code>[OperationContract] IFiPayableBillService.ExecuteSettle(/* 请求DTO */)```
+<pre><code>    // [HttpPost(&quot;/api/v1/payable-bills/{bill_id}/settle&quot;)] -&gt; ActionResult&lt;T&gt;  // 
+}```
 
 **请求体:**
-```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+```json  // ASP.NET Core Web API [FromBody] 请求 DTO / 响应体示例
 {
   &quot;settle_type&quot;: 1,
   &quot;settle_date&quot;: &quot;2026-10-15&quot;,
@@ -366,15 +375,21 @@ def get_approval_chain(amount: float) -&gt; list[str]:
   &quot;remark&quot;: &quot;到期自动付款&quot;
 }
 ```csharp
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/PayableBillController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class PayableBillController : ControllerBase
+{
 ### 6.3 背书收票抵付
 </code></pre>
-<p>[OperationContract] IFiPayableBillService.ExecuteReceiveEndorse(/* 请求DTO */)```</p>
-<p><strong>请求体:</strong> ``<code>json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体 {   &quot;bill_no&quot;: &quot;BILL2026040005&quot;,   &quot;received_bill_info&quot;: {     &quot;bill_type&quot;: 1,     &quot;bill_number&quot;: &quot;GA0203010001256880&quot;,     &quot;face_amount&quot;: 500000.00,     &quot;drawer&quot;: &quot;ZZ贸易有限公司&quot;,     &quot;acceptor&quot;: &quot;中国银行上海分行&quot;,     &quot;due_date&quot;: &quot;2026-09-20&quot;   },   &quot;ap_detail_id&quot;: 30010,   &quot;ap_amount&quot;: 500000.00,   &quot;endorse_verify&quot;: {     &quot;is_continuous&quot;: true,     &quot;acceptor_credit_rating&quot;: &quot;AA&quot;,     &quot;days_to_due&quot;: 158   },   &quot;remark&quot;: &quot;供应商背书票据抵付货款&quot; } </code>``csharp</p>
+<p>    // [HttpPost(&quot;/api/v1/payable-bills/receive-endorse&quot;)] -&gt; ActionResult&lt;T&gt;  //  }```</p>
+<p><strong>请求体:</strong> ``<code>json  // ASP.NET Core Web API [FromBody] 请求 DTO / 响应体示例 {   &quot;bill_no&quot;: &quot;BILL2026040005&quot;,   &quot;received_bill_info&quot;: {     &quot;bill_type&quot;: 1,     &quot;bill_number&quot;: &quot;GA0203010001256880&quot;,     &quot;face_amount&quot;: 500000.00,     &quot;drawer&quot;: &quot;ZZ贸易有限公司&quot;,     &quot;acceptor&quot;: &quot;中国银行上海分行&quot;,     &quot;due_date&quot;: &quot;2026-09-20&quot;   },   &quot;ap_detail_id&quot;: 30010,   &quot;ap_amount&quot;: 500000.00,   &quot;endorse_verify&quot;: {     &quot;is_continuous&quot;: true,     &quot;acceptor_credit_rating&quot;: &quot;AA&quot;,     &quot;days_to_due&quot;: 158   },   &quot;remark&quot;: &quot;供应商背书票据抵付货款&quot; } </code>``csharp // ASP.NET Core 8 Web API：Fi.Api/Controllers/PayableBillController.cs [ApiController] [Route(&quot;api/v1&quot;)] public class PayableBillController : ControllerBase {</p>
 <h3>6.4 票据展期</h3>
-<pre><code>[OperationContract] IFiPayableBillService.ExecuteExtend(/* 请求DTO */)```
+<pre><code>    // [HttpPost(&quot;/api/v1/payable-bills/{bill_id}/extend&quot;)] -&gt; ActionResult&lt;T&gt;  // 
+}```
 
 **请求体:**
-```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+```json  // ASP.NET Core Web API [FromBody] 请求 DTO / 响应体示例
 {
   &quot;new_due_date&quot;: &quot;2027-01-15&quot;,
   &quot;extend_reason&quot;: &quot;双方协商展期3个月&quot;,
@@ -382,12 +397,17 @@ def get_approval_chain(amount: float) -&gt; list[str]:
   &quot;remark&quot;: &quot;与YY供应商协商展期&quot;
 }
 ```csharp
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/PayableBillController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class PayableBillController : ControllerBase
+{
 ### 6.5 应付票据台账查询
 </code></pre>
-<p>[OperationContract] IFiPayableBillService.GetPayableBills?status=holding&amp;page=1&amp;size=20&amp;sort=dueDate&amp;order=asc(/* 请求DTO */)```</p>
+<p>    // [HttpGet(&quot;/api/v1/payable-bills?status=holding&amp;page=1&amp;size=20&amp;sort=due_date&amp;order=asc&quot;)] -&gt; ActionResult&lt;T&gt;  //  }```</p>
 <h3>6.6 备付金需求查询</h3>
-<p>``<code>csharp [OperationContract] IFiPayableBillService.GetReserveForecast?days=30(/* 请求DTO */)</code>``</p>
-<p><strong>响应:</strong> ```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体 {   &quot;code&quot;: 0,   &quot;data&quot;: {     &quot;period&quot;: &quot;2026-04-15 ~ 2026-05-15&quot;,     &quot;total_due_amount&quot;: 1250000.00,     &quot;bills&quot;: [       {         &quot;bill_no&quot;: &quot;PBILL2026040001&quot;,         &quot;face_amount&quot;: 300000.00,         &quot;due_date&quot;: &quot;2026-04-20&quot;,         &quot;days_remaining&quot;: 5,         &quot;payee&quot;: &quot;YY供应商有限公司&quot;,         &quot;bill_type&quot;: &quot;银行承兑汇票&quot;,         &quot;status&quot;: &quot;持有中&quot;       }     ],     &quot;weekly_breakdown&quot;: [       {&quot;week&quot;: &quot;4/15-4/21&quot;, &quot;amount&quot;: 300000.00, &quot;count&quot;: 1},       {&quot;week&quot;: &quot;4/22-4/28&quot;, &quot;amount&quot;: 200000.00, &quot;count&quot;: 1},       {&quot;week&quot;: &quot;4/29-5/5&quot;, &quot;amount&quot;: 750000.00, &quot;count&quot;: 2}     ]   } }</p>
+<p>``<code>csharp // ASP.NET Core 8 Web API：Fi.Api/Controllers/PayableBillController.cs [ApiController] [Route(&quot;api/v1&quot;)] public class PayableBillController : ControllerBase {     // [HttpGet(&quot;/api/v1/payable-bills/reserve-forecast?days=30&quot;)] -&gt; ActionResult&lt;T&gt;  //  }</code>``</p>
+<p><strong>响应:</strong> ```json  // ASP.NET Core Web API [FromBody] 请求 DTO / 响应体示例 {   &quot;code&quot;: 0,   &quot;data&quot;: {     &quot;period&quot;: &quot;2026-04-15 ~ 2026-05-15&quot;,     &quot;total_due_amount&quot;: 1250000.00,     &quot;bills&quot;: [       {         &quot;bill_no&quot;: &quot;PBILL2026040001&quot;,         &quot;face_amount&quot;: 300000.00,         &quot;due_date&quot;: &quot;2026-04-20&quot;,         &quot;days_remaining&quot;: 5,         &quot;payee&quot;: &quot;YY供应商有限公司&quot;,         &quot;bill_type&quot;: &quot;银行承兑汇票&quot;,         &quot;status&quot;: &quot;持有中&quot;       }     ],     &quot;weekly_breakdown&quot;: [       {&quot;week&quot;: &quot;4/15-4/21&quot;, &quot;amount&quot;: 300000.00, &quot;count&quot;: 1},       {&quot;week&quot;: &quot;4/22-4/28&quot;, &quot;amount&quot;: 200000.00, &quot;count&quot;: 1},       {&quot;week&quot;: &quot;4/29-5/5&quot;, &quot;amount&quot;: 750000.00, &quot;count&quot;: 2}     ]   } }</p>
 <pre><code>
 ---
 
@@ -494,7 +514,7 @@ def calculate_reserve_forecast(days: int = 30) -&gt; dict:
 
 ### 10.1 MVP阶段（约8个工作日）
 </code></pre>
-<p>Phase PP1-A: 基础框架 (2天) ├── Day 1: 数据库建表（t_fi_payableBill + t_fi_payableBillSettlement） │   └── 交付: DDL + 索引 + bill_note扩展字段 ├── Day 2: 应付票据开立API + 编号生成 + 校验规则 │   └── 交付: IFiPayableBillService.&lt;见 WCF 契约&gt; + 编号生成器</p>
+<p>Phase PP1-A: 基础框架 (2天) ├── Day 1: 数据库建表（t_fi_payableBill + t_fi_payableBillSettlement） │   └── 交付: DDL + 索引 + bill_note扩展字段 ├── Day 2: 应付票据开立API + 编号生成 + 校验规则 │   └── 交付: POST /api/v1/payable-bills + 编号生成器</p>
 <p>Phase PP1-B: 核心流转 (4天) ├── Day 3-4: 到期付款流程（预警+付款确认+银企指令+凭证PA03） ├── Day 5: 背书收票抵付（接收+验证+核销+凭证PA05） ├── Day 6: 票据展期+退回处理（凭证PA04/PA06） │   └── 交付: 3种核心处置的完整API</p>
 <p>Phase PP1-C: 台账+预警 (2天) ├── Day 7: 应付票据台账 + 到期预警 + 备付金预测 ├── Day 8: 集成测试 + 与应收票据模块联动测试 │   └── 交付: 台账视图 + 预警系统 + 测试报告</p>
 <pre><code>

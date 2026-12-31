@@ -41,26 +41,26 @@ strong{color:#0f172a}
 .adapt{background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:12px 16px;margin:0 0 16px;font-size:13px;color:#78350f}
 .adapt b{color:#92400e}
 blockquote{background:#eff6ff;border-left-color:#2563eb}
-</style></head><body><div class="wrap"><div class="bar"><span>参考资产 · 业务规则层（已按 VoionERP.Net 基线改造）</span><a href="../../index.html">🏠 主页</a> <a href="../../业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="../../业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="../../业账一体化_参考资产复用与适配说明.html">📚 适配说明</a> <a href="../../财务模块对标金蝶_项目管理甘特图.html">开发顺序路线图</a> <a href="../../业账一体化_需求分析文档索引.html">📚 文档索引</a> <span>Markdown 源文件：<code>参考资产/specs/实收收款模块规格书.md</code></span></div><div class="doc"><div class="adapt"><b>★ 工程契约已改造：</b>本页建表语句（SQL Server 2008 R2+ / t_fi_ / t_bd_ / companyid / keyno）、WCF 服务契约、技术栈（.NET Framework 4.0 + DevExpress 15.1 + WCF）均按 VoionERP.Net 现行基线重写；仅业务规则层可复用。详见本页顶部《VoionERP.Net 适配声明》与 <a href="../../业账一体化_参考资产改造对照台账.html">改造对照台账</a>。</div><h1>实收收款模块 — 需求分析与技术规格说明书</h1>
-<blockquote><p>## ★ VoionERP.Net 适配声明（开发前必读，以本节为准）</p></blockquote>
+</style></head><body><div class="wrap"><div class="bar"><span>参考资产 · 业务规则层（已按业账一体化 Web 版基线改造）</span><a href="../../index.html">🏠 主页</a> <a href="../../业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="../../业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="../../业账一体化_参考资产复用与适配说明.html">📚 适配说明</a> <a href="../../财务模块对标金蝶_项目管理甘特图.html">开发顺序路线图</a> <a href="../../业账一体化_需求分析文档索引.html">📚 文档索引</a> <span>Markdown 源文件：<code>参考资产/specs/实收收款模块规格书.md</code></span></div><div class="doc"><div class="adapt"><b>★ 工程契约已改造：</b>本页建表语句（独立 <code>VoionFMS</code> 库 / SQL Server 2008 R2+ / t_fi_ / t_bd_ / companyid / keyno / ERP 同步追踪列）、RESTful 接口归属 ASP.NET Core 8 Web API 控制器、前端落地 Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia（Web B/S）；现有 ERP 数据按《A1-06 数据同步方案》同步过来。仅业务规则层可复用，详见本页顶部《业账一体化适配声明》与 <a href="../../业账一体化_参考资产改造对照台账.html">改造对照台账</a>。</div><h1>实收收款模块 — 需求分析与技术规格说明书</h1>
+<blockquote><p>## ★ 业账一体化适配声明（开发前必读，以本节为准）</p></blockquote>
 <p>&gt;</p>
-<blockquote><p>本文件来源：历史资产库 <code>erp-finance-docs</code>，<strong>仅业务规则层可复用</strong>；工程契约层（DDL、表头、服务接口、技术栈）已按 VoionERP.Net 现行基线统一改造。<strong>禁止再按原仓库建表或写接口</strong>。</p></blockquote>
+<blockquote><p>本文件来源：历史资产库 <code>erp-finance-docs</code>，<strong>仅业务规则层可复用</strong>；工程契约层（DDL、表头、服务接口、技术栈）已按业账一体化现行基线统一改造。<strong>禁止再按原仓库建表或写老 ERP 的 C/S 代码</strong>。</p></blockquote>
 <p>&gt;</p>
-<blockquote><p>| 项 | 现行基线（以此为准） |</p><p>|---|---|</p><p>| 技术栈 | .NET Framework 4.0 + C# + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+ |</p><p>| 开发方式 | Codex + VS2022，传统 .csproj 需手工添加 &lt;Compile Include&gt;；SVN 工作副本，不自行 commit |</p><p>| 分层落地 | *.Interface/（IXxxService.cs）、*.Services/、*.Biz/、*.DataRepositories/、*.UI/ |</p><p>| 实体与数据访问 | EntityBase&lt;T&gt; + [DbTable]/[DbColumn]；CRUD 首选 EntityDataFactory&lt;T&gt;；复杂查询 Voion.DataMapping.DbHelper；跨公司事务 DataRepository.CreateTransactionWithCompanyId() |</p><p>| 表命名与表头 | t_fi_* / t_bd_* 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10) 与 creator/createTime/modifier/modifyTime 审计列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |</p><p>| 服务契约 | IFi&lt;模块&gt;Service WCF 接口 [ServiceContract]/[OperationContract]，非 RESTful；禁止 /api/v1/... 路径 |</p><p>| 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |</p><p>| 多语言与准则 | 复用 f_ml_get_language_res / sys_dict_multi / @languageCode / LanguageId；CAS / IFRS / 本地 GAAP 平行账簿 |</p><p>| 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |</p></blockquote>
+<blockquote><p>| 项 | 现行基线（以此为准） |</p><p>|---|---|</p><p>| 系统架构 | 新业账一体化系统为 <strong>Web B/S</strong>：服务端 <code>ASP.NET Core 8 / C# / RESTful Web API</code>，PC 前端 <code>Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia</code>；<strong>不再是 C/S、不再使用 DevExpress WinForms、不再使用 WCF</strong> |</p><p>| 数据库边界 | <strong>独立 <code>VoionFMS</code> 数据库（SQL Server）</strong>，不直接读写现有 ERP 库；所有财务表在 VoionFMS 内单独建表，现有 ERP 的基础资料、往来、单据与余额按《A1-06 VoionFMS 数据库与 ERP 数据同步方案》同步过来，并做幂等与对账 |</p><p>| 现有 ERP 边界 | 现有 ERP 保留 <code>.NET Framework 4.0 + WCF + DevExpress 15.1</code> C/S 架构，作为业务单据来源；新系统<strong>不引用</strong>旧 ERP 的 <code>EntityBase&lt;T&gt;</code> / <code>EntityDataFactory&lt;T&gt;</code> / WCF 程序集（运行时与数据库均独立） |</p><p>| 开发与协作 | Codex + VS2022（后端 <code>.sln</code> / 前端 <code>npm + Vite</code>）；不自行 <code>svn commit</code> / <code>git commit</code>，由用户自行挑时机执行 |</p><p>| 后端分层落地 | <code>Fi.Api/Controllers/</code>（Web API 控制器）、<code>Fi.Application/</code>（服务与业务规则）、<code>Fi.Domain/</code>（实体与领域模型）、<code>Fi.Infrastructure/</code>（Dapper 数据访问 + ERP 同步器）；4 空格缩进、左大括号另起一行 |</p><p>| 前端分层落地 | <code>fi-web/src/{api,views,stores,components,router}/</code>；<code>src/api/</code> 封装 HTTP 请求，<code>Pinia</code> 管状态，<code>Ant Design Vue</code> 做组件，路由按模块域组织 |</p><p>| 实体与数据访问 | 新系统 C# POCO + <strong>Dapper</strong>，连接 <code>VoionFMS</code> 库；表名/列名与本文件 DDL 一一对应，参数化 SQL + <code>SqlConnection</code> 事务，所有查询带 <code>companyid</code> 隔离；同步层按 <code>erpSourceId</code> 幂等键从 ERP 只读抽取 |</p><p>| 表命名与表头 | <code>VoionFMS</code> 库内 <code>t_fi_*</code> / <code>t_bd_*</code> 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10)、creator/createTime/modifier/modifyTime 审计列与 erpSourceId/erpSyncTime ERP 同步追踪列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |</p><p>| 服务契约 | <code>[ApiController] [Route(&quot;api/v1/&lt;模块&gt;&quot;)]</code> 继承 <code>ControllerBase</code>，<code>[HttpGet]/[HttpPost]/[HttpPut]/[HttpDelete]</code> + <code>ActionResult&lt;T&gt;</code>；JSON 请求/响应体即 <code>[FromBody]</code> DTO，Vue 3 经 <code>src/api/</code> 调用 |</p><p>| 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |</p><p>| 多语言与准则 | 多语言按 <code>zh-CN / en-US / vi-VN / th-TH / fil-PH</code> 前后端双层资源（后端资源表 + 前端 i18n）；CAS / IFRS / 本地 GAAP 平行账簿 |</p><p>| 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |</p></blockquote>
 <p>&gt;</p>
-<blockquote><p><strong>本文件 WCF 服务契约</strong>：<code>IFiReceiptService</code> ｜ <strong>代码落点</strong>：<code>FiReceipt</code></p><p><strong>改造统计</strong>：DDL 4 处、接口 24 处、表名引用 23 处、口径修正 3 处</p></blockquote>
+<blockquote><p><strong>本文件 Web API 控制器</strong>：<code>ReceiptController</code>（路由前缀 <code>api/v1（各 Action 以 [HttpXxx(&quot;/api/v1/...&quot;)] 绝对路由声明）</code>）｜ <strong>代码落点</strong>：<code>Fi.Api / Fi.Application/Receipt ｜ fi-web/src/views/receipt</code></p><p><strong>改造统计</strong>：DDL 4 处、接口 24 处、表名引用 23 处、口径修正 3 处</p></blockquote>
 <p><strong>本文件表名映射（旧 → 现行）</strong>：</p>
-<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>原表名</th><th>现行表名</th><th>说明</th></tr></thead><tbody><tr><td><code>receipt</code></td><td><code>dbo.t_fi_receipt</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>receipt_writeoff</code></td><td><code>dbo.t_fi_receiptWriteoff</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>customer_prepay</code></td><td><code>dbo.t_fi_customerPrepay</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>prepay_transaction</code></td><td><code>dbo.t_fi_customerPrepayTxn</code></td><td>按现行表头规范新建/扩展</td></tr></tbody></table></div>
-<blockquote><p><strong>⚠ 本文件特别提示</strong>：原文 RESTful 路径已改为 WCF 契约；核销/预收规则可复用，表名按 t_fi_* 对齐。</p></blockquote>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>原表名</th><th>现行表名</th><th>说明</th></tr></thead><tbody><tr><td><code>receipt</code></td><td><code>dbo.t_fi_receipt</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr><tr><td><code>receipt_writeoff</code></td><td><code>dbo.t_fi_receiptWriteoff</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr><tr><td><code>customer_prepay</code></td><td><code>dbo.t_fi_customerPrepay</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr><tr><td><code>prepay_transaction</code></td><td><code>dbo.t_fi_customerPrepayTxn</code></td><td>VoionFMS 库内按现行表头规范新建/扩展</td></tr></tbody></table></div>
+<blockquote><p><strong>⚠ 本文件特别提示</strong>：核销/预收规则可复用，表名按 t_fi_* 对齐；接口以 ASP.NET Core Web API 提供，Vue 3 页面经 <code>src/api/</code> 调用。</p></blockquote>
 <blockquote><p>逐份改造明细与风险提示见：<a href="../../业账一体化_参考资产改造对照台账.html">《参考资产改造对照台账》</a> ｜ <a href="../../A1-03_公共支持底座数据模型.html">《公共支持底座数据模型 A1-03》</a></p></blockquote>
 <p>&gt; ---</p>
-<blockquote><p><strong>项目</strong>: VoionERP.Net（业账一体化 · 替代金蝶）  </p><p><strong>模块</strong>: 实收收款管理 (Cash Receipt Management, CRM)  </p><p><strong>版本</strong>: v1.0  </p><p><strong>日期</strong>: 2026-04-14  </p><p><strong>对标系统</strong>: 金蝶云星空 → 应收管理 → 收款单/核销处理  </p><p><strong>优先级</strong>: P1（效率提升） — 仅次于总账引擎和发票查验  </p><p><strong>状态</strong>: 规格设计阶段  </p></blockquote>
+<blockquote><p><strong>项目</strong>: 业账一体化系统（VoionERP.Net · 替代金蝶）  </p><p><strong>模块</strong>: 实收收款管理 (Cash Receipt Management, CRM)  </p><p><strong>版本</strong>: v1.0  </p><p><strong>日期</strong>: 2026-04-14  </p><p><strong>对标系统</strong>: 金蝶云星空 → 应收管理 → 收款单/核销处理  </p><p><strong>优先级</strong>: P1（效率提升） — 仅次于总账引擎和发票查验  </p><p><strong>状态</strong>: 规格设计阶段  </p></blockquote>
 <hr>
 <h2>1. 模块定位与业务目标</h2>
 <h3>1.1 一句话定义</h3>
 <p><strong>实收收款模块是ERP系统中&quot;资金流入&quot;的核心枢纽，负责从银行资金到账开始，经过收款登记、应收核销、凭证生成，最终写入总账的全流程管理。</strong></p>
 <h3>1.2 在整体流程中的位置</h3>
-<p>```csharp 销售订单 → 送货单 → 应收对账 → 税务开票 → 发票录入 ─┐                                                     │ 采购申请 → 采购订单 → 收货验收 → 应付对账 ──────────┤                                                     ▼                                             ┌──────────────┐                                             │ 🔄 实收收款   │ ◄── 本模块                                             │ (本规格书)    │                                             └──────┬───────┘                                                    │                                                    ▼                                             ┌──────────────┐                                             │ 🧾 总账凭证    │ ← P0待建                                             │              │                                             │ 借:银行存款   │                                             │ 贷:应收账款   │                                             └──────────────┘</p>
+<p>```csharp // ASP.NET Core 8 Web API：Fi.Api/Controllers/ReceiptController.cs [ApiController] [Route(&quot;api/v1&quot;)] public class ReceiptController : ControllerBase { 销售订单 → 送货单 → 应收对账 → 税务开票 → 发票录入 ─┐                                                     │ 采购申请 → 采购订单 → 收货验收 → 应付对账 ──────────┤                                                     ▼                                             ┌──────────────┐                                             │ 🔄 实收收款   │ ◄── 本模块                                             │ (本规格书)    │                                             └──────┬───────┘                                                    │                                                    ▼                                             ┌──────────────┐                                             │ 🧾 总账凭证    │ ← P0待建                                             │              │                                             │ 借:银行存款   │                                             │ 贷:应收账款   │                                             └──────────────┘</p>
 <pre><code>
 ### 1.3 核心业务目标
 
@@ -232,6 +232,8 @@ CREATE TABLE dbo.t_fi_receipt
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_receipt_receipt_no UNIQUE (receipt_no)
     CONSTRAINT PK_t_fi_receipt PRIMARY KEY CLUSTERED (keyno)
 );
@@ -244,7 +246,7 @@ CREATE NONCLUSTERED INDEX IX_t_fi_receipt_6 ON dbo.t_fi_receipt (received_date);
 END
 GO</code></pre>
 <h4>表2: t_fi_receiptWriteoff（核销记录表）</h4>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_receiptWriteoff&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_receiptWriteoff (     keyno INT IDENTITY(1,1) NOT NULL,     receipt_id INT NOT NULL,  -- 收款单ID     ar_invoice_id INT NOT NULL,  -- 应收单ID     so_ref_id INT NULL,  -- 销售订单ID(冗余,方便查询)     writeoff_amount DECIMAL(14,2) NOT NULL,  -- 本次核销金额     prepay_used DECIMAL(14,2) DEFAULT 0,  -- 其中使用预收款的金额     discount_amount DECIMAL(14,2) DEFAULT 0,  -- 折扣/坏账金额(若有)     writeoff_type VARCHAR(16) NOT NULL DEFAULT &#x27;MANUAL&#x27;,  -- 核销类型: AUTO(全自动)/SEMI_AUTO(半自动)/MANUAL(手工)/PREPAY(预收抵扣)/REVERSE(反核销)     rounding_diff DECIMAL(8,2) DEFAULT 0,  -- 尾差金额(若有)     rounding_acct VARCHAR(30) NULL,  -- 尾差计入科目     writeoff_date DATE NOT NULL,  -- 核销日期     created_by INT NOT NULL,  -- 核销操作人     created_at DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT UQ_t_fi_receiptWriteoff_1 UNIQUE (receipt_id, ar_invoice_id)     CONSTRAINT PK_t_fi_receiptWriteoff PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_receiptWriteoff_1 ON dbo.t_fi_receiptWriteoff (ar_invoice_id); CREATE NONCLUSTERED INDEX IX_t_fi_receiptWriteoff_2 ON dbo.t_fi_receiptWriteoff (so_ref_id); CREATE NONCLUSTERED INDEX IX_t_fi_receiptWriteoff_3 ON dbo.t_fi_receiptWriteoff (writeoff_date); END GO</p>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_receiptWriteoff&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_receiptWriteoff (     keyno INT IDENTITY(1,1) NOT NULL,     receipt_id INT NOT NULL,  -- 收款单ID     ar_invoice_id INT NOT NULL,  -- 应收单ID     so_ref_id INT NULL,  -- 销售订单ID(冗余,方便查询)     writeoff_amount DECIMAL(14,2) NOT NULL,  -- 本次核销金额     prepay_used DECIMAL(14,2) DEFAULT 0,  -- 其中使用预收款的金额     discount_amount DECIMAL(14,2) DEFAULT 0,  -- 折扣/坏账金额(若有)     writeoff_type VARCHAR(16) NOT NULL DEFAULT &#x27;MANUAL&#x27;,  -- 核销类型: AUTO(全自动)/SEMI_AUTO(半自动)/MANUAL(手工)/PREPAY(预收抵扣)/REVERSE(反核销)     rounding_diff DECIMAL(8,2) DEFAULT 0,  -- 尾差金额(若有)     rounding_acct VARCHAR(30) NULL,  -- 尾差计入科目     writeoff_date DATE NOT NULL,  -- 核销日期     created_by INT NOT NULL,  -- 核销操作人     created_at DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键     erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间     CONSTRAINT UQ_t_fi_receiptWriteoff_1 UNIQUE (receipt_id, ar_invoice_id)     CONSTRAINT PK_t_fi_receiptWriteoff PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_receiptWriteoff_1 ON dbo.t_fi_receiptWriteoff (ar_invoice_id); CREATE NONCLUSTERED INDEX IX_t_fi_receiptWriteoff_2 ON dbo.t_fi_receiptWriteoff (so_ref_id); CREATE NONCLUSTERED INDEX IX_t_fi_receiptWriteoff_3 ON dbo.t_fi_receiptWriteoff (writeoff_date); END GO</p>
 <pre><code>
 #### 表3: t_fi_customerPrepay（客户预收账户表）
 
@@ -265,6 +267,8 @@ CREATE TABLE dbo.t_fi_customerPrepay
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_customerPrepay_customer_id UNIQUE (customer_id)
     CONSTRAINT PK_t_fi_customerPrepay PRIMARY KEY CLUSTERED (keyno)
 );
@@ -272,7 +276,7 @@ CREATE NONCLUSTERED INDEX IX_t_fi_customerPrepay_1 ON dbo.t_fi_customerPrepay (c
 END
 GO</code></pre>
 <h4>表4: t_fi_customerPrepayTxn（预收流水明细表）</h4>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_customerPrepayTxn&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_customerPrepayTxn (     keyno INT IDENTITY(1,1) NOT NULL,     customer_id INT NOT NULL,  -- 客户ID     trans_type VARCHAR(16) NOT NULL,  -- IN(收到预收)/OUT(预收核销)/REFUND(退款)/ADJUST(调整)     amount DECIMAL(14,2) NOT NULL,  -- 变动金额(正数表示增加预收,负数表示减少)     balance_after DECIMAL(14,2) NOT NULL,  -- 变动后余额     ref_type VARCHAR(20) NOT NULL,  -- 关联类型: RECEIPT/AR_INVOICE/REFUND/MANUAL     ref_id INT NOT NULL,  -- 关联单据ID     remark VARCHAR(200) NULL,  -- 备注     created_at DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT PK_t_fi_customerPrepayTxn PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_customerPrepayTxn_1 ON dbo.t_fi_customerPrepayTxn (customer_id); CREATE NONCLUSTERED INDEX IX_t_fi_customerPrepayTxn_2 ON dbo.t_fi_customerPrepayTxn (trans_type); END GO</p>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_customerPrepayTxn&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_customerPrepayTxn (     keyno INT IDENTITY(1,1) NOT NULL,     customer_id INT NOT NULL,  -- 客户ID     trans_type VARCHAR(16) NOT NULL,  -- IN(收到预收)/OUT(预收核销)/REFUND(退款)/ADJUST(调整)     amount DECIMAL(14,2) NOT NULL,  -- 变动金额(正数表示增加预收,负数表示减少)     balance_after DECIMAL(14,2) NOT NULL,  -- 变动后余额     ref_type VARCHAR(20) NOT NULL,  -- 关联类型: RECEIPT/AR_INVOICE/REFUND/MANUAL     ref_id INT NOT NULL,  -- 关联单据ID     remark VARCHAR(200) NULL,  -- 备注     created_at DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键     erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间     CONSTRAINT PK_t_fi_customerPrepayTxn PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_customerPrepayTxn_1 ON dbo.t_fi_customerPrepayTxn (customer_id); CREATE NONCLUSTERED INDEX IX_t_fi_customerPrepayTxn_2 ON dbo.t_fi_customerPrepayTxn (trans_type); END GO</p>
 <pre><code>
 ---
 
@@ -348,13 +352,13 @@ class WriteoffRule:
 <h3>4.4 收款方式枚举</h3>
 <div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>code</th><th>名称</th><th>需填字段</th><th>特殊处理</th></tr></thead><tbody><tr><td><code>BANK_TRANSFER</code></td><td>银行转账</td><td>银行账户、流水号</td><td>可对接银企接口</td></tr><tr><td><code>CASH</code></td><td>现金</td><td>收款人</td><td>大额现金需主管审批；<strong>供应商扣款收款(F07)固定使用此方式</strong></td></tr><tr><td><code>POS</code></td><td>POS刷卡</td><td>终端号、卡号后四位</td><td>含手续费扣减</td></tr><tr><td><code>ALIPAY</code></td><td>支付宝</td><td>交易号</td><td>可对接API</td></tr><tr><td><code>WECHAT</code></td><td>微信支付</td><td>交易号</td><td>可对接API</td></tr><tr><td><code>BILL_DRAFT</code></td><td>银行承兑汇票</td><td>票号、到期日、出票行</td><td>走票据流程</td></tr><tr><td><code>BILL_COMMERCIAL</code></td><td>商业承兑汇票</td><td>票号、到期日、出票人</td><td>风险较高需审批</td></tr><tr><td><code>OTHER</code></td><td>其他</td><td>说明</td><td>需填写备注</td></tr></tbody></table></div>
 <hr>
-<h2>5. 接口设计（WCF 服务契约）</h2>
+<h2>5. 接口设计（ASP.NET Core Web API）</h2>
 <h3>5.1 收款单CRUD</h3>
-<pre><code>[OperationContract] IFiReceiptService.CreateTFiReceipt(/* 请求DTO */)  // 创建收款单
-[OperationContract] IFiReceiptService.GetTFiReceipt(/* 请求DTO */)  // 查询收款单详情
-[OperationContract] IFiReceiptService.UpdateTFiReceipt(/* 请求DTO */)  // 编辑收款单(仅草稿状态)
-[OperationContract] IFiReceiptService.DeleteTFiReceipt(/* 请求DTO */)  // 删除收款单(仅草稿状态)
-[OperationContract] IFiReceiptService.GetTFiReceipt?page=&amp;size=&amp;status=(/* 请求DTO */)  // 分页查询列表(支持筛选)
+<pre><code>    // [HttpPost(&quot;/api/v1/t_fi_receipt&quot;)] -&gt; ActionResult&lt;T&gt;  // 创建收款单
+    // [HttpGet(&quot;/api/v1/t_fi_receipt/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询收款单详情
+    // [HttpPut(&quot;/api/v1/t_fi_receipt/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 编辑收款单(仅草稿状态)
+    // [HttpDelete(&quot;/api/v1/t_fi_receipt/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 删除收款单(仅草稿状态)
+    // [HttpGet(&quot;/api/v1/t_fi_receipt?page=&amp;size=&amp;status=&quot;)] -&gt; ActionResult&lt;T&gt;  // 分页查询列表(支持筛选)
 
 # 创建请求体示例:
 {
@@ -411,15 +415,21 @@ class WriteoffRule:
         &quot;verified_by&quot;: {&quot;id&quot;: 11, &quot;name&quot;: &quot;李主管&quot;},
         &quot;verified_at&quot;: &quot;2026-04-14T10:15:00&quot;
     }
+}
 }```
 
 ### 5.2 核销操作
 
 ```csharp
-[OperationContract] IFiReceiptService.ExecuteWriteoff(/* 请求DTO */)  // 执行核销
-[OperationContract] IFiReceiptService.DeleteWriteoff(/* 请求DTO */)  // 反核销(撤销)
-[OperationContract] IFiReceiptService.GetPendingAr(/* 请求DTO */)  // 获取待核销应收列表
-[OperationContract] IFiReceiptService.GetSmartMatch?receiptId={id}&amp;amount=50000(/* 请求DTO */)  // 智能推荐核销方案
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ReceiptController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class ReceiptController : ControllerBase
+{
+    // [HttpPost(&quot;/api/v1/t_fi_receipt/{id}/writeoff&quot;)] -&gt; ActionResult&lt;T&gt;  // 执行核销
+    // [HttpDelete(&quot;/api/v1/t_fi_receipt/writeoff/{wo_id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 反核销(撤销)
+    // [HttpGet(&quot;/api/v1/t_fi_receipt/{id}/pending-ar&quot;)] -&gt; ActionResult&lt;T&gt;  // 获取待核销应收列表
+    // [HttpGet(&quot;/api/v1/t_fi_receipt/smart-match?receipt_id={id}&amp;amount=50000&quot;)] -&gt; ActionResult&lt;T&gt;  // 智能推荐核销方案
 
 # 核销请求体示例(支持一对多):
 {
@@ -435,30 +445,48 @@ class WriteoffRule:
     ],
     &quot;use_prepay&quot;: false,
     &quot;remark&quot;: &quot;客户一次性付清两笔订单&quot;
+}
 }```
 
 ### 5.3 审批流程
 
 ```csharp
-[OperationContract] IFiReceiptService.Submit(/* 请求DTO */)  // 提交审核
-[OperationContract] IFiReceiptService.Approve(/* 请求DTO */)  // 审核通过
-[OperationContract] IFiReceiptService.ExecuteReject(/* 请求DTO */)  // 审核驳回
-[OperationContract] IFiReceiptService.Cancel(/* 请求DTO */)  // 作废(红字冲销)```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ReceiptController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class ReceiptController : ControllerBase
+{
+    // [HttpPost(&quot;/api/v1/t_fi_receipt/{id}/submit&quot;)] -&gt; ActionResult&lt;T&gt;  // 提交审核
+    // [HttpPost(&quot;/api/v1/t_fi_receipt/{id}/approve&quot;)] -&gt; ActionResult&lt;T&gt;  // 审核通过
+    // [HttpPost(&quot;/api/v1/t_fi_receipt/{id}/reject&quot;)] -&gt; ActionResult&lt;T&gt;  // 审核驳回
+    // [HttpPost(&quot;/api/v1/t_fi_receipt/{id}/cancel&quot;)] -&gt; ActionResult&lt;T&gt;  // 作废(红字冲销)
+}```
 
 ### 5.4 预收款
 
 ```csharp
-[OperationContract] IFiReceiptService.GetCustomer(/* 请求DTO */)  // 查询客户预收余额
-[OperationContract] IFiReceiptService.GetTransactions(/* 请求DTO */)  // 预收流水明细
-[OperationContract] IFiReceiptService.ExecuteDeduct(/* 请求DTO */)  // 手动预收抵扣操作```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ReceiptController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class ReceiptController : ControllerBase
+{
+    // [HttpGet(&quot;/api/v1/prepay/customer/{customer_id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询客户预收余额
+    // [HttpGet(&quot;/api/v1/prepay/customer/{customer_id}/transactions&quot;)] -&gt; ActionResult&lt;T&gt;  // 预收流水明细
+    // [HttpPost(&quot;/api/v1/prepay/deduct&quot;)] -&gt; ActionResult&lt;T&gt;  // 手动预收抵扣操作
+}```
 
 ### 5.5 供应商扣款收款（F07）
 
 ````csharp
-[OperationContract] IFiReceiptService.ExecuteDeduction(/* 请求DTO */)  // 创建供应商扣款收款单
-[OperationContract] IFiReceiptService.GetDeduction(/* 请求DTO */)  // 查询扣款收款单详情
-[OperationContract] IFiReceiptService.GetDeduction?supplierId=&amp;reason=&amp;dateFrom=&amp;dateTo=&amp;status=(/* 请求DTO */)  // 扣款收款列表
-[OperationContract] IFiReceiptService.GetDeductionSummary?period=month&amp;date=202604(/* 请求DTO */)  // 扣款统计报表
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ReceiptController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class ReceiptController : ControllerBase
+{
+    // [HttpPost(&quot;/api/v1/t_fi_receipt/deduction&quot;)] -&gt; ActionResult&lt;T&gt;  // 创建供应商扣款收款单
+    // [HttpGet(&quot;/api/v1/t_fi_receipt/deduction/{id}&quot;)] -&gt; ActionResult&lt;T&gt;  // 查询扣款收款单详情
+    // [HttpGet(&quot;/api/v1/t_fi_receipt/deduction?supplier_id=&amp;reason=&amp;date_from=&amp;date_to=&amp;status=&quot;)] -&gt; ActionResult&lt;T&gt;  // 扣款收款列表
+    // [HttpGet(&quot;/api/v1/report/deduction-summary?period=month&amp;date=2026-04&quot;)] -&gt; ActionResult&lt;T&gt;  // 扣款统计报表
 
 # 创建扣款收款单请求体:
 {
@@ -492,15 +520,22 @@ class WriteoffRule:
 # 3. deduction_no 必填且在自研系统供应商扣款审批流程中必须存在且状态为&quot;已审批&quot;
 # 4. deduction_no 不可重复使用（一个扣款审批单只能关联一笔收款）
 # 5. 审核通过后自动生成凭证（S07模板），同时回调自研系统更新扣款单状态为&quot;已收款&quot;
-# 6. 不走应收核销引擎（F02），审核通过即完成闭环````
+# 6. 不走应收核销引擎（F02），审核通过即完成闭环
+}````
 
 ### 5.6 报表
 
 ```csharp
-[OperationContract] IFiReceiptService.GetCollectionSummary?period=month&amp;date=202604(/* 请求DTO */)
-[OperationContract] IFiReceiptService.GetArAging?asOfDate=20260414(/* 请求DTO */)
-[OperationContract] IFiReceiptService.GetCollectionByCustomer?from=20260101&amp;to=20260414(/* 请求DTO */)
-[OperationContract] IFiReceiptService.GetCollectionDaily?month=202604(/* 请求DTO */)```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ReceiptController.cs
+[ApiController]
+[Route(&quot;api/v1&quot;)]
+public class ReceiptController : ControllerBase
+{
+    // [HttpGet(&quot;/api/v1/report/collection-summary?period=month&amp;date=2026-04&quot;)] -&gt; ActionResult&lt;T&gt;  // 
+    // [HttpGet(&quot;/api/v1/report/ar-aging?as_of_date=2026-04-14&quot;)] -&gt; ActionResult&lt;T&gt;  // 
+    // [HttpGet(&quot;/api/v1/report/collection-by-customer?from=2026-01-01&amp;to=2026-04-14&quot;)] -&gt; ActionResult&lt;T&gt;  // 
+    // [HttpGet(&quot;/api/v1/report/collection-daily?month=2026-04&quot;)] -&gt; ActionResult&lt;T&gt;  // 
+}```
 
 ---
 
@@ -580,6 +615,6 @@ class WriteoffRule:
 
 ---
 
-&gt; **文档维护**: 财务追踪器 · VoionERP.Net 项目组 团队  
+&gt; **文档维护**: 财务追踪器 · 业账一体化项目组 团队  
 &gt; **最后更新**: 2026-04-14 17:03  
 &gt; **下一步**: UI设计原型</code></pre></div></div></body></html>

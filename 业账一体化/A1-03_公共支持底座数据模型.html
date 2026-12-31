@@ -34,18 +34,18 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_A1/A1-03_公共支持底座数据模型.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A1-01_代码复核基线签字确认单.html">A1-01_代码复核基线签字确认单</a><a href="A1-02_组织与账簿映射蓝图.html">A1-02_组织与账簿映射蓝图</a><a href="A1-03_公共支持底座数据模型.html" class="cur">A1-03_公共支持底座数据模型</a><a href="A1-04_权限与编码规则扩展方案.html">A1-04_权限与编码规则扩展方案</a><a href="A1-05_M0_门禁评审记录.html">A1-05_M0_门禁评审记录</a></div><h1>A1-03 公共支持底座数据模型（可直接开工）</h1>
-<blockquote><p>对应清单：序 1–2 · A1「代码基线冻结 + 公共支持底座」检查项 3</p><p>产出：《公共支持底座数据模型》｜ 适用：Codex + VS2022 / .NET Framework 4.0 + DevExpress 15.1 + WCF</p><p>前置：A1-01 基线签字冻结、A1-02 组织与账簿映射蓝图确认；<strong>M0 签字后方可编码</strong></p></blockquote>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_A1/A1-03_公共支持底座数据模型.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A1-01_代码复核基线签字确认单.html">A1-01_代码复核基线签字确认单</a><a href="A1-02_组织与账簿映射蓝图.html">A1-02_组织与账簿映射蓝图</a><a href="A1-03_公共支持底座数据模型.html" class="cur">A1-03_公共支持底座数据模型</a><a href="A1-04_权限与编码规则扩展方案.html">A1-04_权限与编码规则扩展方案</a><a href="A1-05_M0_门禁评审记录.html">A1-05_M0_门禁评审记录</a><a href="A1-06_VoionFMS数据库与ERP数据同步方案.html">A1-06_VoionFMS数据库与ERP数据同步方案</a></div><h1>A1-03 公共支持底座数据模型（可直接开工）</h1>
+<blockquote><p>对应清单：序 1–2 · A1「代码基线冻结 + 公共支持底座」检查项 3</p><p>产出：《公共支持底座数据模型》｜ 适用：Codex + VS2022 / ASP.NET Core 8 Web API（C#）+ Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia（Web B/S）/ 独立 <code>VoionFMS</code> 数据库</p><p>前置：A1-01 基线签字冻结、A1-02 组织与账簿映射蓝图确认、A1-06 ERP → VoionFMS 数据同步方案确认；<strong>M0 签字后方可编码</strong></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
-<p>公共支持底座是全部财务功能的地基，包含 <strong>7 张新表 + 1 组服务契约</strong>，不改现有核心业务表（<code>company</code>、<code>t_bd_account*</code>、<code>ExchangeRateSet</code>、<code>RoleRight*</code>），只在账簿/政策/期间/多语言/编码层面做增量扩展。本文件给出可直接执行的建表 DDL、实体类契约、服务接口签名与 Codex 任务卡，开发员可据此着手编码。</p>
+<p>公共支持底座是全部财务功能的地基，包含 <strong>7 张新表 + 1 组 ASP.NET Core Web API 契约</strong>，全部建在<strong>独立 <code>VoionFMS</code> 数据库</strong>（SQL Server），不动现有 ERP 库与核心业务表。现有 ERP 的基础资料、往来与业务单据按《A1-06 VoionFMS 数据库与 ERP 数据同步方案》同步至 VoionFMS，并在财务侧按 <code>companyid</code> → 核算体系 → 会计政策 → 账簿四级结构组织。本文件给出可直接执行的建表 DDL、C# POCO 实体契约、Web API 控制器签名与 Codex 任务卡，开发员可据此着手编码。</p>
 <p><strong>设计约束</strong>：</p>
-<ul><li>现有系统以 <code>companyid</code>（<code>company.companyid</code>，<code>varchar(10)</code>）为唯一业务隔离维度；新模型引入 <code>accountBookId</code>，形成「<code>companyid</code> → 核算体系 → 会计政策 → 账簿」四级结构，<strong>不废弃 <code>companyid</code></strong>，所有现有业务单据继续按 <code>companyid</code> 流转，账簿仅在财务侧启用。</li><li>全部新增表带 <code>companyid</code> 字段，沿用现有跨公司事务 <code>DataRepository.CreateTransactionWithCompanyId()</code>。</li><li>SQL 语法兼容 SQL Server 2008 R2 及以上，不使用 <code>CREATE SEQUENCE</code> / <code>OFFSET FETCH</code> 等新特性。</li></ul>
+<ul><li><strong>数据库独立</strong>：新系统只连接 <code>VoionFMS</code>，不直连现有 ERP 库；两库通过同步层单向抽取（ERP → VoionFMS），按 <code>erpSourceId</code> 幂等键去重并记录 <code>erpSyncTime</code>。</li><li><strong>技术栈为 Web B/S</strong>：服务端 <code>ASP.NET Core 8 / C# / RESTful Web API</code>，PC 前端 <code>Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia</code>；<strong>不引用</strong>现有 ERP 的 <code>.NET Framework 4.0</code> 程序集（<code>EntityBase&lt;T&gt;</code>、<code>EntityDataFactory&lt;T&gt;</code>、WCF、DevExpress WinForms），运行时与数据库均独立。</li><li><code>companyid</code>（对齐 <code>company.companyid</code>，<code>varchar(10)</code>）仍是唯一业务隔离维度；新模型引入 <code>accountBookId</code>，所有同步数据与财务凭证按 <code>companyid</code> 隔离，账簿仅在财务侧启用。</li><li>全部新增表带 <code>companyid</code>、<code>creator/createTime/modifier/modifyTime</code> 审计列与 <code>erpSourceId/erpSyncTime</code> 同步追踪列；SQL 语法兼容 SQL Server 2008 R2 及以上。</li></ul>
 <hr>
 <h2>二、表结构清单与 DDL</h2>
-<p>脚本落点：<code>VoionCode/SQL/20261231_fi_foundation_create.sql</code>（先建表、再建索引、最后插入默认会计政策种子数据；种子数据中的三国账套参数须待 A1-02 / B1-02 确认后再执行）。</p>
+<p>脚本落点：<code>VoionFMS/SQL/20261231_fi_foundation_create.sql</code>（在<strong>独立 <code>VoionFMS</code> 库</strong>执行；先建表、再建索引、最后插入默认会计政策种子数据；种子数据中的三国账套参数须待 A1-02 / B1-02 确认后再执行）。现有 ERP 数据不直接改表，按 A1-06 同步映射写入本库。</p>
 <h3>2.1 核算体系 <code>t_bd_accountingSystem</code></h3>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_bd_accountingSystem&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_accountingSystem (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     systemCode      VARCHAR(30) NOT NULL,          -- 核算体系编码     systemName      NVARCHAR(120) NOT NULL,        -- 核算体系名称（默认语种）     parentSystemId  INT NULL,                      -- 上级核算体系（集团层级）     baseCurrency    VARCHAR(10) NOT NULL,          -- 本位币，对齐 t_bd_currency     calendarId      INT NULL,                      -- 关联会计日历     isActive        BIT NOT NULL CONSTRAINT DF_t_bd_accountingSystem_active DEFAULT(1),     creator         VARCHAR(30) NULL,     createTime      DATETIME NULL,     modifier        VARCHAR(30) NULL,     modifyTime      DATETIME NULL,     CONSTRAINT PK_t_bd_accountingSystem PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_accountingSystem_code UNIQUE (companyid, systemCode) ); END GO</p>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_bd_accountingSystem&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_accountingSystem (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     systemCode      VARCHAR(30) NOT NULL,          -- 核算体系编码     systemName      NVARCHAR(120) NOT NULL,        -- 核算体系名称（默认语种）     parentSystemId  INT NULL,                      -- 上级核算体系（集团层级）     baseCurrency    VARCHAR(10) NOT NULL,          -- 本位币，对齐 t_bd_currency     calendarId      INT NULL,                      -- 关联会计日历     isActive        BIT NOT NULL CONSTRAINT DF_t_bd_accountingSystem_active DEFAULT(1),     creator         VARCHAR(30) NULL,     createTime      DATETIME NULL,     modifier        VARCHAR(30) NULL,     modifyTime      DATETIME NULL,     erpSourceId     VARCHAR(50) NULL,        -- 现有 ERP 源主键，同步幂等键     erpSyncTime     DATETIME NULL,          -- 最近一次 ERP 同步时间     CONSTRAINT PK_t_bd_accountingSystem PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_accountingSystem_code UNIQUE (companyid, systemCode) ); END GO</p>
 <pre><code>
 ### 2.2 会计政策 `t_bd_accountPolicy`
 
@@ -68,13 +68,15 @@ CREATE TABLE dbo.t_bd_accountPolicy
     createTime      DATETIME NULL,
     modifier        VARCHAR(30) NULL,
     modifyTime      DATETIME NULL,
+    erpSourceId     VARCHAR(50) NULL,        -- 现有 ERP 源主键，同步幂等键
+    erpSyncTime     DATETIME NULL,          -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_bd_accountPolicy PRIMARY KEY CLUSTERED (keyno),
     CONSTRAINT UQ_t_bd_accountPolicy_code UNIQUE (companyid, policyCode)
 );
 END
 GO</code></pre>
 <h3>2.3 账簿主表 <code>t_bd_accountBook</code></h3>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_bd_accountBook&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_accountBook (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,          -- 公司代号（沿用现有隔离维度）     bookCode        VARCHAR(30) NOT NULL,          -- 账簿编码     bookName        NVARCHAR(120) NOT NULL,        -- 账簿名称（默认语种）     accountingSysId INT NOT NULL,                  -- t_bd_accountingSystem.keyno     policyId        INT NOT NULL,                  -- t_bd_accountPolicy.keyno     accountingStd   VARCHAR(20) NOT NULL,          -- 冗余准则，便于凭证/报表快速取数     baseCurrency    VARCHAR(10) NOT NULL,          -- 本位币     calendarId      INT NOT NULL,                  -- 会计日历 t_fi_calendar.keyno     defaultLang     VARCHAR(12) NOT NULL CONSTRAINT DF_t_bd_accountBook_lang DEFAULT(&#x27;zh-CN&#x27;),                                                    -- zh-CN / en-US / vi-VN / th-TH / fil-PH     countryCode     VARCHAR(10) NULL,              -- VNVO / THVO / FLVO / CNVO     isPrimary       BIT NOT NULL CONSTRAINT DF_t_bd_accountBook_primary DEFAULT(0),     isActive        BIT NOT NULL CONSTRAINT DF_t_bd_accountBook_active DEFAULT(1),     creator         VARCHAR(30) NULL,     createTime      DATETIME NULL,     modifier        VARCHAR(30) NULL,     modifyTime      DATETIME NULL,     CONSTRAINT PK_t_bd_accountBook PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_accountBook_code UNIQUE (companyid, bookCode) ); CREATE NONCLUSTERED INDEX IX_t_bd_accountBook_company_std     ON dbo.t_bd_accountBook (companyid, accountingStd, isActive); END GO</p>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_bd_accountBook&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_accountBook (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,          -- 公司代号（沿用现有隔离维度）     bookCode        VARCHAR(30) NOT NULL,          -- 账簿编码     bookName        NVARCHAR(120) NOT NULL,        -- 账簿名称（默认语种）     accountingSysId INT NOT NULL,                  -- t_bd_accountingSystem.keyno     policyId        INT NOT NULL,                  -- t_bd_accountPolicy.keyno     accountingStd   VARCHAR(20) NOT NULL,          -- 冗余准则，便于凭证/报表快速取数     baseCurrency    VARCHAR(10) NOT NULL,          -- 本位币     calendarId      INT NOT NULL,                  -- 会计日历 t_fi_calendar.keyno     defaultLang     VARCHAR(12) NOT NULL CONSTRAINT DF_t_bd_accountBook_lang DEFAULT(&#x27;zh-CN&#x27;),                                                    -- zh-CN / en-US / vi-VN / th-TH / fil-PH     countryCode     VARCHAR(10) NULL,              -- VNVO / THVO / FLVO / CNVO     isPrimary       BIT NOT NULL CONSTRAINT DF_t_bd_accountBook_primary DEFAULT(0),     isActive        BIT NOT NULL CONSTRAINT DF_t_bd_accountBook_active DEFAULT(1),     creator         VARCHAR(30) NULL,     createTime      DATETIME NULL,     modifier        VARCHAR(30) NULL,     modifyTime      DATETIME NULL,     erpSourceId     VARCHAR(50) NULL,        -- 现有 ERP 源主键，同步幂等键     erpSyncTime     DATETIME NULL,          -- 最近一次 ERP 同步时间     CONSTRAINT PK_t_bd_accountBook PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_accountBook_code UNIQUE (companyid, bookCode) ); CREATE NONCLUSTERED INDEX IX_t_bd_accountBook_company_std     ON dbo.t_bd_accountBook (companyid, accountingStd, isActive); END GO</p>
 <pre><code>
 ### 2.4 会计日历 `t_fi_calendar`
 
@@ -133,169 +135,65 @@ GO</code></pre>
 <pre><code>
 ---
 
-## 三、实体类契约（C#，遵循 `EntityBase&lt;T&gt;`）
+## 三、实体类契约（C# POCO + Dapper 映射）
 
-新增实体放 `Models/VoionERP.Models/FinancialAccountingSubject/`（与 `t_bd_currency.cs` 同目录），命名空间 `VoionERP.Models`，文件名与表名一致。以下给出 `t_bd_accountBook.cs` 的完整契约，其余 6 张表按同一范式使用 `CodeBuilder/Voion.GenerateCode/` 生成后逐字段核对：
+新增实体放 `VoionFMS/Fi.Domain/Entities/`，命名空间 `VoionFMS.Fi.Domain.Entities`，文件名与表名一致。字段与第二节 DDL 一一对应，使用 Dapper 按列名映射，**不继承旧 ERP 的 `EntityBase&lt;T&gt;`、不使用 `[DbTable]`/`[DbColumn]`**。以下给出 `t_bd_accountBook.cs` 完整契约，其余 6 张表按同一范式补齐：
 
 ```csharp
 using System;
-using System.Runtime.Serialization;
-using System.Data;
-using Voion.DataMapping;
-using Voion.Common;
 
-namespace VoionERP.Models
+namespace VoionFMS.Fi.Domain.Entities
 {
-    [DataContract]
-    [Serializable]
-    [DbTable(DefaultAsDbColumn = false, TableName = &quot;t_bd_accountBook&quot;)]
-    public class t_bd_accountBook : EntityBase&lt;t_bd_accountBook&gt;
+    /// &lt;summary&gt;账簿主表（VoionFMS 库，companyid → 核算体系 → 会计政策 → 账簿）&lt;/summary&gt;
+    public class t_bd_accountBook
     {
-        #region 序号
-        /// &lt;summary&gt;
-        /// 序号
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;keyno&quot;, DbType.Int32, IsPrimaryKey = true, IsIdentity = true,
-            Description = &quot;序号&quot;, AllowDbNull = false)]
         public int keyno { get; set; }
-        #endregion
-
-        #region 公司代号
-        /// &lt;summary&gt;
-        /// 公司代号，对齐 company.companyid
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;companyid&quot;, DbType.String, Description = &quot;公司代号&quot;,
-            Length = 10, AllowDbNull = false)]
         public string companyid { get; set; }
-        #endregion
-
-        #region 账簿编码
-        /// &lt;summary&gt;
-        /// 账簿编码
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;bookCode&quot;, DbType.String, Description = &quot;账簿编码&quot;,
-            Length = 30, AllowDbNull = false)]
         public string bookCode { get; set; }
-        #endregion
-
-        #region 账簿名称
-        /// &lt;summary&gt;
-        /// 账簿名称（默认语种）
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;bookName&quot;, DbType.String, Description = &quot;账簿名称&quot;,
-            Length = 120, AllowDbNull = false)]
         public string bookName { get; set; }
-        #endregion
-
-        #region 核算体系
-        /// &lt;summary&gt;
-        /// 核算体系 t_bd_accountingSystem.keyno
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;accountingSysId&quot;, DbType.Int32, Description = &quot;核算体系&quot;, AllowDbNull = false)]
         public int accountingSysId { get; set; }
-        #endregion
-
-        #region 会计政策
-        /// &lt;summary&gt;
-        /// 会计政策 t_bd_accountPolicy.keyno
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;policyId&quot;, DbType.Int32, Description = &quot;会计政策&quot;, AllowDbNull = false)]
         public int policyId { get; set; }
-        #endregion
-
-        #region 会计准则
-        /// &lt;summary&gt;
-        /// 会计准则：CAS / IFRS / LOCAL_GAAP
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;accountingStd&quot;, DbType.String, Description = &quot;会计准则&quot;,
-            Length = 20, AllowDbNull = false)]
+        /// &lt;summary&gt;CAS / IFRS / LOCAL_GAAP&lt;/summary&gt;
         public string accountingStd { get; set; }
-        #endregion
-
-        #region 本位币
-        /// &lt;summary&gt;
-        /// 本位币，对齐 t_bd_currency
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;baseCurrency&quot;, DbType.String, Description = &quot;本位币&quot;,
-            Length = 10, AllowDbNull = false)]
         public string baseCurrency { get; set; }
-        #endregion
-
-        #region 会计日历
-        /// &lt;summary&gt;
-        /// 会计日历 t_fi_calendar.keyno
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;calendarId&quot;, DbType.Int32, Description = &quot;会计日历&quot;, AllowDbNull = false)]
         public int calendarId { get; set; }
-        #endregion
-
-        #region 默认语言
-        /// &lt;summary&gt;
-        /// 默认语言：zh-CN / en-US / vi-VN / th-TH / fil-PH
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;defaultLang&quot;, DbType.String, Description = &quot;默认语言&quot;,
-            Length = 12, AllowDbNull = false)]
+        /// &lt;summary&gt;zh-CN / en-US / vi-VN / th-TH / fil-PH&lt;/summary&gt;
         public string defaultLang { get; set; }
-        #endregion
-
-        #region 国家账套
-        /// &lt;summary&gt;
-        /// 国家账套：VNVO / THVO / FLVO / CNVO
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;countryCode&quot;, DbType.String, Description = &quot;国家账套&quot;,
-            Length = 10, AllowDbNull = true)]
+        /// &lt;summary&gt;VNVO / THVO / FLVO / CNVO&lt;/summary&gt;
         public string countryCode { get; set; }
-        #endregion
-
-        #region 是否主账簿
-        /// &lt;summary&gt;
-        /// 是否主账簿
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;isPrimary&quot;, DbType.Boolean, Description = &quot;是否主账簿&quot;, AllowDbNull = false)]
         public bool isPrimary { get; set; }
-        #endregion
-
-        #region 是否有效
-        /// &lt;summary&gt;
-        /// 是否有效
-        /// &lt;/summary&gt;
-        [DataMember]
-        [DbColumn(&quot;isActive&quot;, DbType.Boolean, Description = &quot;是否有效&quot;, AllowDbNull = false)]
         public bool isActive { get; set; }
-        #endregion
+        public string creator { get; set; }
+        public DateTime? createTime { get; set; }
+        public string modifier { get; set; }
+        public DateTime? modifyTime { get; set; }
+        public string erpSourceId { get; set; }
+        public DateTime? erpSyncTime { get; set; }
     }
 }</code></pre>
+<p><strong>数据访问要点</strong>：</p>
+<ul><li>连接串指向 <code>VoionFMS</code>，由 <code>Fi.Infrastructure/Db/VoionFmsConnectionFactory.cs</code> 统一提供 <code>SqlConnection</code>；所有 SQL 参数化，所有 CRUD 带 <code>companyid</code> 条件。</li><li>简单 CRUD 用 Dapper（<code>QueryAsync</code> / <code>ExecuteAsync</code>），跨表写操作在 <code>SqlTransaction</code> 内完成；<code>GetNextCode</code> 带事务锁更新 <code>t_fi_codeRule.currentSerial</code>，禁止读后写造成重号。</li><li>现有 ERP 侧只读抽取逻辑放 <code>Fi.Infrastructure/Sync/</code>，按 A1-06 执行，不得与业务 CRUD 混在同一仓储。</li></ul>
 <hr>
-<h2>四、服务接口契约</h2>
-<p>新增模块 <code>Modules/FiFoundation/</code>，按五层拆分为 <code>VoionERP.Modules.FiFoundation.Interface</code> / <code>.Services</code> / <code>.Biz</code> / <code>.UI</code>。</p>
-<p>接口落点：<code>Modules/FiFoundation/VoionERP.Modules.FiFoundation.Interface/IFiFoundationService.cs</code></p>
-<p>```csharp using System; using System.Collections.Generic; using VoionERP.Models;</p>
-<p>namespace VoionERP.Modules.FiFoundation {     /// &lt;summary&gt;     /// 财务公共支持底座服务接口     /// &lt;/summary&gt;     public interface IFiFoundationService     {         /// &lt;summary&gt;保存账簿（新增或更新，校验公司/体系/政策/日历/本位币有效性）&lt;/summary&gt;         int SaveAccountBook(t_bd_accountBook book);</p>
-<p>        /// &lt;summary&gt;按公司与账簿编码获取账簿&lt;/summary&gt;         t_bd_accountBook GetAccountBook(string companyid, string bookCode);</p>
-<p>        /// &lt;summary&gt;按公司、准则获取有效账簿列表&lt;/summary&gt;         List&lt;t_bd_accountBook&gt; GetAccountBooks(string companyid, string accountingStd);</p>
-<p>        /// &lt;summary&gt;生成指定会计年度的会计日历（1..12 常规期 + 13 调整期）&lt;/summary&gt;         bool GenerateCalendar(string companyid, string calendarCode, int fiscalYear);</p>
-<p>        /// &lt;summary&gt;开启会计期间（按账套独立）&lt;/summary&gt;         bool OpenPeriod(string companyid, int accountBookId, int fiscalYear, int periodNo);</p>
-<p>        /// &lt;summary&gt;关闭业务期间（凭证可继续录入前的前置状态）&lt;/summary&gt;         bool ClosePeriod(string companyid, int accountBookId, int fiscalYear, int periodNo);</p>
-<p>        /// &lt;summary&gt;财务结账（总账收口，逆序反结账前不可再次打开）&lt;/summary&gt;         bool CloseLedger(string companyid, int accountBookId, int fiscalYear, int periodNo);</p>
-<p>        /// &lt;summary&gt;校验期间是否允许写入财务数据；返回不允许的原因&lt;/summary&gt;         string CheckPeriodWritable(string companyid, int accountBookId, int fiscalYear, int periodNo);</p>
-<p>        /// &lt;summary&gt;按规则生成下一个编码（并发安全，带重置周期）&lt;/summary&gt;         string GetNextCode(string companyid, string docType);     } }</p>
+<h2>四、Web API 服务契约（ASP.NET Core 8）</h2>
+<p>新增后端项目 <code>VoionFMS/Fi.Api/</code>、<code>Fi.Application/</code>、<code>Fi.Domain/</code>、<code>Fi.Infrastructure/</code>；不新增旧 ERP 的 <code>Modules/FiFoundation/</code> 五层结构。</p>
+<p>控制器落点：<code>VoionFMS/Fi.Api/Controllers/FiFoundationController.cs</code></p>
+<p>```csharp using System.Collections.Generic; using System.Threading.Tasks; using Microsoft.AspNetCore.Mvc; using VoionFMS.Fi.Application.Foundation; using VoionFMS.Fi.Domain.Entities;</p>
+<p>namespace VoionFMS.Fi.Api.Controllers {     [ApiController]     [Route(&quot;api/v1/foundation&quot;)]     public class FiFoundationController : ControllerBase     {         private readonly IFiFoundationAppService _service;         public FiFoundationController(IFiFoundationAppService service) =&gt; _service = service;</p>
+<p>        /// &lt;summary&gt;保存账簿（新增或更新，校验公司/体系/政策/日历/本位币有效性）&lt;/summary&gt;         [HttpPost(&quot;account-books&quot;)]         public async Task&lt;ActionResult&lt;int&gt;&gt; SaveAccountBook([FromBody] t_bd_accountBook book)             =&gt; await _service.SaveAccountBookAsync(book);</p>
+<p>        /// &lt;summary&gt;按公司与账簿编码获取账簿&lt;/summary&gt;         [HttpGet(&quot;account-books&quot;)]         public async Task&lt;ActionResult&lt;t_bd_accountBook&gt;&gt; GetAccountBook(string companyid, string bookCode)             =&gt; await _service.GetAccountBookAsync(companyid, bookCode);</p>
+<p>        /// &lt;summary&gt;按公司、准则获取有效账簿列表&lt;/summary&gt;         [HttpGet(&quot;account-books/list&quot;)]         public async Task&lt;ActionResult&lt;List&lt;t_bd_accountBook&gt;&gt;&gt; GetAccountBooks(string companyid, string accountingStd)             =&gt; await _service.GetAccountBooksAsync(companyid, accountingStd);</p>
+<p>        /// &lt;summary&gt;生成指定会计年度的会计日历（1..12 常规期 + 13 调整期）&lt;/summary&gt;         [HttpPost(&quot;calendars/generate&quot;)]         public async Task&lt;ActionResult&lt;bool&gt;&gt; GenerateCalendar(string companyid, string calendarCode, int fiscalYear)             =&gt; await _service.GenerateCalendarAsync(companyid, calendarCode, fiscalYear);</p>
+<p>        /// &lt;summary&gt;开启会计期间（按账簿独立）&lt;/summary&gt;         [HttpPost(&quot;periods/open&quot;)]         public async Task&lt;ActionResult&lt;bool&gt;&gt; OpenPeriod(string companyid, int accountBookId, int fiscalYear, int periodNo)             =&gt; await _service.OpenPeriodAsync(companyid, accountBookId, fiscalYear, periodNo);</p>
+<p>        /// &lt;summary&gt;关闭业务期间&lt;/summary&gt;         [HttpPost(&quot;periods/close&quot;)]         public async Task&lt;ActionResult&lt;bool&gt;&gt; ClosePeriod(string companyid, int accountBookId, int fiscalYear, int periodNo)             =&gt; await _service.ClosePeriodAsync(companyid, accountBookId, fiscalYear, periodNo);</p>
+<p>        /// &lt;summary&gt;财务结账（总账收口，逆序反结账前不可再次打开）&lt;/summary&gt;         [HttpPost(&quot;periods/ledger-close&quot;)]         public async Task&lt;ActionResult&lt;bool&gt;&gt; CloseLedger(string companyid, int accountBookId, int fiscalYear, int periodNo)             =&gt; await _service.CloseLedgerAsync(companyid, accountBookId, fiscalYear, periodNo);</p>
+<p>        /// &lt;summary&gt;校验期间是否允许写入财务数据；返回不允许的原因&lt;/summary&gt;         [HttpGet(&quot;periods/check-writable&quot;)]         public async Task&lt;ActionResult&lt;string&gt;&gt; CheckPeriodWritable(string companyid, int accountBookId, int fiscalYear, int periodNo)             =&gt; await _service.CheckPeriodWritableAsync(companyid, accountBookId, fiscalYear, periodNo);</p>
+<p>        /// &lt;summary&gt;按规则生成下一个编码（并发安全，带重置周期）&lt;/summary&gt;         [HttpGet(&quot;codes/next&quot;)]         public async Task&lt;ActionResult&lt;string&gt;&gt; GetNextCode(string companyid, string docType)             =&gt; await _service.GetNextCodeAsync(companyid, docType);     } }</p>
 <pre><code>
 **实现要点**：
-- 数据访问按 `docs/数据库访问方式规范.md`：`EntityDataFactory&lt;T&gt;` 做 CRUD，`Save` 前正确设置 `entity.EntityState`；`GetNextCode` 用 `DataRepository.CreateTransaction()` 加事务锁更新 `currentSerial`，禁止读后写造成重号。
-- `CheckPeriodWritable` 只做状态读取与原因返回，**本阶段不强制阻断**（凭证模块 A4 上线后接入阻断）。
-- 服务实现放 `.Services/FiFoundationService.cs`，期间状态机与日历生成规则放 `.Biz/PeriodStateMachine.cs`、`.Biz/CalendarGenerator.cs`，保持单一职责。
+- 业务规则放 `Fi.Application/Foundation/FiFoundationAppService.cs`；期间状态机与日历生成规则放 `Fi.Application/Foundation/PeriodStateMachine.cs`、`CalendarGenerator.cs`。
+- `CheckPeriodWritable` 只做状态读取与原因返回，**本阶段不强制阻断**（凭证模块上线后接入阻断）。
+- 前端调用：`fi-web/src/api/foundation.ts` 统一封装上述路由，`fi-web/src/stores/foundation.ts`（Pinia）维护账簿/期间状态，页面用 Ant Design Vue 表格与表单实现。
+- 鉴权沿用现有登录态与 `companyid` 上下文，由 `Fi.Api` 中间件注入，禁止前端自行传任意 `companyid` 越权访问。
 
 ---
 
@@ -303,45 +201,47 @@ namespace VoionERP.Models
 
 | 类型 | 路径 | 说明 |
 |---|---|---|
-| SQL | `VoionCode/SQL/20261231_fi_foundation_create.sql` | 7 张表 DDL + 索引；种子数据另附注释 |
-| 实体 | `Models/VoionERP.Models/FinancialAccountingSubject/t_bd_*.cs`、`t_fi_*.cs` | 7 个实体类，可用 CodeBuilder 生成后核对 |
-| 接口 | `Modules/FiFoundation/VoionERP.Modules.FiFoundation.Interface/IFiFoundationService.cs` | 服务契约 |
-| 实现 | `Modules/FiFoundation/VoionERP.Modules.FiFoundation.Services/FiFoundationService.cs` | WCF 服务实现 |
-| 业务 | `Modules/FiFoundation/VoionERP.Modules.FiFoundation.Biz/PeriodStateMachine.cs`、`CalendarGenerator.cs`、`CodeRuleGenerator.cs` | 状态机、日历、编码 |
-| 测试 | `Modules/FiFoundation/VoionERP.Modules.FiFoundation.Tests/FiFoundationTests.cs` | MSTest，happy path + 边界路径 |
-| 工程 | 对应 `.csproj` 的 `&lt;Compile Include&gt;` | **本地编译必须手动加；提交时只提交 `.cs`，不提交 `.csproj`** |
+| SQL | `VoionFMS/SQL/20261231_fi_foundation_create.sql` | 在独立 `VoionFMS` 库建 7 张表 + 索引 + 同步追踪列；种子数据另附注释 |
+| 后端实体 | `VoionFMS/Fi.Domain/Entities/t_bd_*.cs`、`t_fi_*.cs` | 7 个 C# POCO，字段与 DDL 一一对应 |
+| 后端接口 | `VoionFMS/Fi.Application/Foundation/IFiFoundationAppService.cs` | 应用服务契约 |
+| 后端实现 | `VoionFMS/Fi.Application/Foundation/FiFoundationAppService.cs` | 业务规则、期间状态机、编码规则 |
+| Web API | `VoionFMS/Fi.Api/Controllers/FiFoundationController.cs` | ASP.NET Core 8 `[ApiController]` |
+| 数据访问 | `VoionFMS/Fi.Infrastructure/Db/VoionFmsConnectionFactory.cs`、`FiFoundationRepository.cs` | Dapper + `SqlConnection` / `SqlTransaction` |
+| ERP 同步 | `VoionFMS/Fi.Infrastructure/Sync/` | 按 A1-06 从现有 ERP 只读抽取，不写入 ERP 库 |
+| 前端 | `fi-web/src/api/foundation.ts`、`src/stores/foundation.ts`、`src/views/foundation/` | Vue 3 + TS + Ant Design Vue + Pinia |
+| 测试 | `VoionFMS/Fi.Tests/FiFoundationTests.cs` | xUnit，happy path + 边界路径 |
+| 工程提交 | 后端 `.sln` / 前端 `package.json` | **不自行 `svn commit` / `git commit`，由负责人自行执行** |
 
 ---
 
 ## 六、Codex 任务卡（可直接复制投喂）
 
 ```text
-任务：实现业账一体化公共支持底座（FiFoundation）的表、实体与服务契约
-工程根：D:/Develop/VoionCode/VoionCode（SVN 工作副本，主解决方案 VoionERP.Net.Publish.sln）
+任务：实现业账一体化公共支持底座（VoionFMS 独立库 + ASP.NET Core 8 Web API + Vue 3 Web 前端）
+工程根：VoionFMS（独立后端 .sln + fi-web 前端工程）
 
 先读上下文（不超过 5 个文件）：
-1. AGENTS.md
-2. docs/架构分层与约束.md
-3. docs/数据库访问方式规范.md
-4. docs/编码提交安全规范.md
-5. 业账一体化/需求分析产出/序01_A1/A1-03_公共支持底座数据模型.md
+1. 业账一体化/需求分析产出/序01_A1/A1-03_公共支持底座数据模型.md
+2. 业账一体化/需求分析产出/序01_A1/A1-06_VoionFMS数据库与ERP数据同步方案.md
+3. 业账一体化/需求分析产出/序01_A1/A1-02_组织与账簿映射蓝图.md
+4. 业账一体化/业账一体化_参考资产改造对照台账.md（仅看技术栈基线）
+5. 业账一体化/参考资产/specs/会计科目设定模块规格书.md（仅看业务规则）
 
 实现步骤：
-1. 按 A1-03 第二节 DDL 新建 SQL/20261231_fi_foundation_create.sql，建 7 张表与索引，不插入未经财务确认的三国种子数据。
-2. 按第三节契约在 Models/VoionERP.Models/FinancialAccountingSubject/ 新增 7 个实体类，继承 EntityBase&lt;T&gt;，使用 [DataContract]/[Serializable]/[DbTable]/[DbColumn]，字段与 DDL 一一对应；先读同目录 t_bd_currency.cs 对齐风格。
-3. 按第四节契约新建 Modules/FiFoundation/ 的 Interface/Services/Biz 三层文件；Service CRUD 一律用 EntityDataFactory&lt;T&gt;，Save 前设置 EntityState；GetNextCode 用 DataRepository.CreateTransaction() 保证并发不重号。
-4. 期间状态机严格实现 NOT_OPEN→OPEN→CLOSED→LEDGER_CLOSED 及逆序反结账；CheckPeriodWritable 本阶段只返回状态原因，不做强制阻断。
-5. 新增 MSTest 测试：① 生成日历 12+1 期并校验唯一性；② 期间状态正序流转与逆序反结账；③ 非法跳级流转返回失败；④ GetNextCode 并发取号不重复。
-6. 本地手动把新增 .cs 加入对应 .csproj 的 &lt;Compile Include&gt;，然后用 MSBuild.exe &quot;VoionERP.Net.Publish.sln&quot; /p:Configuration=Release 编译通过。
+1. 在独立 VoionFMS 库执行第二节 7 张表 DDL（含 companyid、审计列、erpSourceId/erpSyncTime），不插入未经财务确认的三国种子数据。
+2. 在 Fi.Domain/Entities/ 新增 7 个 C# POCO，字段与 DDL 一一对应，用 Dapper 映射；禁止继承旧 ERP 的 EntityBase&lt;T&gt;，禁止引用 .NET 4.0 程序集。
+3. 在 Fi.Infrastructure/Db/ 实现 VoionFmsConnectionFactory 与仓储，所有 SQL 参数化、带 companyid 条件；GetNextCode 用事务锁保证并发不重号。
+4. 在 Fi.Application/Foundation/ 实现期间状态机 NOT_OPEN→OPEN→CLOSED→LEDGER_CLOSED 与逆序反结账；CheckPeriodWritable 本阶段只返回原因，不做强制阻断。
+5. 在 Fi.Api/Controllers/FiFoundationController.cs 实现第四节 9 个 [ApiController] 接口，统一 /api/v1/foundation 路由；鉴权中间件注入 companyid。
+6. 在 fi-web/src/api/foundation.ts 与 src/stores/foundation.ts（Pinia）封装调用，Ant Design Vue 页面实现账簿列表与期间状态查看。
+7. 新增 xUnit 测试：① 生成日历 12+1 期并校验唯一性；② 期间状态正序流转与逆序反结账；③ 非法跳级流转返回失败；④ GetNextCode 并发取号不重复。
 
 编码约束：
-- 4 空格缩进、左大括号另起一行、中文注释；优先复用 Framework/ 与 Biz/ 现有 helper。
-- 触碰既有表前先 sp_help 或读实体类确认字段，禁止猜测字段名。
-- 不要修改现有核心业务表，不要修改 company 表结构。
-- 不要执行 svn commit；完成后列出新增/修改的 .cs 与 .sql 清单给负责人。
-- 本地 .csproj 改动只用于编译验证，不列入提交范围。
+- 后端 .NET 8 / C# 4 空格缩进、左大括号另起一行；前端 TypeScript 严格模式、组件按 Ant Design Vue 规范。
+- 只连接 VoionFMS 库；ERP 侧只读同步按 A1-06，禁止直接 UPDATE/DELETE 现有 ERP 表。
+- 不自行执行 svn commit / git commit；完成后列出新增文件清单给负责人。
 
-验收标准：Release 编译 0 错误；4 组测试全通过；t_fi_period 状态机拒绝跳级与逆序非法操作；GetNextCode 无重号。</code></pre>
+验收标准：后端 Release 编译 0 错误、前端 vite build 通过、4 组单元测试全通过；/api/v1/foundation 9 个接口返回符合契约；t_fi_period 拒绝跳级与逆序非法操作；GetNextCode 无重号。</code></pre>
 <hr>
 <h2>七、待确认事项（不编造，M0 前由财务/项目负责人拍板）</h2>
 <div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>项</th><th>待确认内容</th><th>责任人</th></tr></thead><tbody><tr><td>默认会计年度</td><td>自然年 1–12 月还是跨年财政年度（各国是否不同）</td><td>财务负责人</td></tr><tr><td>主账簿规则</td><td>每公司是否只设一个主账簿、平行账簿启用哪些准则</td><td>财务负责人</td></tr><tr><td>三国账套清单</td><td>VNVO / THVO / FLVO 对应的 <code>companyid</code> 与本地 GAAP 代码</td><td>B1 调研 + 当地财务</td></tr><tr><td>默认语种</td><td>各公司账簿默认语言取值</td><td>B1 调研 + 当地财务</td></tr><tr><td>种子数据</td><td>核算体系、会计政策、账簿初始记录</td><td>M0 签字后由 A1-02 蓝图定稿</td></tr></tbody></table></div></div></div></body></html>

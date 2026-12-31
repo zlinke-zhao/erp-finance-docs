@@ -1,35 +1,38 @@
 # AP进项发票管理模块 — 需求分析与技术规格说明书
 
-> ## ★ VoionERP.Net 适配声明（开发前必读，以本节为准）
+> ## ★ 业账一体化适配声明（开发前必读，以本节为准）
 >
-> 本文件来源：历史资产库 `erp-finance-docs`，**仅业务规则层可复用**；工程契约层（DDL、表头、服务接口、技术栈）已按 VoionERP.Net 现行基线统一改造。**禁止再按原仓库建表或写接口**。
+> 本文件来源：历史资产库 `erp-finance-docs`，**仅业务规则层可复用**；工程契约层（DDL、表头、服务接口、技术栈）已按业账一体化现行基线统一改造。**禁止再按原仓库建表或写老 ERP 的 C/S 代码**。
 >
 > | 项 | 现行基线（以此为准） |
 > |---|---|
-> | 技术栈 | .NET Framework 4.0 + C# + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+ |
-> | 开发方式 | Codex + VS2022，传统 .csproj 需手工添加 <Compile Include>；SVN 工作副本，不自行 commit |
-> | 分层落地 | *.Interface/（IXxxService.cs）、*.Services/、*.Biz/、*.DataRepositories/、*.UI/ |
-> | 实体与数据访问 | EntityBase<T> + [DbTable]/[DbColumn]；CRUD 首选 EntityDataFactory<T>；复杂查询 Voion.DataMapping.DbHelper；跨公司事务 DataRepository.CreateTransactionWithCompanyId() |
-> | 表命名与表头 | t_fi_* / t_bd_* 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10) 与 creator/createTime/modifier/modifyTime 审计列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |
-> | 服务契约 | IFi<模块>Service WCF 接口 [ServiceContract]/[OperationContract]，非 RESTful；禁止 /api/v1/... 路径 |
+> | 系统架构 | 新业账一体化系统为 **Web B/S**：服务端 `ASP.NET Core 8 / C# / RESTful Web API`，PC 前端 `Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia`；**不再是 C/S、不再使用 DevExpress WinForms、不再使用 WCF** |
+> | 数据库边界 | **独立 `VoionFMS` 数据库（SQL Server）**，不直接读写现有 ERP 库；所有财务表在 VoionFMS 内单独建表，现有 ERP 的基础资料、往来、单据与余额按《A1-06 VoionFMS 数据库与 ERP 数据同步方案》同步过来，并做幂等与对账 |
+> | 现有 ERP 边界 | 现有 ERP 保留 `.NET Framework 4.0 + WCF + DevExpress 15.1` C/S 架构，作为业务单据来源；新系统**不引用**旧 ERP 的 `EntityBase<T>` / `EntityDataFactory<T>` / WCF 程序集（运行时与数据库均独立） |
+> | 开发与协作 | Codex + VS2022（后端 `.sln` / 前端 `npm + Vite`）；不自行 `svn commit` / `git commit`，由用户自行挑时机执行 |
+> | 后端分层落地 | `Fi.Api/Controllers/`（Web API 控制器）、`Fi.Application/`（服务与业务规则）、`Fi.Domain/`（实体与领域模型）、`Fi.Infrastructure/`（Dapper 数据访问 + ERP 同步器）；4 空格缩进、左大括号另起一行 |
+> | 前端分层落地 | `fi-web/src/{api,views,stores,components,router}/`；`src/api/` 封装 HTTP 请求，`Pinia` 管状态，`Ant Design Vue` 做组件，路由按模块域组织 |
+> | 实体与数据访问 | 新系统 C# POCO + **Dapper**，连接 `VoionFMS` 库；表名/列名与本文件 DDL 一一对应，参数化 SQL + `SqlConnection` 事务，所有查询带 `companyid` 隔离；同步层按 `erpSourceId` 幂等键从 ERP 只读抽取 |
+> | 表命名与表头 | `VoionFMS` 库内 `t_fi_*` / `t_bd_*` 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10)、creator/createTime/modifier/modifyTime 审计列与 erpSourceId/erpSyncTime ERP 同步追踪列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |
+> | 服务契约 | `[ApiController] [Route("api/v1/<模块>")]` 继承 `ControllerBase`，`[HttpGet]/[HttpPost]/[HttpPut]/[HttpDelete]` + `ActionResult<T>`；JSON 请求/响应体即 `[FromBody]` DTO，Vue 3 经 `src/api/` 调用 |
 > | 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |
-> | 多语言与准则 | 复用 f_ml_get_language_res / sys_dict_multi / @languageCode / LanguageId；CAS / IFRS / 本地 GAAP 平行账簿 |
+> | 多语言与准则 | 多语言按 `zh-CN / en-US / vi-VN / th-TH / fil-PH` 前后端双层资源（后端资源表 + 前端 i18n）；CAS / IFRS / 本地 GAAP 平行账簿 |
 > | 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |
 >
-> **本文件 WCF 服务契约**：`IFiApInvoiceService` ｜ **代码落点**：`FiFoundation / FiApInvoice`
+> **本文件 Web API 控制器**：`ApInvoiceController`（路由前缀 `api/v1（各 Action 以 [HttpXxx("/api/v1/...")] 绝对路由声明）`）｜ **代码落点**：`Fi.Api / Fi.Application/ApInvoice ｜ fi-web/src/views/ap-invoice`
 > **改造统计**：DDL 7 处、接口 45 处、表名引用 24 处、口径修正 5 处
 
 **本文件表名映射（旧 → 现行）**：
 
 | 原表名 | 现行表名 | 说明 |
 |---|---|---|
-| `ap_invoice` | `dbo.t_fi_apInvoice` | 按现行表头规范新建/扩展 |
-| `ap_invoice_item` | `dbo.t_fi_apInvoiceItem` | 按现行表头规范新建/扩展 |
-| `ap_match_result` | `dbo.t_fi_apMatchResult` | 按现行表头规范新建/扩展 |
-| `ap_cert_record` | `dbo.t_fi_apCertRecord` | 按现行表头规范新建/扩展 |
-| `ap_red_letter` | `dbo.t_fi_apRedLetter` | 按现行表头规范新建/扩展 |
-| `ap_invoice_attachment` | `dbo.t_fi_apInvoiceAttachment` | 按现行表头规范新建/扩展 |
-| `ap_invoice_writeoff` | `dbo.t_fi_apInvoiceWriteoff` | 按现行表头规范新建/扩展 |
+| `ap_invoice` | `dbo.t_fi_apInvoice` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ap_invoice_item` | `dbo.t_fi_apInvoiceItem` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ap_match_result` | `dbo.t_fi_apMatchResult` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ap_cert_record` | `dbo.t_fi_apCertRecord` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ap_red_letter` | `dbo.t_fi_apRedLetter` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ap_invoice_attachment` | `dbo.t_fi_apInvoiceAttachment` | VoionFMS 库内按现行表头规范新建/扩展 |
+| `ap_invoice_writeoff` | `dbo.t_fi_apInvoiceWriteoff` | VoionFMS 库内按现行表头规范新建/扩展 |
 
 > **⚠ 本文件特别提示**：三单匹配、认证抵扣、红字冲红、AP01~AP07 凭证模板可复用；现有 InvoiceSystem 实为销项开票，非进项核销，本模块须从零建设。泰国 THVO 走 AP 发票池下推为已有本地化差异，须保留。
 
@@ -39,7 +42,7 @@
 
 ## AP Purchase Invoice Management Module — Technical Specification
 
-> **项目**: VoionERP.Net（业账一体化 · 替代金蝶）  
+> **项目**: 业账一体化系统（VoionERP.Net · 替代金蝶）  
 > **模块**: AP进项发票管理 (Accounts Payable Purchase Invoice Management)  
 > **版本**: v1.0  
 > **日期**: 2026-04-20  
@@ -59,6 +62,11 @@
 ### 1.2 在整体流程中的位置
 
 ```csharp
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
 ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────────┐
 │ 采购申请  │─▶│ 采购订单  │─▶│ 收货入库  │─▶│ 供应商发票到达     │
 │ PR       │  │ PO       │  │ GR       │  │ (纸质/电子/全电)   │
@@ -311,6 +319,8 @@ CREATE TABLE dbo.t_fi_apInvoice
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_apInvoice_1 UNIQUE (invoice_code, invoice_no)
     CONSTRAINT PK_t_fi_apInvoice PRIMARY KEY CLUSTERED (keyno)
 );
@@ -360,6 +370,8 @@ CREATE TABLE dbo.t_fi_apInvoiceItem
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_fi_apInvoiceItem PRIMARY KEY CLUSTERED (keyno)
 );
 CREATE NONCLUSTERED INDEX IX_t_fi_apInvoiceItem_1 ON dbo.t_fi_apInvoiceItem (invoice_id);
@@ -403,6 +415,8 @@ CREATE TABLE dbo.t_fi_apMatchResult
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_fi_apMatchResult PRIMARY KEY CLUSTERED (keyno)
 );
 CREATE NONCLUSTERED INDEX IX_t_fi_apMatchResult_1 ON dbo.t_fi_apMatchResult (invoice_id);
@@ -439,6 +453,8 @@ CREATE TABLE dbo.t_fi_apCertRecord
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_fi_apCertRecord PRIMARY KEY CLUSTERED (keyno)
 );
 CREATE NONCLUSTERED INDEX IX_t_fi_apCertRecord_1 ON dbo.t_fi_apCertRecord (invoice_id);
@@ -481,6 +497,8 @@ CREATE TABLE dbo.t_fi_apRedLetter
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_apRedLetter_red_letter_no UNIQUE (red_letter_no)
     CONSTRAINT PK_t_fi_apRedLetter PRIMARY KEY CLUSTERED (keyno)
 );
@@ -510,6 +528,8 @@ CREATE TABLE dbo.t_fi_apInvoiceAttachment
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT PK_t_fi_apInvoiceAttachment PRIMARY KEY CLUSTERED (keyno)
 );
 CREATE NONCLUSTERED INDEX IX_t_fi_apInvoiceAttachment_1 ON dbo.t_fi_apInvoiceAttachment (invoice_id);
@@ -544,6 +564,8 @@ CREATE TABLE dbo.t_fi_apInvoiceWriteoff
     createTime DATETIME NULL,
     modifier VARCHAR(30) NULL,
     modifyTime DATETIME NULL,
+    erpSourceId VARCHAR(50) NULL,          -- 现有 ERP 源单据/主数据主键，同步幂等键
+    erpSyncTime DATETIME NULL,            -- 最近一次 ERP 同步时间
     CONSTRAINT UQ_t_fi_apInvoiceWriteoff_writeoff_no UNIQUE (writeoff_no)
     CONSTRAINT PK_t_fi_apInvoiceWriteoff PRIMARY KEY CLUSTERED (keyno)
 );
@@ -729,7 +751,7 @@ GO
 
 ### 4.5 凭证模板JSON定义
 
-```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+```json  // ASP.NET Core Web API [FromBody] 请求 DTO / 响应体示例
 {
   "AP.INVOICE.ACCOUNTING": "AP01",
   "AP.INVOICE.NO_DEDUCT": "AP02",
@@ -864,72 +886,114 @@ GO
 
 ---
 
-## 6. 接口设计（WCF 服务契约）
+## 6. 接口设计（ASP.NET Core Web API）
 
 ### 6.1 进项发票CRUD
 
 ```
-[OperationContract] IFiApInvoiceService.CreateApInvoice(/* 请求DTO */)  // 创建进项发票
-[OperationContract] IFiApInvoiceService.GetApInvoice(/* 请求DTO */)  // 查询发票详情（含明细行）
-[OperationContract] IFiApInvoiceService.UpdateApInvoice(/* 请求DTO */)  // 更新发票（仅草稿态）
-[OperationContract] IFiApInvoiceService.DeleteApInvoice(/* 请求DTO */)  // 删除发票（仅草稿态）
-[OperationContract] IFiApInvoiceService.GetApInvoice2(/* 请求DTO */)  // 分页查询发票列表```
+    // [HttpPost("/api/v1/ap-invoice")] -> ActionResult<T>  // 创建进项发票
+    // [HttpGet("/api/v1/ap-invoice/{id}")] -> ActionResult<T>  // 查询发票详情（含明细行）
+    // [HttpPut("/api/v1/ap-invoice/{id}")] -> ActionResult<T>  // 更新发票（仅草稿态）
+    // [HttpDelete("/api/v1/ap-invoice/{id}")] -> ActionResult<T>  // 删除发票（仅草稿态）
+    // [HttpGet("/api/v1/ap-invoice")] -> ActionResult<T>  // 分页查询发票列表
+}```
 
 ### 6.2 查验联动
 
 ```csharp
-[OperationContract] IFiApInvoiceService.Verify(/* 请求DTO */)  // 触发发票查验
-[OperationContract] IFiApInvoiceService.GetVerifyResult(/* 请求DTO */)  // 获取查验结果```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
+    // [HttpPost("/api/v1/ap-invoice/{id}/verify")] -> ActionResult<T>  // 触发发票查验
+    // [HttpGet("/api/v1/ap-invoice/{id}/verify-result")] -> ActionResult<T>  // 获取查验结果
+}```
 
 ### 6.3 三单匹配
 
 ```csharp
-[OperationContract] IFiApInvoiceService.Match(/* 请求DTO */)  // 执行三单匹配
-[OperationContract] IFiApInvoiceService.GetMatchResult(/* 请求DTO */)  // 获取匹配结果
-[OperationContract] IFiApInvoiceService.MatchApprove(/* 请求DTO */)  // 差异审批
-[OperationContract] IFiApInvoiceService.MatchExempt(/* 请求DTO */)  // 豁免匹配(费用类)```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
+    // [HttpPost("/api/v1/ap-invoice/{id}/match")] -> ActionResult<T>  // 执行三单匹配
+    // [HttpGet("/api/v1/ap-invoice/{id}/match-result")] -> ActionResult<T>  // 获取匹配结果
+    // [HttpPut("/api/v1/ap-invoice/{id}/match-approve")] -> ActionResult<T>  // 差异审批
+    // [HttpPost("/api/v1/ap-invoice/{id}/match-exempt")] -> ActionResult<T>  // 豁免匹配(费用类)
+}```
 
 ### 6.4 入账确认
 
 ```csharp
-[OperationContract] IFiApInvoiceService.ExecuteAccounting(/* 请求DTO */)  // 入账确认(触发凭证)
-[OperationContract] IFiApInvoiceService.ExecuteAccountingRevoke(/* 请求DTO */)  // 撤回入账```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
+    // [HttpPost("/api/v1/ap-invoice/{id}/accounting")] -> ActionResult<T>  // 入账确认(触发凭证)
+    // [HttpPost("/api/v1/ap-invoice/{id}/accounting-revoke")] -> ActionResult<T>  // 撤回入账
+}```
 
 ### 6.5 认证抵扣
 
 ```csharp
-[OperationContract] IFiApInvoiceService.BatchCertify(/* 请求DTO */)  // 批量勾选认证
-[OperationContract] IFiApInvoiceService.Certify(/* 请求DTO */)  // 单张认证
-[OperationContract] IFiApInvoiceService.ExecuteTransferOut(/* 请求DTO */)  // 进项转出
-[OperationContract] IFiApInvoiceService.ExecuteNoDeduct(/* 请求DTO */)  // 标记不可抵扣
-[OperationContract] IFiApInvoiceService.CertifyRevoke(/* 请求DTO */)  // 撤销认证```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
+    // [HttpPost("/api/v1/ap-invoice/batch-certify")] -> ActionResult<T>  // 批量勾选认证
+    // [HttpPost("/api/v1/ap-invoice/{id}/certify")] -> ActionResult<T>  // 单张认证
+    // [HttpPost("/api/v1/ap-invoice/{id}/transfer-out")] -> ActionResult<T>  // 进项转出
+    // [HttpPost("/api/v1/ap-invoice/{id}/no-deduct")] -> ActionResult<T>  // 标记不可抵扣
+    // [HttpPost("/api/v1/ap-invoice/{id}/certify-revoke")] -> ActionResult<T>  // 撤销认证
+}```
 
 ### 6.6 红字处理
 
 ```csharp
-[OperationContract] IFiApInvoiceService.CreateApRedLetter(/* 请求DTO */)  // 申请红字信息表
-[OperationContract] IFiApInvoiceService.GetApRedLetter(/* 请求DTO */)  // 查询红字信息表
-[OperationContract] IFiApInvoiceService.Confirm(/* 请求DTO */)  // 供应商确认
-[OperationContract] IFiApInvoiceService.UpdateRedInvoice(/* 请求DTO */)  // 回填红字发票号```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
+    // [HttpPost("/api/v1/ap-red-letter")] -> ActionResult<T>  // 申请红字信息表
+    // [HttpGet("/api/v1/ap-red-letter/{id}")] -> ActionResult<T>  // 查询红字信息表
+    // [HttpPut("/api/v1/ap-red-letter/{id}/confirm")] -> ActionResult<T>  // 供应商确认
+    // [HttpPut("/api/v1/ap-red-letter/{id}/red-invoice")] -> ActionResult<T>  // 回填红字发票号
+}```
 
 ### 6.6b 付款核销（实付付款模块回调）
 
 ```csharp
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
 # 实付付款模块核销成功后回调本模块，自动更新发票核销状态
-[OperationContract] IFiApInvoiceService.PaymentWriteoff(/* 请求DTO */)  // 核销回调：更新已付/核销金额和状态
-[OperationContract] IFiApInvoiceService.BatchPaymentWriteoff(/* 请求DTO */)  // 批量核销回调
+    // [HttpPut("/api/v1/ap-invoice/{id}/payment-writeoff")] -> ActionResult<T>  // 核销回调：更新已付/核销金额和状态
+    // [HttpPost("/api/v1/ap-invoice/batch-payment-writeoff")] -> ActionResult<T>  // 批量核销回调
 
 # 查询发票核销明细
-[OperationContract] IFiApInvoiceService.GetWriteoffDetail(/* 请求DTO */)  // 单张发票核销明细列表
-[OperationContract] IFiApInvoiceService.GetPaymentStatus(/* 请求DTO */)  // 发票付款核销状态汇总
+    // [HttpGet("/api/v1/ap-invoice/{id}/writeoff-detail")] -> ActionResult<T>  // 单张发票核销明细列表
+    // [HttpGet("/api/v1/ap-invoice/{id}/payment-status")] -> ActionResult<T>  // 发票付款核销状态汇总
 
 # 反核销（冲销回调）
-[OperationContract] IFiApInvoiceService.WriteoffReverse(/* 请求DTO */)  // 核销冲销回调：恢复已付金额```
+    // [HttpPut("/api/v1/ap-invoice/{id}/writeoff-reverse")] -> ActionResult<T>  // 核销冲销回调：恢复已付金额
+}```
 
 #### 核销回调接口详细说明
 
 ```csharp
-[OperationContract] IFiApInvoiceService.PaymentWriteoff(/* 请求DTO */)
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
+    // [HttpPut("/api/v1/ap-invoice/{id}/payment-writeoff")] -> ActionResult<T>  // 
   由实付付款模块在 payment_writeoff 核销成功后自动调用
   
 Request:
@@ -963,25 +1027,38 @@ Response:
     "unpaid_amount": 0.00,
     "writeoff_count": 1
   }
+}
 }```
 
 ### 6.7 台账与报表
 
 ```csharp
-[OperationContract] IFiApInvoiceService.GetLedger(/* 请求DTO */)  // 进项发票台账
-[OperationContract] IFiApInvoiceService.GetCertStats(/* 请求DTO */)  // 认证抵扣统计
-[OperationContract] IFiApInvoiceService.GetMatchDiffReport(/* 请求DTO */)  // 三单匹配差异报告
-[OperationContract] IFiApInvoiceService.GetTaxDetail(/* 请求DTO */)  // 进项税额明细
-[OperationContract] IFiApInvoiceService.GetAging(/* 请求DTO */)  // 应付账龄分析
-[OperationContract] IFiApInvoiceService.GetMonitor(/* 请求DTO */)  // 异常发票监控看板```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
+    // [HttpGet("/api/v1/ap-invoice/ledger")] -> ActionResult<T>  // 进项发票台账
+    // [HttpGet("/api/v1/ap-invoice/cert-stats")] -> ActionResult<T>  // 认证抵扣统计
+    // [HttpGet("/api/v1/ap-invoice/match-diff-report")] -> ActionResult<T>  // 三单匹配差异报告
+    // [HttpGet("/api/v1/ap-invoice/tax-detail")] -> ActionResult<T>  // 进项税额明细
+    // [HttpGet("/api/v1/ap-invoice/aging")] -> ActionResult<T>  // 应付账龄分析
+    // [HttpGet("/api/v1/ap-invoice/monitor")] -> ActionResult<T>  // 异常发票监控看板
+}```
 
 ### 6.8 批量操作
 
 ```csharp
-[OperationContract] IFiApInvoiceService.BatchImport(/* 请求DTO */)  // 批量导入
-[OperationContract] IFiApInvoiceService.BatchVerify(/* 请求DTO */)  // 批量查验
-[OperationContract] IFiApInvoiceService.BatchMatch(/* 请求DTO */)  // 批量匹配
-[OperationContract] IFiApInvoiceService.BatchAccounting(/* 请求DTO */)  // 批量入账```
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
+    // [HttpPost("/api/v1/ap-invoice/batch-import")] -> ActionResult<T>  // 批量导入
+    // [HttpPost("/api/v1/ap-invoice/batch-verify")] -> ActionResult<T>  // 批量查验
+    // [HttpPost("/api/v1/ap-invoice/batch-match")] -> ActionResult<T>  // 批量匹配
+    // [HttpPost("/api/v1/ap-invoice/batch-accounting")] -> ActionResult<T>  // 批量入账
+}```
 
 ---
 
@@ -990,8 +1067,13 @@ Response:
 ### 7.1 与发票查验模块集成
 
 ```csharp
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
 本模块调用查验模块的接口:
-[OperationContract] IFiApInvoiceService.Verify(/* 请求DTO */)
+    // [HttpPost("/api/v1/invoice/verify")] -> ActionResult<T>  // 
 
 触发时机: 
 - F1.1 手工录入后自动触发
@@ -1006,11 +1088,17 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
 
 查验不通过的发票:
   verify_status=2或3 → 禁止进入三单匹配环节
-  → 走异常池处理流程(复用查验模块的异常池)```
+  → 走异常池处理流程(复用查验模块的异常池)
+}```
 
 ### 7.2 与实付付款模块集成（核销联动）
 
 ```csharp
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
 ═══════════════════════════════════════════════════════════
   AP进项发票 ←→ 实付付款 核销联动规范（双向集成）
 ═══════════════════════════════════════════════════════════
@@ -1021,7 +1109,7 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
   产生应付记录 → 实付付款模块可创建付款申请
 
 数据接口:
-[OperationContract] IFiApInvoiceService.GetPayableDetail(/* 请求DTO */)
+    // [HttpGet("/api/v1/ap-invoice/{id}/payable-detail")] -> ActionResult<T>  // 
   返回: {
     "invoice_id": 10086,
     "invoice_no": "API202604000001",
@@ -1037,7 +1125,7 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
   }
 
 查询某供应商全部待付款发票:
-[OperationContract] IFiApInvoiceService.GetUnpaidList?supplierId=100(/* 请求DTO */)
+    // [HttpGet("/api/v1/ap-invoice/unpaid-list?supplier_id=100")] -> ActionResult<T>  // 
   返回: 该供应商所有 payment_status != 2 的已入账发票列表
 
 ───────────────────────────────────────────────────────────
@@ -1046,7 +1134,7 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
 
 实付付款模块 payment_writeoff 核销成功后，自动回调本模块:
 
-[OperationContract] IFiApInvoiceService.PaymentWriteoff(/* 请求DTO */)
+    // [HttpPut("/api/v1/ap-invoice/{id}/payment-writeoff")] -> ActionResult<T>  // 
   触发时机: 实付付款核销引擎匹配到本发票并核销成功时
   调用方: 实付付款模块(服务端内部调用)
   
@@ -1064,7 +1152,7 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
   └────────────────────────────────────────────────────┘
 
 反核销回调:
-[OperationContract] IFiApInvoiceService.WriteoffReverse(/* 请求DTO */)
+    // [HttpPut("/api/v1/ap-invoice/{id}/writeoff-reverse")] -> ActionResult<T>  // 
   触发时机: 实付付款核销冲销时
   处理流程: 逆向扣减 total_paid_amount 和 total_writeoff_amt
             重算 payment_status
@@ -1079,11 +1167,17 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
   ap_bill_type   → 'PURCHASE_INVOICE'    (应付类型=采购进项发票)
 
 注意: ap_bill_type 需扩展一个值 'PURCHASE_INVOICE' 来标识
-      核销对象是AP进项发票（区别于无发票的应付单据）```
+      核销对象是AP进项发票（区别于无发票的应付单据）
+}```
 
 ### 7.3 与总账凭证引擎集成
 
 ```csharp
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
 本模块触发凭证事件:
 
 | 触发时机 | 事件编码 | 凭证模板 | 说明 |
@@ -1097,7 +1191,7 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
 | 进口发票入账 | AP.INVOICE.IMPORT | AP07 | 含关税 |
 
 调用方式:
-[OperationContract] IFiApInvoiceService.ExecuteAutoGenerate(/* 请求DTO */)
+    // [HttpPost("/api/v1/gl/voucher/auto-generate")] -> ActionResult<T>  // 
   body: {
     "event_key": "AP.INVOICE.ACCOUNTING",
     "source_module": "AP",
@@ -1111,11 +1205,17 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
       "account_code": "1403-01",
       "tax_code": "2221-01-01"
     }
-  }```
+  }
+}```
 
 ### 7.4 与税务管理模块集成
 
 ```csharp
+// ASP.NET Core 8 Web API：Fi.Api/Controllers/ApInvoiceController.cs
+[ApiController]
+[Route("api/v1")]
+public class ApInvoiceController : ControllerBase
+{
 本模块产出 → 税务管理模块消费:
 
 认证抵扣记录(t_fi_apCertRecord) → 增值税计算
@@ -1124,7 +1224,7 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
   - cert_type=surcharge → 加计抵减额汇总
 
 数据接口:
-[OperationContract] IFiApInvoiceService.GetCertSummary?period=202604(/* 请求DTO */)
+    // [HttpGet("/api/v1/ap-invoice/cert-summary?period=2026-04")] -> ActionResult<T>  // 
   返回: {
     "period": "2026-04",
     "total_deduct": 125000.00,
@@ -1132,7 +1232,8 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
     "total_surcharge": 12000.00,
     "invoice_count": 156,
     "cert_count": 148
-  }```
+  }
+}```
 
 ### 7.5 与海外发票管理模块集成
 
@@ -1342,6 +1443,6 @@ t_fi_apInvoice.verify_log_id → invoice_verification_log.id
 
 ---
 
-> **文档维护**: VoionERP.Net 项目组 团队  
+> **文档维护**: 业账一体化项目组 团队  
 > **最后更新**: 2026-04-20  
 > **下次评审**: AP进项发票+AR销项发票联调后更新集成细节
