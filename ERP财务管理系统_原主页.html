@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP财务管理系统 - 流程图与规格书</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 40px 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 50px; }
+        .header h1 { color: #fff; font-size: 2.5em; margin-bottom: 15px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .header p { color: #a0aec0; font-size: 1.1em; }
+        .badge { display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.85em; margin-top: 15px; }
+        .section { background: #fff; border-radius: 16px; padding: 30px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .section-title { font-size: 1.5em; color: #2d3748; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 3px solid; display: flex; align-items: center; gap: 10px; }
+        .section-overview .section-title { border-color: #2d3748; }
+        .section-ap .section-title { border-color: #e53e3e; }
+        .section-ar .section-title { border-color: #38a169; }
+        .section-bill .section-title { border-color: #d69e2e; }
+        .section-gl .section-title { border-color: #3182ce; }
+        .section-invoice .section-title { border-color: #805ad5; }
+        .section-tax .section-title { border-color: #dd6b20; }
+        .section-budget .section-title { border-color: #1565c0; }
+        .section-bank .section-title { border-color: #00838f; }
+        .section-account .section-title { border-color: #6a1b9a; }
+        .section-deduction .section-title { border-color: #bf360c; }
+        .section-expense .section-title { border-color: #2e7d32; }
+        .section-cost .section-title { border-color: #6a1b9a; }
+        .section-icon { font-size: 1.2em; }
+        .file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .file-card { background: #f7fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 20px; transition: all 0.3s ease; cursor: pointer; text-decoration: none; color: inherit; display: block; }
+        .file-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); border-color: #6366f1; background: #ebf8ff; }
+        .file-card h3 { font-size: 1.1em; color: #2d3748; margin-bottom: 10px; }
+        .file-card p { font-size: 0.9em; color: #718096; }
+        .file-tag { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 0.8em; margin-top: 8px; margin-right: 4px; }
+        .tag-flow { background: #fed7d7; color: #c53030; }
+        .tag-ui { background: #c6f6d5; color: #276749; }
+        .tag-spec { background: #bee3f8; color: #2b6cb0; }
+        .tag-spechtml { background: #e9d8fd; color: #6b46c1; }
+        .footer { text-align: center; margin-top: 40px; color: #a0aec0; font-size: 0.9em; }
+        .footer a { color: #667eea; text-decoration: none; }
+        .module-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .module-tag { background: #6366f1; color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.85em; }
+        .total-badge { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .new-tag { background: #f5576c; color: white; font-size: 0.7em; padding: 2px 8px; border-radius: 10px; margin-left: 8px; vertical-align: middle; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ERP财务管理系统</h1>
+            <p>流程图 · UI原型 · 规格说明书</p>
+            <span class="badge total-badge">共 62 个文件 · 16个模块 · 2026-04-25 更新</span>
+        </div>
+
+        <!-- 总览 -->
+        <div class="section section-overview">
+            <h2 class="section-title">
+                <span class="section-icon">🗺️</span>
+                总览
+            </h2>
+            <div class="file-grid">
+                <a class="file-card" href="flowcharts/财务总流程图.html" target="_blank">
+                    <h3>📋 财务总流程图</h3>
+                    <p>整体业务流程架构图</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="specs/总账凭证引擎规格书.md" target="_blank">
+                    <h3>🧮 总账凭证引擎规格书</h3>
+                    <p>凭证模板、自动记账规则</p>
+                    <span class="file-tag tag-spec">规格书</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- AP应付模块 -->
+        <div class="section section-ap">
+            <h2 class="section-title">
+                <span class="section-icon">📤</span>
+                AP应付模块
+            </h2>
+            <div class="module-list">
+                <span class="module-tag">实付付款</span>
+                <span class="module-tag">应付票据</span>
+                <span class="module-tag" style="background:#e53e3e;">AP进项发票 <span class="new-tag">NEW</span></span>
+            </div>
+            <div class="file-grid" style="margin-top: 20px;">
+                <a class="file-card" href="flowcharts/实付付款详细流程图.html" target="_blank">
+                    <h3>💰 实付付款详细流程图</h3>
+                    <p>付款申请到完成全流程</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="flowcharts/实付付款UI原型.html" target="_blank">
+                    <h3>💸 实付付款UI原型</h3>
+                    <p>付款管理界面原型设计</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="specs-html/实付付款模块规格书.html" target="_blank">
+                    <h3>📚 实付付款模块规格书</h3>
+                    <p>付款申请、审批、付款执行</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+                <a class="file-card" href="flowcharts/应付票据详细流程图.html" target="_blank">
+                    <h3>📄 应付票据详细流程图</h3>
+                    <p>应付票据全生命周期</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="flowcharts/应付票据UI原型.html" target="_blank">
+                    <h3>📤 应付票据UI原型</h3>
+                    <p>开票申请 · 票据签发 · 到期付款</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="specs-html/应付票据模块规格书.html" target="_blank">
+                    <h3>📚 应付票据模块规格书</h3>
+                    <p>应付票据签发、承兑、到期</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+                <a class="file-card" href="flowcharts/AP进项发票管理详细流程图.html" target="_blank">
+                    <h3>🧾 AP进项发票管理流程图</h3>
+                    <p>三单匹配·入账·认证·抵扣全流程</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+                <a class="file-card" href="specs-html/AP进项发票管理模块规格书.html" target="_blank">
+                    <h3>📚 AP进项发票管理规格书</h3>
+                    <p>6功能域·35+功能点·6套凭证AP01~AP06</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- AR应收模块 -->
+        <div class="section section-ar">
+            <h2 class="section-title">
+                <span class="section-icon">📥</span>
+                AR应收模块
+            </h2>
+            <div class="module-list">
+                <span class="module-tag" style="background:#38a169;">实收收款</span>
+                <span class="module-tag" style="background:#38a169;">应收票据</span>
+                <span class="module-tag" style="background:#e53e3e;">AR销项发票 <span class="new-tag">NEW</span></span>
+            </div>
+            <div class="file-grid" style="margin-top: 20px;">
+                <a class="file-card" href="flowcharts/实收收款详细流程图.html" target="_blank">
+                    <h3>📥 实收收款详细流程图</h3>
+                    <p>收款认领到核销全流程</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="flowcharts/实收收款UI原型.html" target="_blank">
+                    <h3>💵 实收收款UI原型</h3>
+                    <p>收款管理界面原型设计 · 含F07供应商扣款收款</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                    <span class="new-tag">F07</span>
+                </a>
+                <a class="file-card" href="specs-html/实收收款模块规格书.html" target="_blank">
+                    <h3>📚 实收收款模块规格书</h3>
+                    <p>收款认领、核销、预收、供应商扣款收款(F07)</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                    <span class="new-tag">F07</span>
+                </a>
+                <a class="file-card" href="flowcharts/应收票据详细流程图.html" target="_blank">
+                    <h3>📨 应收票据详细流程图</h3>
+                    <p>应收票据全生命周期</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="flowcharts/应收票据UI原型.html" target="_blank">
+                    <h3>🎯 应收票据UI原型</h3>
+                    <p>收票登记 · 背书转让 · 贴现质押</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="flowcharts/票据管理UI原型.html" target="_blank">
+                    <h3>🎫 票据管理UI原型</h3>
+                    <p>收票登记 · 背书转让 · 贴现质押 · 到期托收</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="specs-html/票据往来模块规格书.html" target="_blank">
+                    <h3>📚 票据往来模块规格书</h3>
+                    <p>票据背书、贴现、转让管理</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+                <a class="file-card" href="flowcharts/AR销项发票管理详细流程图.html" target="_blank">
+                    <h3>🧾 AR销项发票管理流程图</h3>
+                    <p>开票申请·金税开票·收入确认全流程</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+                <a class="file-card" href="specs-html/AR销项发票管理模块规格书.html" target="_blank">
+                    <h3>📚 AR销项发票管理规格书</h3>
+                    <p>6功能域·30+功能点·7套凭证AR01~AR07</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 总账凭证引擎 -->
+        <div class="section section-gl">
+            <h2 class="section-title">
+                <span class="section-icon">🧮</span>
+                总账凭证引擎
+            </h2>
+            <div class="file-grid">
+                <a class="file-card" href="flowcharts/总账凭证引擎流程图.html" target="_blank">
+                    <h3>🧮 总账凭证引擎流程图</h3>
+                    <p>凭证自动生成与管理</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="flowcharts/总账凭证UI原型.html" target="_blank">
+                    <h3>🧮 总账凭证UI原型</h3>
+                    <p>凭证录入 · 审核 · 过账 · 科目账查询</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="specs-html/总账凭证引擎规格书.html" target="_blank">
+                    <h3>📚 总账凭证引擎规格书</h3>
+                    <p>凭证模板、自动记账规则</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 发票查验 -->
+        <div class="section section-invoice">
+            <h2 class="section-title">
+                <span class="section-icon">🔍</span>
+                发票查验模块
+            </h2>
+            <div class="file-grid">
+                <a class="file-card" href="specs-html/发票查验模块规格书.html" target="_blank">
+                    <h3>📚 发票查验模块规格书</h3>
+                    <p>功能需求、接口设计、验收标准</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+                <a class="file-card" href="flowcharts/海外发票管理流程图.html" target="_blank">
+                    <h3>🌏 海外发票管理流程图</h3>
+                    <p>海外发票全流程管理</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="specs-html/海外发票管理规格书.html" target="_blank">
+                    <h3>📚 海外发票管理规格书</h3>
+                    <p>跨境发票分层架构设计</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 税务管理 -->
+        <div class="section section-tax">
+            <h2 class="section-title">
+                <span class="section-icon">🏛️</span>
+                税务管理模块
+            </h2>
+            <div class="module-list">
+                <span class="module-tag" style="background:#dd6b20;">税金计提</span>
+                <span class="module-tag" style="background:#dd6b20;">税务申报</span>
+                <span class="module-tag" style="background:#dd6b20;">税负分析</span>
+            </div>
+            <div class="file-grid" style="margin-top: 20px;">
+                <a class="file-card" href="flowcharts/税务管理总流程图.html" target="_blank">
+                    <h3>🏛️ 税务管理总流程图</h3>
+                    <p>业财税一体化 · 金蝶云星空对标</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="flowcharts/税务申报UI原型.html" target="_blank">
+                    <h3>📋 税务申报UI原型</h3>
+                    <p>申报日历 · 状态跟踪 · 缴款管理</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="flowcharts/税金计提UI原型.html" target="_blank">
+                    <h3>💰 税金计提UI原型</h3>
+                    <p>增值税计算 · 附加税 · 凭证生成</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="specs-html/税务管理模块规格书.html" target="_blank">
+                    <h3>📚 税务管理模块规格书</h3>
+                    <p>功能详述 · 数据库设计 · 验收标准</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 预算管理 -->
+        <div class="section section-budget">
+            <h2 class="section-title">
+                <span class="section-icon">📊</span>
+                预算管理模块
+            </h2>
+            <div class="module-list">
+                <span class="module-tag" style="background:#1565c0;">预算编制</span>
+                <span class="module-tag" style="background:#1565c0;">预算审批</span>
+                <span class="module-tag" style="background:#1565c0;">预算控制</span>
+                <span class="module-tag" style="background:#1565c0;">预算分析</span>
+            </div>
+            <div class="file-grid" style="margin-top: 20px;">
+                <a class="file-card" href="flowcharts/预算管理总流程图.html" target="_blank">
+                    <h3>📊 预算管理总流程图</h3>
+                    <p>编-审-控-调-分析全闭环</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="flowcharts/预算编制UI原型.html" target="_blank">
+                    <h3>📝 预算编制UI原型</h3>
+                    <p>年度预算编制 · 数据导入 · 执行率</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="flowcharts/预算分析UI原型.html" target="_blank">
+                    <h3>📈 预算分析UI原型</h3>
+                    <p>执行进度 · 部门对比 · 预警提示</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="specs-html/预算管理模块规格书.html" target="_blank">
+                    <h3>📚 预算管理模块规格书</h3>
+                    <p>功能详述 · 数据库设计 · 验收标准</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 银行日记账对账 -->
+        <div class="section section-bank">
+            <h2 class="section-title">
+                <span class="section-icon">🏦</span>
+                银行日记账对账管理
+            </h2>
+            <div class="file-grid">
+                <a class="file-card" href="flowcharts/银行日记账对账管理流程.html" target="_blank">
+                    <h3>🏦 银行日记账对账管理流程</h3>
+                    <p>日记账·银企直连·自动勾对·余额调节</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="flowcharts/银行日记账对账UI原型.html" target="_blank">
+                    <h3>💻 银行日记账对账UI原型</h3>
+                    <p>日记账管理·对账·余额调节表</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="specs-html/银行日记账对账管理规格书.html" target="_blank">
+                    <h3>📚 银行日记账对账管理规格书</h3>
+                    <p>功能详述 · 数据库设计 · 验收标准</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 会计科目设定 -->
+        <div class="section section-account">
+            <h2 class="section-title">
+                <span class="section-icon">📊</span>
+                会计科目设定
+            </h2>
+            <div class="file-grid">
+                <a class="file-card" href="flowcharts/会计科目设定流程图.html" target="_blank">
+                    <h3>📊 会计科目设定流程图</h3>
+                    <p>科目体系与维度配置</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="flowcharts/会计科目设定UI原型.html" target="_blank">
+                    <h3>💻 会计科目设定UI原型</h3>
+                    <p>科目树·辅助核算·期初余额</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                </a>
+                <a class="file-card" href="specs-html/会计科目设定模块规格书.html" target="_blank">
+                    <h3>📚 会计科目设定模块规格书</h3>
+                    <p>科目体系与维度配置</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 厂商现金扣款 -->
+        <div class="section section-deduction">
+            <h2 class="section-title">
+                <span class="section-icon">💸</span>
+                厂商现金扣款处理
+            </h2>
+            <div class="file-grid">
+                <a class="file-card" href="flowcharts/厂商现金扣款处理流程.html" target="_blank">
+                    <h3>💸 厂商现金扣款处理流程</h3>
+                    <p>品质扣款·迟延罚款·现金收付款</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                </a>
+                <a class="file-card" href="specs-html/厂商现金扣款处理规格书.html" target="_blank">
+                    <h3>📚 厂商现金扣款处理规格书</h3>
+                    <p>v2.0参考文档 · 已集成到实收收款F07</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 费用报销 -->
+        <div class="section section-expense">
+            <h2 class="section-title">
+                <span class="section-icon">💰</span>
+                费用报销管理
+            </h2>
+            <div class="module-list">
+                <span class="module-tag" style="background:#2e7d32;">费用申请</span>
+                <span class="module-tag" style="background:#2e7d32;">审批流转</span>
+                <span class="module-tag" style="background:#2e7d32;">票据关联</span>
+                <span class="module-tag" style="background:#2e7d32;">预算控制</span>
+                <span class="module-tag" style="background:#2e7d32;">借款核销</span>
+                <span class="module-tag" style="background:#2e7d32;">报销支付</span>
+            </div>
+            <div class="file-grid" style="margin-top: 20px;">
+                <a class="file-card" href="flowcharts/费用报销详细流程图.html" target="_blank">
+                    <h3>💰 费用报销详细流程图</h3>
+                    <p>申请-审批-票据-预算-支付全流程</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+                <a class="file-card" href="flowcharts/费用报销UI原型.html" target="_blank">
+                    <h3>📝 费用报销UI原型</h3>
+                    <p>费用申请·审批管理·票据关联·预算控制·报销支付</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+                <a class="file-card" href="specs-html/费用报销模块规格书.html" target="_blank">
+                    <h3>📚 费用报销模块规格书</h3>
+                    <p>7功能域·6张DDL表·7套凭证EX01~EX07</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 成本核算 -->
+        <div class="section section-cost">
+            <h2 class="section-title">
+                <span class="section-icon">🏭</span>
+                成本核算管理
+            </h2>
+            <div class="module-list">
+                <span class="module-tag" style="background:#6a1b9a;">成本归集</span>
+                <span class="module-tag" style="background:#6a1b9a;">制费分摊</span>
+                <span class="module-tag" style="background:#6a1b9a;">在制品核算</span>
+                <span class="module-tag" style="background:#6a1b9a;">完工结转</span>
+                <span class="module-tag" style="background:#6a1b9a;">差异分析</span>
+            </div>
+            <div class="file-grid" style="margin-top: 20px;">
+                <a class="file-card" href="flowcharts/成本核算详细流程图.html" target="_blank">
+                    <h3>🏭 成本核算详细流程图</h3>
+                    <p>归集-分摊-核算-结转全闭环</p>
+                    <span class="file-tag tag-flow">流程图</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+                <a class="file-card" href="flowcharts/成本核算UI原型.html" target="_blank">
+                    <h3>📊 成本核算UI原型</h3>
+                    <p>成本池·归集·分摊·在制品·完工结转·差异分析</p>
+                    <span class="file-tag tag-ui">UI原型</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+                <a class="file-card" href="specs-html/成本核算模块规格书.html" target="_blank">
+                    <h3>📚 成本核算模块规格书</h3>
+                    <p>7功能域·6张DDL表·8套凭证CT01~CT08</p>
+                    <span class="file-tag tag-spechtml">HTML规格书</span>
+                    <span class="file-tag tag-spec">MD</span>
+                    <span class="new-tag">NEW</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>仓库地址：<a href="https://github.com/zlinke-zhao/erp-finance-docs" target="_blank">zlinke-zhao/erp-finance-docs</a></p>
+            <p style="margin-top:10px;">由 GitHub Pages 托管 · 点击即可在线预览 · 2026-04-25 更新</p>
+        </div>
+    </div>
+</body>
+</html>
