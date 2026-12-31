@@ -207,7 +207,7 @@ function render(){
             <div class="box risk"><b>风险提示：</b>${esc(t.risk)}</div>
           </div>
           ${t.refs.length?`<div class="refbar"><span class="rt">📚 可复用参考资产（已按 Web B/S + VoionFMS 基线改造，仅借业务规则）：</span>${t.refs.map(r=>`<a class="refbtn" href="${esc(r.path)}" target="_blank" rel="noopener" title="${esc(r.note)}">${esc(r.label)} ↗</a>`).join('')}</div>`:''}
-          ${t.id==='A1'?`<div class="refbar"><span class="rt">🗄 独立 VoionFMS 数据库与 ERP 同步基线：</span><a class="refbtn" href="A1-06_VoionFMS数据库与ERP数据同步方案.html" target="_blank" rel="noopener" title="A1-06 ERP 到 VoionFMS 单向只读同步方案">📄 打开同步方案 ↗</a></div>`:''}
+          ${t.id==='A1'?`<div class="refbar"><span class="rt">🗄 独立 VoionFMS 数据库与 ERP 同步基线：</span><a class="refbtn" href="A1-06_VoionFMS数据库与ERP数据同步方案.html" target="_blank" rel="noopener" title="A1-06 ERP 到 VoionFMS 单向只读同步方案">📄 打开同步方案 ↗</a><a class="refbtn" href="A1-07_ERP基础数据导入操作指引.html" target="_blank" rel="noopener" title="A1-07 公司账套/币种汇率/字典/客户/供应商逐对象导入字段映射与 SQL">📥 打开基础数据导入指引 ↗</a></div>`:''}
           <div class="label">需求分析检查项（已交付自动勾选，供验收）</div>`;
       t.checks.forEach((c,i)=>{
         const k=chkKey(t.id,i), done=ck(k);
