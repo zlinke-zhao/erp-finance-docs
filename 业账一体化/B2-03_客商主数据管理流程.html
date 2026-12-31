@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B2-03_客商主数据管理流程</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_B2/B2-03_客商主数据管理流程.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B2-01_客商模块主线确认单.html">B2-01_客商模块主线确认单</a><a href="B2-02_客商与银行账户字段清单.html">B2-02_客商与银行账户字段清单</a><a href="B2-03_客商主数据管理流程.html" class="cur">B2-03_客商主数据管理流程</a><a href="B2-04_客商多语言与税务标识规范.html">B2-04_客商多语言与税务标识规范</a></div><h1>B2-03 客商主数据管理流程</h1>
+<blockquote><p>对应清单：序 3 · B2 检查项 3 ｜ 产出：《客商主数据管理流程》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：B2-01 客商模块主线确认单 ｜ B2-02 客商与银行账户字段清单 ｜ B2-03 客商主数据管理流程 ｜ B2-04 客商多语言与税务标识规范</p><p></p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>定义 VoionFMS 内客商主数据的<strong>新增、变更、合并、停用、编码规则与三国账套差异映射</strong>流程，明确 ERP 仍为业务主数据来源、VoionFMS 只做只读同步与财务扩展字段维护，避免双向写冲突。</p>
+<h2>二、流程与规则</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>环节</th><th>规则</th><th>控制点</th></tr></thead><tbody><tr><td>新增</td><td>优先由 ERP 主数据维护后同步；仅财务扩展字段（税务标识/多语言名）可在 VoionFMS 维护</td><td><code>erpSourceId</code> 为空的新增须业务审批</td></tr><tr><td>变更</td><td>名称/银行账户变更走审批；编码与 <code>companyid</code> 不可变更</td><td>变更留痕并触发缓存失效</td></tr><tr><td>合并</td><td>仅按 B1-03 去重清单与业务签字执行，建立 <code>erpSourceId</code> 映射表，历史单据保留原编码</td><td>禁止直接删除源主数据</td></tr><tr><td>停用</td><td>无未核销往来余额、无在途单据时可停用</td><td>停用后历史凭证仍可追溯</td></tr><tr><td>编码规则</td><td>沿用 ERP 现存编码，接入 <code>t_fi_codeRule</code>（A1-04）；新增编码不得与存量冲突</td><td>重复编码拦截</td></tr><tr><td>三国差异</td><td>VNVO/THVO/FLVO 的结算方式、信用额度与税务标识按 B1-02/B1-04 调研表填实后配置</td><td>不臆造各国规则</td></tr></tbody></table></div>
+<h2>三、Codex 任务卡（一次只投喂这一张）</h2>
+<p>```text 任务：实现客商主数据应用服务与审批状态机 工程根：VoionFMS 先读上下文：</p>
+<ol><li>业账一体化/需求分析产出/序03_B2/B2-03_客商主数据管理流程.md</li><li>业账一体化/需求分析产出/序03_B2/B2-02_客商与银行账户字段清单.md</li></ol>
+<p>实现步骤：</p>
+<ol><li>在 IFiPartnerAppService 实现新增/变更/停用/合并映射与权限校验，编码与 companyid 不可变。</li><li>实现 FiPartnerController 接口，返回 ActionResult&lt;T&gt;，统一 companyid 隔离。</li><li>新增 xUnit 用例：重复编码拦截、停用有余额客商被拒、合并映射幂等、跨公司隔离。</li></ol>
+<p>编码约束：C# 4 空格缩进；源端只读；不自行 svn commit / git commit。 验收标准：dotnet build -c Release 通过；用例全绿。</p>
+<pre><code>
+## 五、禁止事项与验收口径
+
+- **禁止猜测 ERP 源表字段名**：触碰 ERP 源表前先 `sp_help` 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。
+- **禁止手工调平**：差异进入异常池，由财务签字处置后重跑同步；禁止编造期初余额、三国税率与卡片数据。
+- **不自行提交**：不执行 `svn commit` / `git commit`，完成后列出新增文件清单给负责人。
+
+---
+
+入口：[主页](../../../index.html) ｜ [🗺 模块关系总图](../../业账一体化_模块关系总图.html) ｜ [交付验收清单](../../业账一体化_开发需求分析勾选清单.html) ｜ [📚 文档索引](../../业账一体化_需求分析文档索引.html) ｜ [工作计划](../../业账一体化_开发需求分析工作计划.html) ｜ [A1-05 M0 门禁评审记录](A1-05_M0_门禁评审记录.html)</code></pre></div></div></body></html>

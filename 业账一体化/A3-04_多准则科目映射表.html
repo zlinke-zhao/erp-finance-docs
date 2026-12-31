@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A3-04_多准则科目映射表</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_A3/A3-04_多准则科目映射表.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A3-01_科目与核算维度现状核查表.html">A3-01_科目与核算维度现状核查表</a><a href="A3-02_多准则科目体系数据模型.html">A3-02_多准则科目体系数据模型</a><a href="A3-03_科目与核算维度管理流程.html">A3-03_科目与核算维度管理流程</a><a href="A3-04_多准则科目映射表.html" class="cur">A3-04_多准则科目映射表</a><a href="A3-05_期初试算平衡表_M1_门禁评审记录.html">A3-05_期初试算平衡表_M1_门禁评审记录</a></div><h1>A3-04 多准则科目映射表</h1>
+<blockquote><p>对应清单：序 5 · A3 检查项 4 ｜ 产出：《多准则科目映射表》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：A3-01 科目与核算维度现状核查表 ｜ A3-02 多准则科目体系数据模型 ｜ A3-03 科目与核算维度管理流程 ｜ A3-04 多准则科目映射表 ｜ A3-05 期初试算平衡表</p><p></p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>按 M0 决策 4：<strong>首期以主账簿本地 GAAP 记账，不启用 IFRS 平行账簿</strong>；IFRS 口径先在<strong>报表层通过转换与调节表</strong>实现。本文件给出 CAS / IFRS / VN_GAAP / TFRS / PFRS 的对照框架与待财务填实清单，<strong>不臆造具体科目号、税率或准则差异金额</strong>；业务规则参考 C1-02 与历史《会计科目设定模块规格书》，映射落表 <code>t_bd_accountStdMap</code>（见 A3-02）。</p>
+<h2>二、准则范围与首期策略</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>公司/账套</th><th>主账簿准则</th><th>首期是否启用 IFRS 平行账簿</th><th>后期启用条件</th></tr></thead><tbody><tr><td>国内公司（CNVO 等）</td><td>CAS</td><td>否</td><td>集团合并口径明确后按公司开启</td></tr><tr><td>VNVO（越南）</td><td>VN_GAAP（待当地财务确认）</td><td>否</td><td>同上</td></tr><tr><td>THVO（泰国）</td><td>TFRS（待当地财务确认）</td><td>否</td><td>同上</td></tr><tr><td>FLVO（菲律宾）</td><td>PFRS（待当地财务确认）</td><td>否</td><td>同上</td></tr></tbody></table></div>
+<blockquote><p>M0 决策 3 已确认全部按自然年；<code>t_bd_accountBook.accountStandard</code> 已预留，后期开启平行账簿只需配置 + 补齐 <code>t_bd_accountStdMap</code>，不改表结构。</p></blockquote>
+<h2>三、差异对照表结构（待财务逐项填实）</h2>
+<div class="tablewrap"><table class="wide" style="min-width:924px"><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:174px"><col style="width:150px"></colgroup><thead><tr><th>差异域</th><th>CAS 口径</th><th>IFRS 口径</th><th>本地 GAAP 关注点</th><th>首期报表层处理</th><th>映射键</th></tr></thead><tbody><tr><td>存货计价与方法</td><td>待财务填</td><td>待财务填</td><td>越南/泰国/菲律宾差异待调研</td><td>调节表</td><td>INV_VALUATION</td></tr><tr><td>固定资产折旧与减值</td><td>待财务填</td><td>待财务填</td><td>折旧年限与减值转回差异</td><td>调节表</td><td>FA_DEPR_IMPAIR</td></tr><tr><td>收入确认时点</td><td>待财务填</td><td>待财务填</td><td>票随货走 / Receipt vs Tax Invoice</td><td>调节表</td><td>REV_RECOG</td></tr><tr><td>租赁（使用权资产）</td><td>待财务填</td><td>待财务填</td><td>当地实务待确认</td><td>调节表</td><td>LEASE</td></tr><tr><td>外币折算与汇兑损益</td><td>待财务填</td><td>待财务填</td><td>本位币汇率来源 ExchangeRateSet</td><td>调节表</td><td>FX_TRANS</td></tr><tr><td>所得税与递延税</td><td>待财务填</td><td>待财务填</td><td>三国税率不得臆填</td><td>调节表</td><td>TAX_DEFERRED</td></tr></tbody></table></div>
+<h2>四、Codex 任务卡（一次只投喂这一张）</h2>
+<p>```text 任务：实现准则映射字典维护与报表层差异调节表骨架 工程根：VoionFMS 先读上下文：</p>
+<ol><li>业账一体化/需求分析产出/序05_A3/A3-04_多准则科目映射表.md</li><li>业账一体化/需求分析产出/序05_A3/A3-02_多准则科目体系数据模型.md</li><li>业账一体化/需求分析产出/序01_C1/C1-02_CAS_IFRS_准则差异清单.md</li></ol>
+<p>实现步骤：</p>
+<ol><li>实现 FiAccountController.GetStdMapAsync 与准则映射维护接口，仅操作 t_bd_accountStdMap，不启用平行记账。</li><li>建立报表层差异调节表骨架 t_fi_stdAdjustment（差异域、主账簿金额、调整金额、调节后金额、依据说明、审批人），审批前不参与过账。</li><li>新增 xUnit 用例：映射唯一性、重复映射拦截、跨公司隔离、调节表借贷试算。</li></ol>
+<p>编码约束：不臆造准则差异金额、科目号或三国税率；C# 4 空格缩进；不自行 svn commit / git commit。 验收标准：dotnet build -c Release 通过；调节表骨架可供 A8 报表层调用。</p>
+<pre><code>
+## 五、禁止事项与验收口径
+
+- **禁止猜测 ERP 源表字段名**：任何触碰 ERP 源表的 SQL 必须先 `sp_help` 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。
+- **禁止手工调平**：差异进入异常池，由财务签字处置后重跑同步。
+- **不自行提交**：不执行 `svn commit` / `git commit`，完成后列出新增文件清单给负责人。
+
+---
+
+入口：[主页](../../../index.html) ｜ [🗺 模块关系总图](../../业账一体化_模块关系总图.html) ｜ [交付验收清单](../../业账一体化_开发需求分析勾选清单.html) ｜ [📚 文档索引](../../业账一体化_需求分析文档索引.html) ｜ [工作计划](../../业账一体化_开发需求分析工作计划.html) ｜ [A1-05 M0 门禁评审记录](A1-05_M0_门禁评审记录.html)</code></pre></div></div></body></html>

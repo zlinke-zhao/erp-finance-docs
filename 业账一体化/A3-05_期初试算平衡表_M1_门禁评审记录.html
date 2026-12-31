@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A3-05_期初试算平衡表_M1_门禁评审记录</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_A3/A3-05_期初试算平衡表_M1_门禁评审记录.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A3-01_科目与核算维度现状核查表.html">A3-01_科目与核算维度现状核查表</a><a href="A3-02_多准则科目体系数据模型.html">A3-02_多准则科目体系数据模型</a><a href="A3-03_科目与核算维度管理流程.html">A3-03_科目与核算维度管理流程</a><a href="A3-04_多准则科目映射表.html">A3-04_多准则科目映射表</a><a href="A3-05_期初试算平衡表_M1_门禁评审记录.html" class="cur">A3-05_期初试算平衡表_M1_门禁评审记录</a></div><h1>A3-05 期初试算平衡表与 M1 门禁评审记录</h1>
+<blockquote><p>对应清单：序 5 · A3 检查项 5 ｜ 产出：《期初试算平衡表》+《M1 门禁评审记录》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：A3-01 科目与核算维度现状核查表 ｜ A3-02 多准则科目体系数据模型 ｜ A3-03 科目与核算维度管理流程 ｜ A3-04 多准则科目映射表 ｜ A3-05 期初试算平衡表</p><p></p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>给出<strong>期初余额导入模板、借贷平衡校验口径与 M1 门禁评审记录</strong>。所有期初数据须来自 B1/C1 差异台账清洗结果与财务签字确认，<strong>禁止手工调平</strong>；本文件只提供模板与校验逻辑，不编造任何余额数字。</p>
+<h2>二、期初导入模板与校验规则</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"><col style="width:150px"></colgroup><thead><tr><th>字段</th><th>类型</th><th>说明</th><th>校验</th></tr></thead><tbody><tr><td><code>companyid</code></td><td>VARCHAR(10)</td><td>公司隔离</td><td>必须已在 <code>t_bd_accountBook</code> 存在且唯一主账簿</td></tr><tr><td><code>bookId</code></td><td>INT</td><td>主账簿 <code>keyno</code></td><td>必须为 <code>isPrimary=1</code> 且 <code>accountStd=LOCAL_GAAP</code></td></tr><tr><td><code>periodNo</code></td><td>INT</td><td>期初期间</td><td>按自然年 1 月期初（M0 决策 3）</td></tr><tr><td><code>accountCode</code></td><td>VARCHAR(60)</td><td>科目编码</td><td>必须在 <code>t_bd_account</code> 已启用</td></tr><tr><td><code>auxDimCombination</code></td><td>VARCHAR(200)</td><td>辅助维度组合</td><td>按 <code>auxDimMask</code> 校验必填维度完整</td></tr><tr><td><code>currencyCode</code></td><td>VARCHAR(10)</td><td>币种</td><td>必须与账簿本位币或已登记外币一致</td></tr><tr><td><code>debitAmount</code> / <code>creditAmount</code></td><td>DECIMAL(18,2)</td><td>原币借方/贷方</td><td>同一行不得同时非零；按汇率折本位币</td></tr><tr><td><code>sourceDocNo</code></td><td>VARCHAR(80)</td><td>来源单据/台账号</td><td>可追溯，禁止空来源直接录入</td></tr><tr><td><code>erpSourceId</code></td><td>VARCHAR(50)</td><td>ERP 源主键/唯一业务键</td><td>幂等 UPSERT 依据</td></tr></tbody></table></div>
+<p><strong>平衡校验 SQL（只读校验，不写库）</strong>：</p>
+<p>```sql SELECT companyid, bookId, periodNo,        SUM(debitAmount) AS totalDebit,        SUM(creditAmount) AS totalCredit,        SUM(debitAmount) - SUM(creditAmount) AS diff FROM dbo.t_fi_subjectInitBalance WITH (NOLOCK) GROUP BY companyid, bookId, periodNo HAVING ABS(SUM(debitAmount) - SUM(creditAmount)) &gt; 0.01;</p>
+<pre><code>
+&gt; 返回任何差异行即**阻断 M1 门禁**；差异须回到 B1/C1 台账追查来源单据并签字处置，禁止手工补一行「平衡数」。
+
+## 三、M1 门禁评审记录
+
+| # | 检查项 | 通过标准 | 状态 |
+|---|---|---|---|
+| 1 | A2 五语种资源与术语库验收通过 | A2-05 全部 7 项通过 | ☐ 待验收 |
+| 2 | A3 科目体系冻结 | 科目表、辅助维度、编码规则经财务签字 | ☐ 待签字 |
+| 3 | 多准则映射骨架就绪 | `t_bd_accountStdMap` 与调节表骨架可用，首期不启平行账 | ☐ 待评审 |
+| 4 | 期初试算平衡 | 各公司主账簿借贷差额为 0，来源可追溯 | ☐ 待试算 |
+| 5 | ERP 同步对账一致 | P0/P1 同步行数与编码校验一致（A1-06） | ☐ 待对账 |
+| 6 | 基线变更台账 v1.0 就绪 | PM 已建台账，M0 五项决策已归档 | ☑ 已就绪 |
+
+- 评审结论：☐ 通过，允许进入序 8–16（凭证引擎与业财闭环）　☐ 有条件通过　☐ 不通过
+- 签字：财务负责人 ____ ｜ PM ____ ｜ 开发员 A/B/C ____
+
+## 四、Codex 任务卡（一次只投喂这一张）
+
+```text
+任务：实现期初余额导入与借贷试算平衡校验服务
+工程根：VoionFMS
+先读上下文：
+1. 业账一体化/需求分析产出/序05_A3/A3-05_期初试算平衡表.md
+2. 业账一体化/需求分析产出/序05_A3/A3-02_多准则科目体系数据模型.md
+3. 业账一体化/需求分析产出/序01_A1/A1-06_VoionFMS数据库与ERP数据同步方案.md
+实现步骤：
+1. 建 t_fi_subjectInitBalance（统一表头、erpSourceId 幂等键、sourceDocNo 可追溯）。
+2. 实现 IFiInitBalanceAppService：Excel/CSV 导入校验、科目与维度存在性校验、按 companyid+bookId+periodNo 借贷试算平衡、差异明细导出。
+3. 实现 FiInitBalanceController 导入/试算/冻结接口；冻结后禁止修改期初余额。
+4. 新增 xUnit 用例：平衡通过、借贷不平阻断、重复导入幂等、冻结后修改被拒、跨公司隔离。
+编码约束：禁止自动补平衡行、禁止手工调平；C# 4 空格缩进；不自行 svn commit / git commit。
+验收标准：dotnet build -c Release 通过；5 组用例全绿；差异明细可追溯到 sourceDocNo。</code></pre>
+<h2>五、禁止事项与验收口径</h2>
+<ul><li><strong>禁止猜测 ERP 源表字段名</strong>：任何触碰 ERP 源表的 SQL 必须先 <code>sp_help</code> 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。</li><li><strong>禁止手工调平</strong>：差异进入异常池，由财务签字处置后重跑同步。</li><li><strong>不自行提交</strong>：不执行 <code>svn commit</code> / <code>git commit</code>，完成后列出新增文件清单给负责人。</li></ul>
+<hr>
+<p>入口：<a href="index.html">主页</a> ｜ <a href="业账一体化_模块关系总图.html">🗺 模块关系总图</a> ｜ <a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a> ｜ <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> ｜ <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> ｜ <a href="A1-05_M0_门禁评审记录.html">A1-05 M0 门禁评审记录</a></p></div></div></body></html>

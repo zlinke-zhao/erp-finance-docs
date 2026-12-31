@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B2-02_客商与银行账户字段清单</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_B2/B2-02_客商与银行账户字段清单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B2-01_客商模块主线确认单.html">B2-01_客商模块主线确认单</a><a href="B2-02_客商与银行账户字段清单.html" class="cur">B2-02_客商与银行账户字段清单</a><a href="B2-03_客商主数据管理流程.html">B2-03_客商主数据管理流程</a><a href="B2-04_客商多语言与税务标识规范.html">B2-04_客商多语言与税务标识规范</a></div><h1>B2-02 客商与银行账户字段清单</h1>
+<blockquote><p>对应清单：序 3 · B2 检查项 2 ｜ 产出：《客商与银行账户字段清单》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：B2-01 客商模块主线确认单 ｜ B2-02 客商与银行账户字段清单 ｜ B2-03 客商主数据管理流程 ｜ B2-04 客商多语言与税务标识规范</p><p></p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>在独立 <code>VoionFMS</code> 库新建统一客商主数据表 <code>t_bd_partner</code> 与银行账户表 <code>t_bd_partnerBank</code>，承接 ERP 同步过来的客商基础资料并补齐五语种名称与三国税务标识字段；银行账户资料按 A1-06 同步，不回写 ERP。</p>
+<h2>二、数据模型（独立 VoionFMS 库）</h2>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_bd_partner&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_partner (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,     partnerCode     VARCHAR(60) NOT NULL,     partnerName     NVARCHAR(200) NOT NULL,        -- 默认语种名称     partnerType     VARCHAR(16) NOT NULL,          -- CUSTOMER / SUPPLIER / BOTH     shortName       NVARCHAR(100) NULL,     taxNo           VARCHAR(60) NULL,              -- VAT / TIN 等，按国家格式待确认     taxCountry      VARCHAR(10) NULL,     settlementType  VARCHAR(20) NULL,     creditLimit     DECIMAL(18,2) NULL,     isActive        BIT NOT NULL CONSTRAINT DF_t_bd_partner_active DEFAULT(1),     creator         VARCHAR(30) NULL, createTime DATETIME NULL,     modifier        VARCHAR(30) NULL, modifyTime DATETIME NULL,     erpSourceId     VARCHAR(50) NULL, erpSyncTime DATETIME NULL,     CONSTRAINT PK_t_bd_partner PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_partner_code UNIQUE (companyid, partnerCode) ); END GO</p>
+<p>IF OBJECT_ID(&#x27;dbo.t_bd_partnerBank&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_partnerBank (     keyno         INT IDENTITY(1,1) NOT NULL,     companyid     VARCHAR(10) NOT NULL,     partnerId     INT NOT NULL,                    -- t_bd_partner.keyno     bankName      NVARCHAR(120) NULL,     bankAccountNo VARCHAR(60) NOT NULL,     currencyCode  VARCHAR(10) NULL,     swiftCode     VARCHAR(20) NULL,     isDefault     BIT NOT NULL CONSTRAINT DF_t_bd_pbank_def DEFAULT(0),     creator       VARCHAR(30) NULL, createTime DATETIME NULL,     modifier      VARCHAR(30) NULL, modifyTime DATETIME NULL,     erpSourceId   VARCHAR(50) NULL, erpSyncTime DATETIME NULL,     CONSTRAINT PK_t_bd_partnerBank PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_partnerBank UNIQUE (companyid, partnerId, bankAccountNo) ); END GO</p>
+<pre><code>
+- 五语种名称写入 `t_fi_mlRes(module=&#x27;PARTNER&#x27;, resKey=&#x27;PARTNER.&lt;partnerCode&gt;.NAME&#x27;)`（见 A2-02），不在主表堆叠 5 列。
+- 重复编码合并规则：按 B1-03 去重取数 SQL 输出候选清单，经业务签字后以 `erpSourceId` 建立一对一映射，禁止直接删 ERP 主数据。
+
+## 三、Codex 任务卡（一次只投喂这一张）
+
+```text
+任务：实现客商与银行账户 VoionFMS 表、POCO 与同步映射器
+工程根：VoionFMS
+先读上下文：
+1. 业账一体化/需求分析产出/序03_B2/B2-02_客商与银行账户字段清单.md
+2. 业账一体化/需求分析产出/序01_A1/A1-06_VoionFMS数据库与ERP数据同步方案.md
+实现步骤：
+1. 建 t_bd_partner、t_bd_partnerBank（统一表头、erpSourceId 幂等键）。
+2. 实现 C# POCO + Dapper 仓储与 FiPartnerController 查询接口（强制 companyid 隔离）。
+3. 实现 A1-06 同步映射器骨架：源字段必须先 sp_help 核实再写映射，禁止猜测。
+4. 新增 xUnit 用例：账号唯一性、默认账户唯一、幂等 UPSERT、跨公司隔离。
+编码约束：源端只读；不自行 svn commit / git commit。
+验收标准：dotnet build -c Release 通过；4 组用例全绿。</code></pre>
+<h2>五、禁止事项与验收口径</h2>
+<ul><li><strong>禁止猜测 ERP 源表字段名</strong>：触碰 ERP 源表前先 <code>sp_help</code> 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。</li><li><strong>禁止手工调平</strong>：差异进入异常池，由财务签字处置后重跑同步；禁止编造期初余额、三国税率与卡片数据。</li><li><strong>不自行提交</strong>：不执行 <code>svn commit</code> / <code>git commit</code>，完成后列出新增文件清单给负责人。</li></ul>
+<hr>
+<p>入口：<a href="index.html">主页</a> ｜ <a href="业账一体化_模块关系总图.html">🗺 模块关系总图</a> ｜ <a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a> ｜ <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> ｜ <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> ｜ <a href="A1-05_M0_门禁评审记录.html">A1-05 M0 门禁评审记录</a></p></div></div></body></html>

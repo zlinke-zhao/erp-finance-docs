@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A3-01_科目与核算维度现状核查表</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_A3/A3-01_科目与核算维度现状核查表.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A3-01_科目与核算维度现状核查表.html" class="cur">A3-01_科目与核算维度现状核查表</a><a href="A3-02_多准则科目体系数据模型.html">A3-02_多准则科目体系数据模型</a><a href="A3-03_科目与核算维度管理流程.html">A3-03_科目与核算维度管理流程</a><a href="A3-04_多准则科目映射表.html">A3-04_多准则科目映射表</a><a href="A3-05_期初试算平衡表_M1_门禁评审记录.html">A3-05_期初试算平衡表_M1_门禁评审记录</a></div><h1>A3-01 科目与核算维度现状核查表</h1>
+<blockquote><p>对应清单：序 5 · A3 检查项 1 ｜ 产出：《科目与核算维度现状核查表》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：A3-01 科目与核算维度现状核查表 ｜ A3-02 多准则科目体系数据模型 ｜ A3-03 科目与核算维度管理流程 ｜ A3-04 多准则科目映射表 ｜ A3-05 期初试算平衡表</p><p></p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>现有 ERP 已有<strong>金蝶风格的科目与辅助核算基础资料</strong>（<code>t_bd_account</code> 等，主键 <code>fid</code>、字段 <code>fnumber/fparentid/fgroupid/fdc/faccttblid/fiscash/fisbank...</code>），但<strong>仅停留在资料维护层，凭证使用核算维度、准则维度、期初试算平衡全缺</strong>。本表给出只读核查口径，为 A3-02 建 VoionFMS 独立科目表提供真实字段依据，<strong>禁止按历史参考规格书臆造字段</strong>。</p>
+<h2>二、源码核实证据（23,903 个 .cs/.sql 文件实测）</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:240px"><col style="width:150px"></colgroup><thead><tr><th>对象</th><th>命中文件 / 行数</th><th>典型证据文件</th><th>结论</th></tr></thead><tbody><tr><td><code>t_bd_account</code></td><td>13 / 102</td><td><code>Models/VoionERP.Models/FinancialAccountingSubject/t_bd_account.cs</code>（443 行）</td><td>主键 <code>fid</code>；<code>fnumber/fparentid/fhelpercode/fgroupid/fdc/faccttblid/fiscash/fisbank</code> 等，金蝶 <code>f</code> 前缀</td></tr><tr><td><code>t_bd_accountgroup</code></td><td>5 / 31</td><td><code>Models/VoionERP.Models/FinancialAccountingSubject/t_bd_accountgroup.cs</code></td><td>科目类别基础资料</td></tr><tr><td><code>AccountDimension</code></td><td>5 / 59</td><td><code>Models/VoionERP.Models/FinancialAccountingSubject/t_bd_accountDimension.cs</code></td><td>辅助核算维度资料，需核实是否被凭证引用</td></tr><tr><td><code>GlCashflow</code></td><td>6 / 79</td><td><code>Modules/FinancialAccountingSubject/FinancialAccountingSubject.Interface/IAccountService.cs</code></td><td>现金流量项目资料，勾稽规则待核查</td></tr><tr><td><code>ExchangeRateSet</code></td><td>47 / 211</td><td><code>Modules/18汇率设置/18.1汇率设置/ExchangeRateSet.Interface/Class1.cs</code></td><td>汇率资料，A3/A6 折算取数来源</td></tr><tr><td><code>AccountType</code></td><td>33 / 145</td><td><code>Models/VoionERP.Models/v_kingdee_bill_hd_2023.cs</code> 等</td><td>科目类型定义分散，需统一映射</td></tr></tbody></table></div>
+<h2>三、只读核查 SQL 与登记模板</h2>
+<p>```sql -- 全部只读执行，禁止 UPDATE/INSERT EXEC sp_help &#x27;dbo.t_bd_account&#x27;; EXEC sp_help &#x27;dbo.t_bd_accountgroup&#x27;; EXEC sp_help &#x27;dbo.t_bd_accountDimension&#x27;; EXEC sp_help &#x27;dbo.GlCashflow&#x27;;</p>
+<p>-- 科目表分布与余额方向统计（按真实字段核实后调整列名） SELECT faccttblid, fdc, COUNT(*) AS cnt FROM dbo.t_bd_account WITH (NOLOCK) GROUP BY faccttblid, fdc;</p>
+<pre><code>
+| 核查维度 | 待填内容 | 责任人 | 截止 |
+|---|---|---|---|
+| 科目表数量与启用范围 | （按上表取数填写） | 开发员 A + 财务 | 待填 |
+| 辅助核算维度实际使用字段 | （`sp_help` 后逐列登记） | 开发员 A | 待填 |
+| 现金流量项目勾稽关系 | （待财务确认） | 财务 | 待填 |
+| 存量科目多语言名称覆盖率 | （按语种统计） | 开发员 A + 翻译维护员 | 待填 |
+
+## 四、Codex 任务卡（一次只投喂这一张）
+
+```text
+任务：只读核查科目与核算维度表结构，产出字段差异表
+工程根：VoionFMS
+先读上下文：
+1. 业账一体化/需求分析产出/序05_A3/A3-01_科目与核算维度现状核查表.md
+2. 业账一体化/需求分析产出/序01_A1/A1-03_公共支持底座数据模型.md
+实现步骤：
+1. 只读比对 Models/VoionERP.Models/FinancialAccountingSubject/ 下 t_bd_account、t_bd_accountgroup、t_bd_accountDimension 实体类与 GlCashflow、ExchangeRateSet，输出完整字段清单 CSV。
+2. 生成字段映射建议表：ERP 源字段（f 前缀）→ VoionFMS 目标字段（keyno/companyid/审计列/erpSourceId/erpSyncTime）。
+3. 输出《凭证是否引用辅助核算维度》核查结论（只读 grep 代码调用点）。
+编码约束：源端只读；禁止猜测字段名；不自行 svn commit / git commit。
+验收标准：字段清单逐列可追溯到实体类行号，映射表无臆造字段。</code></pre>
+<h2>五、禁止事项与验收口径</h2>
+<ul><li><strong>禁止猜测 ERP 源表字段名</strong>：任何触碰 ERP 源表的 SQL 必须先 <code>sp_help</code> 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。</li><li><strong>禁止手工调平</strong>：差异进入异常池，由财务签字处置后重跑同步。</li><li><strong>不自行提交</strong>：不执行 <code>svn commit</code> / <code>git commit</code>，完成后列出新增文件清单给负责人。</li></ul>
+<hr>
+<p>入口：<a href="index.html">主页</a> ｜ <a href="业账一体化_模块关系总图.html">🗺 模块关系总图</a> ｜ <a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a> ｜ <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> ｜ <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> ｜ <a href="A1-05_M0_门禁评审记录.html">A1-05 M0 门禁评审记录</a></p></div></div></body></html>
