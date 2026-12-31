@@ -1,722 +1,274 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>会计科目设定模块规格书</title>
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
-  background: #f8fafc;
-  color: #334155;
-  line-height: 1.8;
-  font-size: 15px;
-}
-.container {
-  max-width: 960px;
-  margin: 0 auto;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
-  padding: 3rem 3.5rem;
-}
-.back-link {
-  display: inline-block;
-  margin-bottom: 1.5rem;
-  color: #6366f1;
-  text-decoration: none;
-  font-size: 0.875rem;
-}
-.back-link:hover { text-decoration: underline; }
-.doc-header {
-  border-bottom: 3px solid #6366f1;
-  padding-bottom: 1.5rem;
-  margin-bottom: 2rem;
-}
-.doc-header h1 {
-  font-size: 1.75rem;
-  color: #1e293b;
-  margin-bottom: 0.75rem;
-}
-.doc-meta {
-  display: flex;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  font-size: 0.85rem;
-  color: #64748b;
-}
-.doc-meta span { background: #f1f5f9; padding: 0.25rem 0.75rem; border-radius: 20px; }
-.content h1 { font-size: 1.4rem; margin: 2rem 0 1rem; color: #6366f1; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
-.content h2 { font-size: 1.2rem; margin: 1.75rem 0 0.75rem; color: #1e293b; }
-.content h3 { font-size: 1.05rem; margin: 1.25rem 0 0.5rem; color: #475569; }
-.content p { margin: 0.75rem 0; }
-.content ul, .content ol { margin: 0.75rem 0; padding-left: 1.75rem; }
-.content li { margin: 0.4rem 0; }
-.content table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1.25rem 0;
-  font-size: 0.875rem;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid #e2e8f0;
-}
-.content th, .content td {
-  border: 1px solid #e2e8f0;
-  padding: 0.75rem 1rem;
-  text-align: left;
-}
-.content th { background: #f1f5f9; font-weight: 600; color: #1e293b; }
-.content tr:hover td { background: #fafbfc; }
-.content pre {
-  background: #1e293b;
-  color: #e2e8f0;
-  padding: 1.25rem;
-  border-radius: 8px;
-  overflow-x: auto;
-  margin: 1rem 0;
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-.content code {
-  background: #f1f5f9;
-  color: #6366f1;
-  padding: 0.15rem 0.4rem;
-  border-radius: 4px;
-  font-size: 0.85em;
-  font-family: 'Consolas', monospace;
-}
-.content pre code {
-  background: transparent;
-  color: inherit;
-  padding: 0;
-}
-.toc { background: #f8fafc; padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; }
-.toc h3 { margin-top: 0 !important; }
-.toc ul { margin: 0.5rem 0; }
-</style>
-</head>
-<body>
-<div class="container">
-  <a href="../../index.html" class="back-link">← 返回目录</a>
-  <div class="doc-header">
-    <h1>会计科目设定模块规格书</h1>
-    <div class="doc-meta">
-      <span>📋 V1.0</span>
-      <span>📅 2026-04-08</span>
-      <span>🏢 Dev_Dept</span>
-    </div>
-  </div>
-  <div class="content">
-    <h1>会计科目设定模块需求分析文档
-</h1>
-<p><strong>文档版本：</strong> V1.0  
-</p>
-<p><strong>编制日期：</strong> 2026-04-08  
-</p>
-<p><strong>编制团队：</strong> Dev_Dept  
-</p>
-<p><strong>参考系统：</strong> 金蝶云星空（Kingdee Cloud COS）  
-</p>
-<p><strong>适用架构：</strong> C/S 架构 + MS SQL Server  
-</p>
-<p>---
-</p>
-<h2>一、模块定位与业务背景
-</h2>
-<h3>1.1 模块地位
-</h3>
-<p>会计科目是财务管理系统的基础数据源，所有财务业务（凭证、账簿、报表、应收应付、固定资产、成本核算、预算管理）均依赖科目体系。一旦科目结构确定，后续模块的账务处理逻辑将被锚定。因此，会计科目设定是整个财务管理系统<strong>第一个需要完整规划的核心模块</strong>。
-</p>
-<p>> 本模块对应金蝶云星空 → <strong>基础资料 → 会计科目</strong>，支持多账套、多币别、数量核算、辅助核算等完整特性。
-</p>
-<h3>1.2 当前差距分析
-</h3>
-<p>基于 ERP 功能菜单（877 条）梳理结果，现有财务相关功能约 90 条，<strong>会计科目模块严重缺失</strong>，主要表现：
-</p>
-<table>
-<tr><th>缺失项</th><th>现状</th><th>影响</th></tr>
-<tr><th>会计科目体系</th><th>❌ 无科目定义功能</th><th>无法进行标准账务处理</th></tr>
-<tr><th>科目级次/维度管理</th><th>❌ 无</th><th>无法支持多维度辅助核算</th></tr>
-<tr><th>科目余额初始化</th><th>❌ 无</th><th>无法启用账务系统</th></tr>
-<tr><th>科目受控字段</th><th>❌ 无</th><th>各模块字段标准不统一</th></tr>
-<tr><th>多账套科��管理</th><th>❌ 仅 1 个"公司帐套"</th><th>无法支撑多组织财务集中</th></tr>
-</table>
-<p>---
-</p>
-<h2>二、功能范围与边界
-</h2>
-<h3>2.1 核心功能范围（Must Have）
-</h3>
-<table>
-<tr><th>功能域</th><th>功能点</th><th>说明</th></tr>
-<tr><th>**科目体系管理**</th><th>新增/编辑/删除/复制科目</th><th>支持多级科目（1-10 级）</th></tr>
-<tr><th>科目编码规则配置</th><th>4-2-2-2-2 等自由定义</th></tr>
-<tr><th>科目类型定义</th><th>资产/负债/权益/成本/损益/表外</th></tr>
-<tr><th>余额方向设置</th><th>借/贷</th></tr>
-<tr><th>现金/银行/数量科目标记</th><th>影响现金流量表和成本核算</th></tr>
-<tr><th>**辅助核算维度**</th><th>部门/人员/供应商/客户/项目/物料/自定义维度</th><th>支持多辅助核算并行</th></tr>
-<tr><th>核算维度层级管理</th><th>如部门树形结构</th></tr>
-<tr><th>**账套级科目分配**</th><th>科目与账套关联</th><th>同一科目在不同账套可有不同控制策略</th></tr>
-<tr><th>科目受控模块设置</th><th>科目在哪些模块可用</th></tr>
-<tr><th>**启用控制**</th><th>科目启用/禁用</th><th>禁用后不可新增凭证</th></tr>
-<tr><th>已使用科目锁定</th><th>有发生额的科目禁止删除</th></tr>
-<tr><th>**余额初始化**</th><th>科目期初余额录入</th><th>支持多期间、多币别、数量</th></tr>
-<tr><th>试算平衡校验</th><th>借方合计=贷方合计</th></tr>
-</table>
-<h3>2.2 扩展功能范围（Should Have）
-</h3>
-<table>
-<tr><th>功能点</th><th>说明</th></tr>
-<tr><th>科目受控字段</th><th>统一管理字段长度/必填/默认值</th></tr>
-<tr><th>科目模板导入/导出</th><th>Excel 模板批量新增</th></tr>
-<tr><th>历史科目版本管理</th><th>科目变更留痕</th></tr>
-<tr><th>科目体系复制</th><th>以现有账套科目为模板新建账套</th></tr>
-<tr><th>多语言科目名称</th><th>支持中英文双语</th></tr>
-</table>
-<h3>2.3 非功能范围（Won't Have）
-</h3>
-<ul><li><strong>跨年结账/反结账</strong>：属于总账凭证管理模块
-</li><li><strong>凭证自动生成规则</strong>：属于凭证生成模块
-</li><li><strong>报表取数公式</strong>：属于财务报表模块
-</li><li><strong>与税务系统对接的科目映射</strong>：属于发票管理模块
-</li></ul>
-<p>---
-</p>
-<h2>三、用户故事（User Stories）
-</h2>
-<h3>3.1 基础科目管理
-</h3>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>会计科目设定模块规格书（VoionERP.Net 适配版）</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+
+.doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 36px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.bar{background:#0f3d6e;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.adapt{background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:12px 16px;margin:0 0 16px;font-size:13px;color:#78350f}
+.adapt b{color:#92400e}
+blockquote{background:#eff6ff;border-left-color:#2563eb}
+</style></head><body><div class="wrap"><div class="bar"><span>参考资产 · 业务规则层（已按 VoionERP.Net 基线改造）</span><a href="../../index.html">🏠 主页</a> <a href="../../业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="../../业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="../../业账一体化_参考资产复用与适配说明.html">📚 适配说明</a> <a href="../../财务模块对标金蝶_项目管理甘特图.html">开发顺序路线图</a> <a href="../../业账一体化_需求分析文档索引.html">📚 文档索引</a> <span>Markdown 源文件：<code>参考资产/specs/会计科目设定模块规格书.md</code></span></div><div class="doc"><div class="adapt"><b>★ 工程契约已改造：</b>本页建表语句（SQL Server 2008 R2+ / t_fi_ / t_bd_ / companyid / keyno）、WCF 服务契约、技术栈（.NET Framework 4.0 + DevExpress 15.1 + WCF）均按 VoionERP.Net 现行基线重写；仅业务规则层可复用。详见本页顶部《VoionERP.Net 适配声明》与 <a href="../../业账一体化_参考资产改造对照台账.html">改造对照台账</a>。</div><h1>会计科目设定模块需求分析文档</h1>
+<blockquote><p>## ★ VoionERP.Net 适配声明（开发前必读，以本节为准）</p></blockquote>
+<p>&gt;</p>
+<blockquote><p>本文件来源：历史资产库 <code>erp-finance-docs</code>，<strong>仅业务规则层可复用</strong>；工程契约层（DDL、表头、服务接口、技术栈）已按 VoionERP.Net 现行基线统一改造。<strong>禁止再按原仓库建表或写接口</strong>。</p></blockquote>
+<p>&gt;</p>
+<blockquote><p>| 项 | 现行基线（以此为准） |</p><p>|---|---|</p><p>| 技术栈 | .NET Framework 4.0 + C# + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+ |</p><p>| 开发方式 | Codex + VS2022，传统 .csproj 需手工添加 &lt;Compile Include&gt;；SVN 工作副本，不自行 commit |</p><p>| 分层落地 | *.Interface/（IXxxService.cs）、*.Services/、*.Biz/、*.DataRepositories/、*.UI/ |</p><p>| 实体与数据访问 | EntityBase&lt;T&gt; + [DbTable]/[DbColumn]；CRUD 首选 EntityDataFactory&lt;T&gt;；复杂查询 Voion.DataMapping.DbHelper；跨公司事务 DataRepository.CreateTransactionWithCompanyId() |</p><p>| 表命名与表头 | t_fi_* / t_bd_* 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10) 与 creator/createTime/modifier/modifyTime 审计列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |</p><p>| 服务契约 | IFi&lt;模块&gt;Service WCF 接口 [ServiceContract]/[OperationContract]，非 RESTful；禁止 /api/v1/... 路径 |</p><p>| 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |</p><p>| 多语言与准则 | 复用 f_ml_get_language_res / sys_dict_multi / @languageCode / LanguageId；CAS / IFRS / 本地 GAAP 平行账簿 |</p><p>| 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |</p></blockquote>
+<p>&gt;</p>
+<blockquote><p><strong>本文件 WCF 服务契约</strong>：<code>IFiAccountService</code> ｜ <strong>代码落点</strong>：<code>FiFoundation</code></p><p><strong>改造统计</strong>：DDL 7 处、接口 19 处、表名引用 3 处、口径修正 27 处</p></blockquote>
+<p><strong>本文件表名映射（旧 → 现行）</strong>：</p>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>原表名</th><th>现行表名</th><th>说明</th></tr></thead><tbody><tr><td><code>dbo.BD_AccountBook</code></td><td><code>dbo.t_bd_accountBook</code></td><td>复用 A1-03 已建表，禁止重复建表</td></tr><tr><td><code>dbo.FA_AccountSubject</code></td><td><code>dbo.t_bd_account</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>dbo.FA_SubjectAuxDimension</code></td><td><code>dbo.t_bd_accountAuxDim</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>dbo.FA_AuxDimensionDefine</code></td><td><code>dbo.t_bd_auxDimension</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>dbo.FA_SubjectInitBalance</code></td><td><code>dbo.t_fi_subjectInitBalance</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>dbo.FA_SubjectFieldControl</code></td><td><code>dbo.t_bd_subjectFieldControl</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>dbo.FA_SubjectChangeLog</code></td><td><code>dbo.t_bd_subjectChangeLog</code></td><td>按现行表头规范新建/扩展</td></tr></tbody></table></div>
+<blockquote><p><strong>⚠ 本文件特别提示</strong>：本文件原使用 UNIQUEIDENTIFIER 主键与 dbo.FA_* 表名，已统一为 keyno INT IDENTITY(1,1) + t_bd_* / t_fi_*；账套主表 t_bd_accountBook 由 A1-03 建立，禁止重复建表。CAS / IFRS / 本地 GAAP 准则映射按序 3–7 补充。</p></blockquote>
+<blockquote><p>逐份改造明细与风险提示见：<a href="../../业账一体化_参考资产改造对照台账.html">《参考资产改造对照台账》</a> ｜ <a href="../../A1-03_公共支持底座数据模型.html">《公共支持底座数据模型 A1-03》</a></p></blockquote>
+<p>&gt; ---</p>
+<p><strong>文档版本：</strong> V1.0   <strong>编制日期：</strong> 2026-04-08   <strong>编制团队：</strong> VoionERP.Net 项目组   <strong>参考系统：</strong> 金蝶云星空（Kingdee Cloud COS）   <strong>适用架构：</strong> .NET Framework 4.0 + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+  </p>
+<hr>
+<h2>一、模块定位与业务背景</h2>
+<h3>1.1 模块地位</h3>
+<p>会计科目是财务管理系统的基础数据源，所有财务业务（凭证、账簿、报表、应收应付、固定资产、成本核算、预算管理）均依赖科目体系。一旦科目结构确定，后续模块的账务处理逻辑将被锚定。因此，会计科目设定是整个财务管理系统<strong>第一个需要完整规划的核心模块</strong>。</p>
+<blockquote><p>本模块对应金蝶云星空 → <strong>基础资料 → 会计科目</strong>，支持多账套、多币别、数量核算、辅助核算等完整特性。</p></blockquote>
+<h3>1.2 当前差距分析</h3>
+<p>基于 ERP 功能菜单（877 条）梳理结果，现有财务相关功能约 90 条，<strong>会计科目模块严重缺失</strong>，主要表现：</p>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>缺失项</th><th>现状</th><th>影响</th></tr></thead><tbody><tr><td>会计科目体系</td><td>❌ 无科目定义功能</td><td>无法进行标准账务处理</td></tr><tr><td>科目级次/维度管理</td><td>❌ 无</td><td>无法支持多维度辅助核算</td></tr><tr><td>科目余额初始化</td><td>❌ 无</td><td>无法启用账务系统</td></tr><tr><td>科目受控字段</td><td>❌ 无</td><td>各模块字段标准不统一</td></tr><tr><td>多账套科目管理</td><td>❌ 现有 companyid 多公司隔离 + t_bd_accountBook 多账簿</td><td>无法支撑多组织财务集中</td></tr></tbody></table></div>
+<hr>
+<h2>二、功能范围与边界</h2>
+<h3>2.1 核心功能范围（Must Have）</h3>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>功能域</th><th>功能点</th><th>说明</th></tr></thead><tbody><tr><td><strong>科目体系管理</strong></td><td>新增/编辑/删除/复制科目</td><td>支持多级科目（1-10 级）</td></tr><tr><td></td><td>科目编码规则配置</td><td>4-2-2-2-2 等自由定义</td></tr><tr><td></td><td>科目类型定义</td><td>资产/负债/权益/成本/损益/表外</td></tr><tr><td></td><td>余额方向设置</td><td>借/贷</td></tr><tr><td></td><td>现金/银行/数量科目标记</td><td>影响现金流量表和成本核算</td></tr><tr><td><strong>辅助核算维度</strong></td><td>部门/人员/供应商/客户/项目/物料/自定义维度</td><td>支持多辅助核算并行</td></tr><tr><td></td><td>核算维度层级管理</td><td>如部门树形结构</td></tr><tr><td><strong>账套级科目分配</strong></td><td>科目与账套关联</td><td>同一科目在不同账套可有不同控制策略</td></tr><tr><td></td><td>科目受控模块设置</td><td>科目在哪些模块可用</td></tr><tr><td><strong>启用控制</strong></td><td>科目启用/禁用</td><td>禁用后不可新增凭证</td></tr><tr><td></td><td>已使用科目锁定</td><td>有发生额的科目禁止删除</td></tr><tr><td><strong>余额初始化</strong></td><td>科目期初余额录入</td><td>支持多期间、多币别、数量</td></tr><tr><td></td><td>试算平衡校验</td><td>借方合计=贷方合计</td></tr></tbody></table></div>
+<h3>2.2 扩展功能范围（Should Have）</h3>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>功能点</th><th>说明</th></tr></thead><tbody><tr><td>科目受控字段</td><td>统一管理字段长度/必填/默认值</td></tr><tr><td>科目模板导入/导出</td><td>Excel 模板批量新增</td></tr><tr><td>历史科目版本管理</td><td>科目变更留痕</td></tr><tr><td>科目体系复制</td><td>以现有账套科目为模板新建账套</td></tr><tr><td>多语言科目名称</td><td>支持中英文双语</td></tr></tbody></table></div>
+<h3>2.3 非功能范围（Won&#x27;t Have）</h3>
+<ul><li><strong>跨年结账/反结账</strong>：属于总账凭证管理模块</li><li><strong>凭证自动生成规则</strong>：属于凭证生成模块</li><li><strong>报表取数公式</strong>：属于财务报表模块</li><li><strong>与税务系统对接的科目映射</strong>：属于发票管理模块</li></ul>
+<hr>
+<h2>三、用户故事（User Stories）</h2>
+<h3>3.1 基础科目管理</h3>
 <pre><code>【故事 1】作为财务管理员，我需要新增末级科目，以便完成科目体系的搭建。
-  - 给定：我已登录系统并进入"会计科目设定"界面
-  - 当：我点击"新增科目"，填写编码"1002"、名称"银行存款"，选择余额方向为"借"、科目类型为"资产"
+  - 给定：我已登录系统并进入&quot;会计科目设定&quot;界面
+  - 当：我点击&quot;新增科目&quot;，填写编码&quot;1002&quot;、名称&quot;银行存款&quot;，选择余额方向为&quot;借&quot;、科目类型为&quot;资产&quot;
   - 则：系统保存科目，并在科目树中显示，刷新后可见
 
 【故事 2】作为财务管理员，我需要在科目下新增下级科目，以便细化核算颗粒度。
-  - 给定：科目"1002 银行存款"已存在
-  - 当：我新增下级科目"100201 中国银行"
-  - 则：原科目"1002"自动变为非末级（父级），不能再作为凭证借贷方使用
+  - 给定：科目&quot;1002 银行存款&quot;已存在
+  - 当：我新增下级科目&quot;100201 中国银行&quot;
+  - 则：原科目&quot;1002&quot;自动变为非末级（父级），不能再作为凭证借贷方使用
 
 【故事 3】作为财务管理员，我需要复制科目，以便快速批量创建相似科目。
-  - 给定：科目"6602 销售费用"及其辅助核算设置已配置完毕
-  - 当：我选中该科目，点击"复制"，修改编码为"6603"、名称为"管理费用"
+  - 给定：科目&quot;6602 销售费用&quot;及其辅助核算设置已配置完毕
+  - 当：我选中该科目，点击&quot;复制&quot;，修改编码为&quot;6603&quot;、名称为&quot;管理费用&quot;
   - 则：新建科目继承原科目的余额方向、辅助核算等属性，仅编码和名称不同
 
 【故事 4】作为财务管理员，我需要禁用已停用的科目，以便在界面上隐藏不再使用的科目。
-  - 给定：科目"100199 其他货币资金"无任何发生额和余额
-  - 当：我将该科目状态改为"禁用"
+  - 给定：科目&quot;100199 其他货币资金&quot;无任何发生额和余额
+  - 当：我将该科目状态改为&quot;禁用&quot;
   - 则：该科目不再出现在凭证录入的科目选择列表中，但数据库记录保留
 
 【故事 5】作为系统管理员，我需要删除错误录入的科目，以便修正初始化失误。
   - 给定：某科目从未被任何单据/凭证引用
-  - 当：我选中该科目并点击"删除"
-  - 则：系统弹出确认框，提示"确定删除？"，确认后删除并刷新列表
+  - 当：我选中该科目并点击&quot;删除&quot;
+  - 则：系统弹出确认框，提示&quot;确定删除？&quot;，确认后删除并刷新列表
 
 【故事 6】作为系统管理员，我需要防止删除已被使用的科目，以避免账务数据孤岛。
-  - 给定：科目"1001 库存现金"已被某张凭证引用
+  - 给定：科目&quot;1001 库存现金&quot;已被某张凭证引用
   - 当：我尝试删除该科目
-  - 则：系统拦截并提示"该科目已被使用，无法删除"
-</code></pre>
-<h3>3.2 辅助核算维度管理
-</h3>
-<pre><code>【故事 7】作为财务管理员，我需要为科目绑定"部门"辅助核算，以便按部门归集���用。
-  - 给定：科目"6602 销售费用"未设置辅助核算
-  - 当：我勾选"部门"辅助核算并选择"多选"
+  - 则：系统拦截并提示&quot;该科目已被使用，无法删除&quot;</code></pre>
+<h3>3.2 辅助核算维度管理</h3>
+<pre><code>【故事 7】作为财务管理员，我需要为科目绑定&quot;部门&quot;辅助核算，以便按部门归集费用。
+  - 给定：科目&quot;6602 销售费用&quot;未设置辅助核算
+  - 当：我勾选&quot;部门&quot;辅助核算并选择&quot;多选&quot;
   - 则：该科目在凭证录入时必须选择具体部门，系统按部门维度归集账簿
 
-【故事 8】作为财务管理员，我需要为科目绑定"项目"辅助核算，以便按项目单独核算成本。
-  - 给定：科目"5001 项目成本"未设置辅助核算
-  - 当：我勾选"项目"辅助核算
+【故事 8】作为财务管理员，我需要为科目绑定&quot;项目&quot;辅助核算，以便按项目单独核算成本。
+  - 给定：科目&quot;5001 项目成本&quot;未设置辅助核算
+  - 当：我勾选&quot;项目&quot;辅助核算
   - 则：该科目在凭证录入时必须选择具体项目，可按项目出具辅助账簿
 
 【故事 9】作为财务管理员，我需要科目同时支持多个辅助核算维度，以便满足复杂业务场景。
-  - 给定：科目"660201 差旅费"需要同时按部门和项目核算
-  - 当：我勾选"部门"和"项目"两个辅助核算维度
-  - 则：该科目在凭证录入时需同时选择部门和项目，系统支持双向交叉账簿
-</code></pre>
-<h3>3.3 账套与科目分配
-</h3>
+  - 给定：科目&quot;660201 差旅费&quot;需要同时按部门和项目核算
+  - 当：我勾选&quot;部门&quot;和&quot;项目&quot;两个辅助核算维度
+  - 则：该科目在凭证录入时需同时选择部门和项目，系统支持双向交叉账簿</code></pre>
+<h3>3.3 账套与科目分配</h3>
 <pre><code>【故事 10】作为财务管理员，我需要将科目分配到特定账套，以便实现多账套独立核算。
-  - 给定：系统中有"法人账套A"和"法人账套B"两个账套
-  - 当：我将科目"1002 银行存款"分配给"账套A"
+  - 给定：系统中有&quot;法人账套A&quot;和&quot;法人账套B&quot;两个账套
+  - 当：我将科目&quot;1002 银行存款&quot;分配给&quot;账套A&quot;
   - 则：该科目仅在账套A的凭证录入中可见，账套B不受影响
 
 【故事 11】作为财务管理员，我需要设置科目在哪些模块受控，以便统一字段标准。
-  - 给定：科目"1122 应收账款"需要在应收模块和总账模块受控
-  - 当：我勾选"应收模块"和"总账模块"
+  - 给定：科目&quot;1122 应收账款&quot;需要在应收模块和总账模块受控
+  - 当：我勾选&quot;应收模块&quot;和&quot;总账模块&quot;
   - 则：该科目的字段长度、必填等规则在两个模块保持一致
 
 【故事 12】作为系统管理员，我需要复制整个账套的科目体系到新账套，以便快速启用新组织。
   - 给定：账套A有完整的科目体系（100+科目）
-  - 当：我使用"以账套A为模板新建账套B"
-  - 则：账套B自动复制账套A的所有科目及其属性，管理员仅需少量调整
-</code></pre>
-<h3>3.4 余额初始化
-</h3>
+  - 当：我使用&quot;以账套A为模板新建账套B&quot;
+  - 则：账套B自动复制账套A的所有科目及其属性，管理员仅需少量调整</code></pre>
+<h3>3.4 余额初始化</h3>
 <pre><code>【故事 13】作为财务主管，我需要在系统启用前录入科目期初余额，以便财务数据衔接。
   - 给定：系统处于初始化期间，尚未开账
-  - 当：我录入"1001 库存现金"的期初余额为借方 50,000 元
+  - 当：我录入&quot;1001 库存现金&quot;的期初余额为借方 50,000 元
   - 则：系统保存期初余额，在试算平衡表中显示
 
 【故事 14】作为财务主管，我需要系统自动校验试算平衡，以便确保初始化数据正确。
   - 给定：我已录入所有科目的期初余额
-  - 当：我点击"试算平衡检查"
+  - 当：我点击&quot;试算平衡检查&quot;
   - 则：系统计算所有资产类科目余额合计与所有负债+权益类科目余额合计
-        - 若相等：提示"试算平衡，可以通过"
+        - 若相等：提示&quot;试算平衡，可以通过&quot;
         - 若不相等：提示差异金额，列出疑似错误科目
 
 【故事 15】作为财务主管，我需要录入多币别的期初余额，以便支持外币核算。
-  - 给定：科目"1002 银行存款"已勾选"外币核算"
+  - 给定：科目&quot;1002 银行存款&quot;已勾选&quot;外币核算&quot;
   - 当：我录入期初余额为本位币 100,000、美元 13,800（汇率 7.25）
-  - 则：系统同时保存本位币余额和外币余额，汇率和币种一并记录
+  - 则：系统同时保存本位币余额和外币余额，汇率和币种一并记录</code></pre>
+<hr>
+<h2>四、详细功能规格</h2>
+<h3>4.1 科目体系结构</h3>
+<h4>4.1.1 科目编码规则</h4>
+<ul><li><strong>编码格式</strong>：支持自由定义段数（1-5段）和每段长度（1-10位）</li><li><strong>推荐格式</strong>：<code>4-2-2-2-2</code>（共12位，5级）</li><li>示例：<code>1001</code> → <code>1001.01</code> → <code>1001.01.01</code> → <code>1001.01.01.01</code></li><li><strong>编码约束</strong>：</li><li>同一级次下编码必须唯一</li><li>编码必须连续（不允许跳跃，如先录1001再录1003跳号）</li><li>下级科目编码必须以上级为前缀</li></ul>
+<h4>4.1.2 科目属性字段</h4>
+<div class="tablewrap"><table class="wide" style="min-width:924px"><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:324px"><col style="width:150px"></colgroup><thead><tr><th>字段名</th><th>字段类型</th><th>必填</th><th>说明</th><th>示例</th></tr></thead><tbody><tr><td>科目ID</td><td>GUID</td><td>是</td><td>主键</td><td><code>A1B2C3D4-E5F6-...</code></td></tr><tr><td>科目编码</td><td>VARCHAR(30)</td><td>是</td><td>唯一索引</td><td><code>1002.01.01</code></td></tr><tr><td>科目名称</td><td>NVARCHAR(100)</td><td>是</td><td>显示名称</td><td><code>中国银行深圳支行</code></td></tr><tr><td>英文名称</td><td>NVARCHAR(100)</td><td>否</td><td>国际化用</td><td><code>Bank of China SZ Branch</code></td></tr><tr><td>科目类型</td><td>ENUM</td><td>是</td><td>6种之一</td><td>资产/负债/权益/成本/损益/表外</td></tr><tr><td>余额方向</td><td>ENUM</td><td>是</td><td>借/贷</td><td>借</td></tr><tr><td>末级标志</td><td>BIT</td><td>是</td><td>自动计算</td><td>1=末级，0=父级</td></tr><tr><td>数量核算</td><td>BIT</td><td>否</td><td>是否启用数量辅助</td><td>0/1</td></tr><tr><td>外币核算</td><td>BIT</td><td>否</td><td>是否启用外币核算</td><td>0/1</td></tr><tr><td>现金科目</td><td>BIT</td><td>否</td><td>影响现金流量表</td><td>0/1</td></tr><tr><td>银行科目</td><td>BIT</td><td>否</td><td>影响银行日记账</td><td>0/1</td></tr><tr><td>默认税率</td><td>DECIMAL(5,2)</td><td>否</td><td>增值税默认税率</td><td>13%</td></tr><tr><td>受控模块</td><td>VARCHAR(200)</td><td>否</td><td>模块代码逗号分隔</td><td><code>AR,AP,GL</code></td></tr><tr><td>启用状态</td><td>BIT</td><td>是</td><td>是否启用</td><td>1/0</td></tr><tr><td>排序号</td><td>INT</td><td>是</td><td>同级排序</td><td>1</td></tr><tr><td>账套ID</td><td>GUID</td><td>是</td><td>所属账套</td><td>引用 t_bd_accountBook</td></tr><tr><td>创建时间</td><td>DATETIME</td><td>是</td><td>自动</td><td><code>2026-04-08 12:00:00</code></td></tr><tr><td>创建人</td><td>VARCHAR(50)</td><td>是</td><td>自动</td><td><code>admin</code></td></tr><tr><td>修改时间</td><td>DATETIME</td><td>否</td><td>自动</td><td><code>2026-04-08 12:00:00</code></td></tr><tr><td>修改人</td><td>VARCHAR(50)</td><td>否</td><td>自动</td><td><code>admin</code></td></tr></tbody></table></div>
+<h4>4.1.3 科目类型业务规则</h4>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>类型</th><th>余额方向</th><th>典型科目</th><th>辅助核算建议</th></tr></thead><tbody><tr><td>资产</td><td>借</td><td>库存现金、银行存款、应收账款</td><td>部门+供应商+项目</td></tr><tr><td>负债</td><td>贷</td><td>应付账款、短期借款、应付票据</td><td>供应商+项目</td></tr><tr><td>权益</td><td>贷</td><td>实收资本、资本公积、未分配利润</td><td>部门</td></tr><tr><td>成本</td><td>借/贷</td><td>生产成本、制造费用</td><td>部门+项目+物料</td></tr><tr><td>损益</td><td>借/贷</td><td>主营业务收入、管理费用</td><td>部门+项目</td></tr><tr><td>表外</td><td>借/贷</td><td>代管商品、受托加工物资</td><td>自定义</td></tr></tbody></table></div>
+<h3>4.2 辅助核算维度</h3>
+<h4>4.2.1 内置维度</h4>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>维度代码</th><th>维度名称</th><th>是否树形</th><th>说明</th></tr></thead><tbody><tr><td>DEPT</td><td>部门</td><td>是</td><td>引用组织架构模块</td></tr><tr><td>PERSON</td><td>人员</td><td>是</td><td>引用人员档案</td></tr><tr><td>SUPPLIER</td><td>供应商</td><td>否</td><td>引用供应商档案</td></tr><tr><td>CUSTOMER</td><td>客户</td><td>否</td><td>引用客户档案</td></tr><tr><td>PROJECT</td><td>项目</td><td>是</td><td>引用项目档案</td></tr><tr><td>MATERIAL</td><td>物料</td><td>否</td><td>引用物料档案</td></tr><tr><td>BANK</td><td>银行账户</td><td>否</td><td>引用银行账户档案</td></tr><tr><td>COSTITEM</td><td>费用项目</td><td>否</td><td>自定义费用项</td></tr><tr><td>SELFDEF01~10</td><td>自定义维度1~10</td><td>可配置</td><td>支持用户自定义</td></tr></tbody></table></div>
+<h4>4.2.2 辅助核算设置</h4>
+<ul><li><strong>多选模式</strong>：每个科目同一维度可选&quot;单选&quot;或&quot;多选&quot;</li><li><strong>必填控制</strong>：科目在该维度可设为&quot;必填&quot;或&quot;选填&quot;</li><li><strong>组合控制</strong>：同一科目可绑定多个维度，维度间为&quot;AND&quot;关系</li><li><strong>维度层级</strong>：如&quot;部门&quot;支持到最末级部门为止</li></ul>
+<h3>4.3 数据库表结构设计（MS SQL Server）</h3>
+<p>```sql -- ============================================= -- 账套主表（已存在，需新增字段） -- =============================================</p>
+<p>-- 【复用 A1-03 已建表，禁止重复建表】 -- 现行表名：dbo.t_bd_accountBook，主键 keyno INT IDENTITY(1,1)，必带 companyid VARCHAR(10) 与审计列。 -- 本规格书原字段仅作业务规则参考；如需增量字段，以 ALTER TABLE 方式追加并同步 A1-03。 -- 建表脚本见：VoionCode/SQL/20261231_fi_foundation_create.sql</p>
+<p>IF OBJECT_ID(&#x27;dbo.t_bd_account&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_account (     keyno INT IDENTITY(1,1) NOT NULL,     AccountBookID UNIQUEIDENTIFIER NOT NULL,     ParentID UNIQUEIDENTIFIER NULL,     SubjectCode NVARCHAR(30) NOT NULL,     SubjectName NVARCHAR(100) NOT NULL,     EnglishName NVARCHAR(100) NULL,     SubjectType NVARCHAR(20) NOT NULL,     BalanceDirection NVARCHAR(4) NOT NULL,     IsLeaf BIT DEFAULT 1,     LevelNo INT DEFAULT 1,     IsQuantityEnabled BIT DEFAULT 0,     IsForeignCurrencyEnabled BIT DEFAULT 0,     IsCashAccount BIT DEFAULT 0,     IsBankAccount BIT DEFAULT 0,     DefaultTaxRate DECIMAL(5,2) NULL,     ControlledModules NVARCHAR(200) NULL,     IsEnabled BIT DEFAULT 1,     SortOrder INT DEFAULT 0,     CreatedDate DATETIME DEFAULT GETDATE(),     CreatedBy NVARCHAR(50),     ModifiedDate DATETIME,     ModifiedBy NVARCHAR(50),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT PK_t_bd_account PRIMARY KEY CLUSTERED (keyno) ); END GO</p>
+<p>IF OBJECT_ID(&#x27;dbo.t_bd_accountAuxDim&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_accountAuxDim (     keyno INT IDENTITY(1,1) NOT NULL,     SubjectID UNIQUEIDENTIFIER NOT NULL,     DimensionCode NVARCHAR(30) NOT NULL,     IsMultiSelect BIT DEFAULT 0,     IsRequired BIT DEFAULT 0,     SortOrder INT DEFAULT 0,     CreatedDate DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT PK_t_bd_accountAuxDim PRIMARY KEY CLUSTERED (keyno) ); END GO</p>
+<p>IF OBJECT_ID(&#x27;dbo.t_bd_auxDimension&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_auxDimension (     keyno INT IDENTITY(1,1) NOT NULL,     DimensionCode NVARCHAR(30) NOT NULL,     DimensionName NVARCHAR(100) NOT NULL,     IsTreeStructure BIT DEFAULT 0,     IsSystemBuiltIn BIT DEFAULT 0,     RefTableName NVARCHAR(100) NULL,     IsActive BIT DEFAULT 1,     CreatedDate DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT UQ_t_bd_auxDimension_DimensionCode UNIQUE (DimensionCode)     CONSTRAINT PK_t_bd_auxDimension PRIMARY KEY CLUSTERED (keyno) ); END GO</p>
+<p>IF OBJECT_ID(&#x27;dbo.t_fi_subjectInitBalance&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_subjectInitBalance (     keyno INT IDENTITY(1,1) NOT NULL,     SubjectID UNIQUEIDENTIFIER NOT NULL,     AccountPeriodID UNIQUEIDENTIFIER NOT NULL,     DebitAmount DECIMAL(18,4) DEFAULT 0,     CreditAmount DECIMAL(18,4) DEFAULT 0,     Quantity DECIMAL(18,4) NULL,     CurrencyCode NVARCHAR(10) DEFAULT N&#x27;RMB&#x27;,     ExchangeRate DECIMAL(18,6) DEFAULT 1.000000,     FCYDebitAmount DECIMAL(18,4) DEFAULT 0,     FCYCreditAmount DECIMAL(18,4) DEFAULT 0,     CreatedDate DATETIME DEFAULT GETDATE(),     CreatedBy NVARCHAR(50),     ModifiedDate DATETIME,     ModifiedBy NVARCHAR(50),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT PK_t_fi_subjectInitBalance PRIMARY KEY CLUSTERED (keyno) ); END GO</p>
+<p>IF OBJECT_ID(&#x27;dbo.t_bd_subjectFieldControl&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_subjectFieldControl (     keyno INT IDENTITY(1,1) NOT NULL,     SubjectID UNIQUEIDENTIFIER NOT NULL,     ModuleCode NVARCHAR(30) NOT NULL,     FieldName NVARCHAR(50) NOT NULL,     IsRequired BIT DEFAULT 0,     MaxLength INT DEFAULT 200,     DefaultValue NVARCHAR(200) NULL,     CreatedDate DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT PK_t_bd_subjectFieldControl PRIMARY KEY CLUSTERED (keyno) ); END GO</p>
+<p>IF OBJECT_ID(&#x27;dbo.t_bd_subjectChangeLog&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_subjectChangeLog (     keyno INT IDENTITY(1,1) NOT NULL,     SubjectID UNIQUEIDENTIFIER NOT NULL,     ChangeType NVARCHAR(20) NOT NULL,     BeforeValue NVARCHAR(MAX) NULL,     AfterValue NVARCHAR(MAX) NULL,     ChangeDate DATETIME DEFAULT GETDATE(),     ChangedBy NVARCHAR(50),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT PK_t_bd_subjectChangeLog PRIMARY KEY CLUSTERED (keyno) ); END GO</p>
+<pre><code>
+### 4.4 服务端 API 设计（WCF）
+
+#### 4.4.1 科目管理 API
+
+| WCF 契约方法 | 契约标记 | 说明 |
+|---|---|---|
+| `GET` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 分页查询科目列表（支持树形/列表切换） |
+| `GET` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 获取科目树（完整层级结构） |
+| `GET` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 获取单个科目详情（含辅助核算） |
+| `POST` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 新增科目 |
+| `PUT` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 修改科目 |
+| `DELETE` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 删除科目 |
+| `POST` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 复制科目 |
+| `POST` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 启用科目 |
+| `POST` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 禁用科目 |
+| `POST` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 批量导入（Excel） |
+| `GET` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 导出 Excel |
+
+#### 4.4.2 辅助核算 API
+
+| WCF 契约方法 | 契约标记 | 说明 |
+|---|---|---|
+| `GET` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 查询所有辅助核算维度定义 |
+| `GET` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 获取科目绑定的辅助核算维度 |
+| `POST` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 绑定辅助核算维度 |
+| `DELETE` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 解除辅助核算绑定 |
+
+#### 4.4.3 期初余额 API
+
+| WCF 契约方法 | 契约标记 | 说明 |
+|---|---|---|
+| `GET` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 获取期初余额列表 |
+| `POST` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 批量保存期初余额 |
+| `POST` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 试算平衡校验 |
+| `POST` | `IFiAccountService.&lt;见 WCF 契约&gt;` | 锁定期初余额（开账） |
+
+### 4.5 客户端交互设计要点（C/S）
+
+#### 4.5.1 科目列表界面
 </code></pre>
-<p>---
-</p>
-<h2>四、详细功能规格
-</h2>
-<h3>4.1 科目体系结构
-</h3>
-<p>#### 4.1.1 科目编码规则
-</p>
-<ul><li><strong>编码格式</strong>：支持自由定义段数（1-5段）和每段长度（1-10位）
-</li><li><strong>推荐格式</strong>：<code>4-2-2-2-2</code>（共12位，5级）
-</li></ul>
-<p>  - 示例：<code>1001</code> → <code>1001.01</code> → <code>1001.01.01</code> → <code>1001.01.01.01</code>
-</p>
-<ul><li><strong>编码约束</strong>：
-</li></ul>
-<p>  - 同一级次下编码必须唯一
-</p>
-<p>  - 编码必须连续（不允许跳跃，如先录1001再录1003跳号）
-</p>
-<p>  - 下级科目编码必须以上级为前缀
-</p>
-<p>#### 4.1.2 科目属性字段
-</p>
-<table>
-<tr><th>字段名</th><th>字段类型</th><th>必填</th><th>说明</th><th>示例</th></tr>
-<tr><th>科目ID</th><th>GUID</th><th>是</th><th>主键</th><th>`A1B2C3D4-E5F6-...`</th></tr>
-<tr><th>科目编码</th><th>VARCHAR(30)</th><th>是</th><th>唯一索引</th><th>`1002.01.01`</th></tr>
-<tr><th>科目名称</th><th>NVARCHAR(100)</th><th>是</th><th>显示名称</th><th>`中国银行深圳支行`</th></tr>
-<tr><th>英文名称</th><th>NVARCHAR(100)</th><th>否</th><th>国际化用</th><th>`Bank of China SZ Branch`</th></tr>
-<tr><th>科目类型</th><th>ENUM</th><th>是</th><th>6种之一</th><th>资产/负债/权益/成本/损益/表外</th></tr>
-<tr><th>余额方向</th><th>ENUM</th><th>是</th><th>借/贷</th><th>借</th></tr>
-<tr><th>末级标志</th><th>BIT</th><th>是</th><th>自动计算</th><th>1=末级，0=父级</th></tr>
-<tr><th>数量核算</th><th>BIT</th><th>否</th><th>是否启用数量辅助</th><th>0/1</th></tr>
-<tr><th>外币核算</th><th>BIT</th><th>否</th><th>是否启用外币核算</th><th>0/1</th></tr>
-<tr><th>现金科目</th><th>BIT</th><th>否</th><th>影响现金流量表</th><th>0/1</th></tr>
-<tr><th>银行科目</th><th>BIT</th><th>否</th><th>影响银行日记账</th><th>0/1</th></tr>
-<tr><th>默认税率</th><th>DECIMAL(5,2)</th><th>否</th><th>增值税默认税率</th><th>13%</th></tr>
-<tr><th>受控模块</th><th>VARCHAR(200)</th><th>否</th><th>模块代码逗号分隔</th><th>`AR,AP,GL`</th></tr>
-<tr><th>启用状态</th><th>BIT</th><th>是</th><th>是否启用</th><th>1/0</th></tr>
-<tr><th>排序号</th><th>INT</th><th>是</th><th>同级排序</th><th>1</th></tr>
-<tr><th>账套ID</th><th>GUID</th><th>是</th><th>所属账套</th><th>引用 BD_AccountBook</th></tr>
-<tr><th>创建时间</th><th>DATETIME</th><th>是</th><th>自动</th><th>`2026-04-08 12:00:00`</th></tr>
-<tr><th>创建人</th><th>VARCHAR(50)</th><th>是</th><th>自动</th><th>`admin`</th></tr>
-<tr><th>修改时间</th><th>DATETIME</th><th>否</th><th>自动</th><th>`2026-04-08 12:00:00`</th></tr>
-<tr><th>修改人</th><th>VARCHAR(50)</th><th>否</th><th>自动</th><th>`admin`</th></tr>
-</table>
-<p>#### 4.1.3 科目类型业务规则
-</p>
-<table>
-<tr><th>类型</th><th>余额方向</th><th>典型科目</th><th>辅助核算建议</th></tr>
-<tr><th>资产</th><th>借</th><th>库存现金、银行存款、应收账款</th><th>部门+供应商+项目</th></tr>
-<tr><th>负债</th><th>贷</th><th>应付账款、短期借款、应付票据</th><th>供应商+项目</th></tr>
-<tr><th>权益</th><th>贷</th><th>实收资本、资本公积、未分配利润</th><th>部门</th></tr>
-<tr><th>成本</th><th>借/贷</th><th>生产成本、制造费用</th><th>部门+项目+物料</th></tr>
-<tr><th>损益</th><th>借/贷</th><th>主营业务收入、管理费用</th><th>部门+项目</th></tr>
-<tr><th>表外</th><th>借/贷</th><th>代管商品、受托加工物资</th><th>自定义</th></tr>
-</table>
-<h3>4.2 辅助核算维度
-</h3>
-<p>#### 4.2.1 内置维度
-</p>
-<table>
-<tr><th>维度代码</th><th>维度名称</th><th>是否树形</th><th>说明</th></tr>
-<tr><th>DEPT</th><th>部门</th><th>是</th><th>引用组织架构模块</th></tr>
-<tr><th>PERSON</th><th>人员</th><th>是</th><th>引用人员档案</th></tr>
-<tr><th>SUPPLIER</th><th>供应商</th><th>否</th><th>引用供应商档案</th></tr>
-<tr><th>CUSTOMER</th><th>客户</th><th>否</th><th>引用客户档案</th></tr>
-<tr><th>PROJECT</th><th>项目</th><th>是</th><th>引用项目档案</th></tr>
-<tr><th>MATERIAL</th><th>物料</th><th>否</th><th>引用物料档案</th></tr>
-<tr><th>BANK</th><th>银行账户</th><th>否</th><th>引用银行账户档案</th></tr>
-<tr><th>COSTITEM</th><th>费用项目</th><th>否</th><th>自定义费用项</th></tr>
-<tr><th>SELFDEF01~10</th><th>自定义维度1~10</th><th>可配置</th><th>支持用户自定义</th></tr>
-</table>
-<p>#### 4.2.2 辅助核算设置
-</p>
-<ul><li><strong>多选模式</strong>：每个科目同一维度可选"单选"或"多选"
-</li><li><strong>必填控制</strong>：科目在该维度可设为"必填"或"选填"
-</li><li><strong>组合控制</strong>：同一科目可绑定多个维度，维度间为"AND"关系
-</li><li><strong>维度层级</strong>：如"部门"支持到最末级部门为止
-</li></ul>
-<h3>4.3 数据库表结构设计（MS SQL Server）
-</h3>
-<pre><code>-- =============================================
--- 账套主表（已存在，需新增字段）
--- =============================================
-CREATE TABLE dbo.BD_AccountBook (
-    AccountBookID    UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-    BookCode         NVARCHAR(30) NOT NULL UNIQUE,
-    BookName         NVARCHAR(100) NOT NULL,
-    CurrencyCode     NVARCHAR(10) DEFAULT N'RMB',    -- 本位币
-    AccPeriodType    NVARCHAR(20) DEFAULT N'自然月', -- 会计期间类型
-    IsActive         BIT DEFAULT 1,
-    CreatedDate      DATETIME DEFAULT GETDATE(),
-    CreatedBy        NVARCHAR(50),
-    ModifiedDate     DATETIME,
-    ModifiedBy       NVARCHAR(50)
-);
-
--- =============================================
--- 科目表
--- =============================================
-CREATE TABLE dbo.FA_AccountSubject (
-    SubjectID        UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-    AccountBookID    UNIQUEIDENTIFIER NOT NULL,      -- FK → BD_AccountBook
-    ParentID         UNIQUEIDENTIFIER NULL,          -- FK → FA_AccountSubject (自引用)
-    SubjectCode      NVARCHAR(30) NOT NULL,
-    SubjectName      NVARCHAR(100) NOT NULL,
-    EnglishName      NVARCHAR(100) NULL,
-    SubjectType      NVARCHAR(20) NOT NULL,          -- Enum: Asset/Liability/Equity/Cost/ProfitLoss/OffBalance
-    BalanceDirection NVARCHAR(4) NOT NULL,           -- 借/贷
-    IsLeaf           BIT DEFAULT 1,                  -- 末级标志（0=父级，1=末级）
-    LevelNo          INT DEFAULT 1,                  -- 科目级次（1-10）
-    IsQuantityEnabled    BIT DEFAULT 0,             -- 数量核算
-    IsForeignCurrencyEnabled BIT DEFAULT 0,        -- 外币核算
-    IsCashAccount    BIT DEFAULT 0,                  -- 现金科目
-    IsBankAccount    BIT DEFAULT 0,                  -- 银行科目
-    DefaultTaxRate   DECIMAL(5,2) NULL,             -- 默认税率
-    ControlledModules NVARCHAR(200) NULL,            -- 受控模块，逗号分隔
-    IsEnabled        BIT DEFAULT 1,                  -- 启用状态
-    SortOrder        INT DEFAULT 0,                  -- 同级排序
-    CreatedDate      DATETIME DEFAULT GETDATE(),
-    CreatedBy        NVARCHAR(50),
-    ModifiedDate     DATETIME,
-    ModifiedBy       NVARCHAR(50),
-    -- 约束
-    CONSTRAINT CK_SubjectType CHECK (SubjectType IN (N'Asset',N'Liability',N'Equity',N'Cost',N'ProfitLoss',N'OffBalance')),
-    CONSTRAINT CK_BalanceDir CHECK (BalanceDirection IN (N'借',N'贷')),
-    CONSTRAINT CK_LevelNo CHECK (LevelNo BETWEEN 1 AND 10),
-    -- 唯一索引：同一账套下编码唯一
-    CONSTRAINT UX_SubjectCode_PerBook UNIQUE (AccountBookID, SubjectCode),
-    CONSTRAINT FK_Subject_AccountBook FOREIGN KEY (AccountBookID) REFERENCES dbo.BD_AccountBook(AccountBookID),
-    CONSTRAINT FK_Subject_Parent FOREIGN KEY (ParentID) REFERENCES dbo.FA_AccountSubject(SubjectID)
-);
-
-CREATE INDEX IX_Subject_ParentID ON dbo.FA_AccountSubject(ParentID);
-CREATE INDEX IX_Subject_Code ON dbo.FA_AccountSubject(AccountBookID, SubjectCode);
-
--- =============================================
--- 科目辅助核算关联表（一对多，科目可绑定多个维度）
--- =============================================
-CREATE TABLE dbo.FA_SubjectAuxDimension (
-    RelationID       UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-    SubjectID        UNIQUEIDENTIFIER NOT NULL,      -- FK → FA_AccountSubject
-    DimensionCode    NVARCHAR(30) NOT NULL,          -- 维度代码，如 DEPT/PERSON/SUPPLIER/CUSTOMER/PROJECT/MATERIAL/SELFDEF01...
-    IsMultiSelect    BIT DEFAULT 0,                  -- 多选：0=单选，1=多选
-    IsRequired       BIT DEFAULT 0,                  -- 必填：0=选填，1=必填
-    SortOrder        INT DEFAULT 0,
-    CreatedDate      DATETIME DEFAULT GETDATE(),
-    CONSTRAINT FK_AuxDim_Subject FOREIGN KEY (SubjectID) REFERENCES dbo.FA_AccountSubject(SubjectID) ON DELETE CASCADE
-);
-
-CREATE INDEX IX_AuxDim_Subject ON dbo.FA_SubjectAuxDimension(SubjectID);
-
--- =============================================
--- 辅助核算维度档案表（可扩展）
--- =============================================
-CREATE TABLE dbo.FA_AuxDimensionDefine (
-    DimensionID      UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-    DimensionCode    NVARCHAR(30) NOT NULL UNIQUE,
-    DimensionName    NVARCHAR(100) NOT NULL,
-    IsTreeStructure  BIT DEFAULT 0,
-    IsSystemBuiltIn  BIT DEFAULT 0,                 -- 1=系统内置，0=用户自定义
-    RefTableName     NVARCHAR(100) NULL,             -- 引用表名（如 BD_Department）
-    IsActive         BIT DEFAULT 1,
-    CreatedDate      DATETIME DEFAULT GETDATE()
-);
-
--- 预置内置维度
-INSERT INTO dbo.FA_AuxDimensionDefine (DimensionCode, DimensionName, IsTreeStructure, IsSystemBuiltIn) VALUES
-(N'DEPT', N'部门', 1, 1),
-(N'PERSON', N'人员', 1, 1),
-(N'SUPPLIER', N'供应商', 0, 1),
-(N'CUSTOMER', N'客户', 0, 1),
-(N'PROJECT', N'项目', 1, 1),
-(N'MATERIAL', N'物料', 0, 1),
-(N'BANKACCOUNT', N'银行账户', 0, 1),
-(N'COSTITEM', N'费用项目', 0, 1);
-
--- =============================================
--- 科目期初余额表
--- =============================================
-CREATE TABLE dbo.FA_SubjectInitBalance (
-    BalanceID        UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-    SubjectID        UNIQUEIDENTIFIER NOT NULL,      -- FK → FA_AccountSubject
-    AccountPeriodID  UNIQUEIDENTIFIER NOT NULL,      -- FK → BD_AccountPeriod
-    DebitAmount      DECIMAL(18,4) DEFAULT 0,       -- 本位币借方
-    CreditAmount     DECIMAL(18,4) DEFAULT 0,        -- 本位币贷方
-    Quantity         DECIMAL(18,4) NULL,            -- 数量
-    CurrencyCode     NVARCHAR(10) DEFAULT N'RMB',
-    ExchangeRate     DECIMAL(18,6) DEFAULT 1.000000,
-    FCYDebitAmount   DECIMAL(18,4) DEFAULT 0,       -- 外币借方
-    FCYCreditAmount  DECIMAL(18,4) DEFAULT 0,       -- 外币贷方
-    CreatedDate      DATETIME DEFAULT GETDATE(),
-    CreatedBy        NVARCHAR(50),
-    ModifiedDate     DATETIME,
-    ModifiedBy       NVARCHAR(50),
-    CONSTRAINT FK_InitBal_Subject FOREIGN KEY (SubjectID) REFERENCES dbo.FA_AccountSubject(SubjectID),
-    CONSTRAINT FK_InitBal_Period FOREIGN KEY (AccountPeriodID) REFERENCES dbo.BD_AccountPeriod(AccountPeriodID)
-);
-
-CREATE INDEX IX_InitBal_Subject ON dbo.FA_SubjectInitBalance(SubjectID);
-CREATE INDEX IX_InitBal_Period ON dbo.FA_SubjectInitBalance(AccountPeriodID);
-
--- =============================================
--- 科目受控字段配置表
--- =============================================
-CREATE TABLE dbo.FA_SubjectFieldControl (
-    ControlID        UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-    SubjectID        UNIQUEIDENTIFIER NOT NULL,      -- FK → FA_AccountSubject
-    ModuleCode       NVARCHAR(30) NOT NULL,          -- 模块代码 GL/AR/AP/FA
-    FieldName        NVARCHAR(50) NOT NULL,
-    IsRequired       BIT DEFAULT 0,
-    MaxLength        INT DEFAULT 200,
-    DefaultValue     NVARCHAR(200) NULL,
-    CreatedDate      DATETIME DEFAULT GETDATE(),
-    CONSTRAINT FK_FieldCtrl_Subject FOREIGN KEY (SubjectID) REFERENCES dbo.FA_AccountSubject(SubjectID) ON DELETE CASCADE
-);
-
--- =============================================
--- 科目变更历史表（审计用）
--- =============================================
-CREATE TABLE dbo.FA_SubjectChangeLog (
-    LogID            UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
-    SubjectID        UNIQUEIDENTIFIER NOT NULL,
-    ChangeType       NVARCHAR(20) NOT NULL,          -- 新增/修改/删除/禁用
-    BeforeValue      NVARCHAR(MAX) NULL,
-    AfterValue       NVARCHAR(MAX) NULL,
-    ChangeDate       DATETIME DEFAULT GETDATE(),
-    ChangedBy        NVARCHAR(50)
-);
+<p>┌──────────────────────────────────────────────────────────────────────┐ │ 会计科目设定                                    [账套: 法人账套A ▼] │ ├──────────────────────────────────────────────────────────────────────┤ │ [新增] [复制] [删除] [导入] [导出] [试算平衡]          🔍 搜索...    │ ├──────────────────────────────────────────────────────────────────────┤ │ 编码         名称                  类型      余额方向  辅助核算    │ ├──────────────────────────────────────────────────────────────────────┤ │ ▶ 1        资产类                                                     │ │   1001      库存现金              资产        借    部门+项目        │ │   1002      银行存款              资产        借    部门+银行账户    │ │   1002.01   中国银行                        借                      │ │   1002.02   招商银行                        借                      │ │ ▶ 2        负债类                                                     │ │   2001      短期借款               负债        贷                     │ │ ▶ 6        损益类                                                     │ │   6001      主营业务收入           损益        贷    部门+客户        │ │   6602      销售费用              损益        借    部门+项目        │ ├──────────────────────────────────────────────────────────────────────┤ │  共 56 条  |  第 1/3 页  |  ◀  ▶                                   │ └──────────────────────────────────────────────────────────────────────┘</p>
+<pre><code>
+#### 4.5.2 科目编辑界面（弹窗）
 </code></pre>
-<h3>4.4 服务端 API 设计（RESTful）
-</h3>
-<p>#### 4.4.1 科目管理 API
-</p>
-<table>
-<tr><th>方法</th><th>路径</th><th>说明</th></tr>
-<tr><th>`GET`</th><th>`/api/v1/account-books/{bookId}/subjects`</th><th>分页查询科目列表（支持树形/列表切换）</th></tr>
-<tr><th>`GET`</th><th>`/api/v1/account-books/{bookId}/subjects/tree`</th><th>获取科目树（完整层级结构）</th></tr>
-<tr><th>`GET`</th><th>`/api/v1/account-books/{bookId}/subjects/{id}`</th><th>获取单个科目详情（含辅助核算）</th></tr>
-<tr><th>`POST`</th><th>`/api/v1/account-books/{bookId}/subjects`</th><th>新增科目</th></tr>
-<tr><th>`PUT`</th><th>`/api/v1/account-books/{bookId}/subjects/{id}`</th><th>修改科目</th></tr>
-<tr><th>`DELETE`</th><th>`/api/v1/account-books/{bookId}/subjects/{id}`</th><th>删除科目</th></tr>
-<tr><th>`POST`</th><th>`/api/v1/account-books/{bookId}/subjects/{id}/copy`</th><th>复制科目</th></tr>
-<tr><th>`POST`</th><th>`/api/v1/account-books/{bookId}/subjects/{id}/enable`</th><th>启用科目</th></tr>
-<tr><th>`POST`</th><th>`/api/v1/account-books/{bookId}/subjects/{id}/disable`</th><th>禁用科目</th></tr>
-<tr><th>`POST`</th><th>`/api/v1/account-books/{bookId}/subjects/batch-import`</th><th>批量导入（Excel）</th></tr>
-<tr><th>`GET`</th><th>`/api/v1/account-books/{bookId}/subjects/export`</th><th>导出 Excel</th></tr>
-</table>
-<p>#### 4.4.2 辅助核算 API
-</p>
-<table>
-<tr><th>方法</th><th>路径</th><th>说明</th></tr>
-<tr><th>`GET`</th><th>`/api/v1/aux-dimensions`</th><th>查询所有辅助核算维度定义</th></tr>
-<tr><th>`GET`</th><th>`/api/v1/subjects/{subjectId}/aux-dimensions`</th><th>获取科目绑定的辅助核算维度</th></tr>
-<tr><th>`POST`</th><th>`/api/v1/subjects/{subjectId}/aux-dimensions`</th><th>绑定辅助核算维度</th></tr>
-<tr><th>`DELETE`</th><th>`/api/v1/subjects/{subjectId}/aux-dimensions/{dimCode}`</th><th>解除辅助核算绑定</th></tr>
-</table>
-<p>#### 4.4.3 期初余额 API
-</p>
-<table>
-<tr><th>方法</th><th>路径</th><th>说明</th></tr>
-<tr><th>`GET`</th><th>`/api/v1/account-books/{bookId}/init-balances`</th><th>获取期初余额列表</th></tr>
-<tr><th>`POST`</th><th>`/api/v1/account-books/{bookId}/init-balances`</th><th>批量保存期初余额</th></tr>
-<tr><th>`POST`</th><th>`/api/v1/account-books/{bookId}/init-balances/trial-balance`</th><th>试算平衡校验</th></tr>
-<tr><th>`POST`</th><th>`/api/v1/account-books/{bookId}/init-balances/lock`</th><th>锁定期初余额（开账）</th></tr>
-</table>
-<h3>4.5 客户端交互设计要点（C/S）
-</h3>
-<p>#### 4.5.1 科目列表界面
-</p>
-<pre><code>┌──��───────────────────────────────────────────────────────────────────┐
-│ 会计科目设定                                    [账套: 法人账套A ▼] │
-├──────────────────────────────────────────────────────────────────────┤
-│ [新增] [复制] [删除] [导入] [导出] [试算平衡]          🔍 搜索...    │
-├──────────────────────────────────────────────────────────────────────┤
-│ 编码         名称                  类型      余额方向  辅助核算    │
-├──────────────────────────────────────────────────────────────────────┤
-│ ▶ 1        资产类                                                     │
-│   1001      库存现金              资产        借    部门+项目        │
-│   1002      银行存款              资产        借    部���+银行账户    │
-│   1002.01   中国银行                        借                      │
-│   1002.02   招商银行                        借                      │
-│ ▶ 2        负债类                                                     │
-│   2001      短期借款               负债        贷                     │
-│ ▶ 6        损益类                                                     │
-│   6001      主营业务收入           损益        贷    部门+客户        │
-│   6602      销售费用              损益        借    部门+项目        │
-├──────────────────────────────────────────────────────────────────────┤
-│  共 56 条  |  第 1/3 页  |  ◀  ▶                                   │
-└──────────────────────────────────────────────────────────────────────┘
-</code></pre>
-<p>#### 4.5.2 科目编辑界面（弹窗）
-</p>
-<pre><code>┌──────────────────────────────────────────────────────────���──┐
-│  编辑科目                                            [×]   │
-├─────────────────────────────────────────────────────────────┤
-│  上级科目：1002 银行存款                              [▼]  │
-│  科目编码：1002.01 *                                     │
-│  科目名称：中国银行深圳支行 *                             │
-│  英文名称：BOC Shenzhen Branch                            │
-│  科目类型：资产类                                    [▼]  │
-│  余额方向：借                                        [▼]  │
-│  ───────────────────────────────────────────────────────  │
-│  ☑ 数量核算    计量单位：[人民币元 ▼]                     │
-│  ☑ 外币核算    默认币别：[美元 USD ▼]                     │
-│  ☑ 现金科目                                                │
-│  ☑ 银行科目                                                │
-│  默认税率：[13% ▼]                                        │
-│  ─────────────────────────��─────────────────────────────  │
-│  辅助核算维度：                                            │
-│    ☑ 部门     [多选☑] [必填☑]                              │
-│    ☑ 银行账户 [多选☐] [必填☑]                              │
-│    ☑ 项目     [多选☑] [必填☐]                              │
-│  ───────────────────────────────────────────────────────  │
-│  受控模块： ☑应收 ☑应付 ☑总账 ☑固定资产                    │
-│  启用状态： ☑启用                                          │
-│  排序号：[10]                                              │
-├─────────────────────────────────────────────────────────────┤
-│                              [取消]  [保存]  [保存并新增]   │
-└─────────────────────────────────────────────────────────────┘
-</code></pre>
-<p>---
-</p>
-<h2>五、与金蝶云星空的兼容性设计
-</h2>
-<h3>5.1 功能对照表
-</h3>
-<table>
-<tr><th>功能项</th><th>金蝶云星空</th><th>本系统</th><th>兼容性等级</th></tr>
-<tr><th>科目新增/编辑</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>多级科目（10级）</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>科目编码规则自定义</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>辅助核算维度（部门/供应商/客户/项目/物料）</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>自定义辅助核算维度</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>外币核算</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>数量核算</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>现金/银行科目标记</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>多账套科目管理</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>科目模板导入/导出</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>科目受控字段</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>期初余额录入</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>试算平衡校验</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-<tr><th>科目使用状态控制</th><th>✅</th><th>✅</th><th>完全兼容</th></tr>
-</table>
-<h3>5.2 数据迁移接口
-</h3>
-<p>支持从金蝶云星空导出科目数据（Excel），通过标准模板导入到本系统：
-</p>
-<pre><code>科目编码,科目名称,科目类型,余额方向,上级科目编码,数量核算,外币核算,辅助核算1,辅助核算2,...
+<p>┌─────────────────────────────────────────────────────────────┐ │  编辑科目                                            [×]   │ ├─────────────────────────────────────────────────────────────┤ │  上级科目：1002 银行存款                              [▼]  │ │  科目编码：1002.01 *                                     │ │  科目名称：中国银行深圳支行 *                             │ │  英文名称：BOC Shenzhen Branch                            │ │  科目类型：资产类                                    [▼]  │ │  余额方向：借                                        [▼]  │ │  ───────────────────────────────────────────────────────  │ │  ☑ 数量核算    计量单位：[人民币元 ▼]                     │ │  ☑ 外币核算    默认币别：[美元 USD ▼]                     │ │  ☑ 现金科目                                                │ │  ☑ 银行科目                                                │ │  默认税率：[13% ▼]                                        │ │  ───────────────────────────────────────────────────────  │ │  辅助核算维度：                                            │ │    ☑ 部门     [多选☑] [必填☑]                              │ │    ☑ 银行账户 [多选☐] [必填☑]                              │ │    ☑ 项目     [多选☑] [必填☐]                              │ │  ───────────────────────────────────────────────────────  │ │  受控模块： ☑应收 ☑应付 ☑总账 ☑固定资产                    │ │  启用状态： ☑启用                                          │ │  排序号：[10]                                              │ ├─────────────────────────────────────────────────────────────┤ │                              [取消]  [保存]  [保存并新增]   │ └─────────────────────────────────────────────────────────────┘</p>
+<pre><code>
+---
+
+## 五、与金蝶云星空的兼容性设计
+
+### 5.1 功能对照表
+
+| 功能项 | 金蝶云星空 | 本系统 | 兼容性等级 |
+|---|---|---|---|
+| 科目新增/编辑 | ✅ | ✅ | 完全兼容 |
+| 多级科目（10级） | ✅ | ✅ | 完全兼容 |
+| 科目编码规则自定义 | ✅ | ✅ | 完全兼容 |
+| 辅助核算维度（部门/供应商/客户/项目/物料） | ✅ | ✅ | 完全兼容 |
+| 自定义辅助核算维度 | ✅ | ✅ | 完全兼容 |
+| 外币核算 | ✅ | ✅ | 完全兼容 |
+| 数量核算 | ✅ | ✅ | 完全兼容 |
+| 现金/银行科目标记 | ✅ | ✅ | 完全兼容 |
+| 多账套科目管理 | ✅ | ✅ | 完全兼容 |
+| 科目模板导入/导出 | ✅ | ✅ | 完全兼容 |
+| 科目受控字段 | ✅ | ✅ | 完全兼容 |
+| 期初余额录入 | ✅ | ✅ | 完全兼容 |
+| 试算平衡校验 | ✅ | ✅ | 完全兼容 |
+| 科目使用状态控制 | ✅ | ✅ | 完全兼容 |
+
+### 5.2 数据迁移接口
+
+支持从金蝶云星空导出科目数据（Excel），通过标准模板导入到本系统：
+
+```csv
+科目编码,科目名称,科目类型,余额方向,上级科目编码,数量核算,外币核算,辅助核算1,辅助核算2,...
 1001,库存现金,资产,借,,否,否,DEPT,PROJECT
-1002,银行存款,资产,借,,否,是,DEPT,BANKACCOUNT
-</code></pre>
-<p>---
-</p>
-<h2>六、数据字典与枚举
-</h2>
-<h3>6.1 科目类型枚举
-</h3>
-<table>
-<tr><th>编码</th><th>中文名</th><th>英文名</th><th>默认余额���向</th></tr>
-<tr><th>`Asset`</th><th>资产</th><th>Asset</th><th>借</th></tr>
-<tr><th>`Liability`</th><th>负债</th><th>Liability</th><th>贷</th></tr>
-<tr><th>`Equity`</th><th>权益</th><th>Equity</th><th>贷</th></tr>
-<tr><th>`Cost`</th><th>成本</th><th>Cost</th><th>借</th></tr>
-<tr><th>`ProfitLoss`</th><th>损益</th><th>ProfitLoss</th><th>借/贷</th></tr>
-<tr><th>`OffBalance`</th><th>表外</th><th>Off Balance</th><th>借/贷</th></tr>
-</table>
-<h3>6.2 辅助核算维度枚举
-</h3>
-<table>
-<tr><th>编码</th><th>中文名</th><th>是否树形</th><th>内置</th></tr>
-<tr><th>`DEPT`</th><th>部门</th><th>是</th><th>是</th></tr>
-<tr><th>`PERSON`</th><th>人员</th><th>是</th><th>是</th></tr>
-<tr><th>`SUPPLIER`</th><th>供应商</th><th>否</th><th>是</th></tr>
-<tr><th>`CUSTOMER`</th><th>客户</th><th>否</th><th>是</th></tr>
-<tr><th>`PROJECT`</th><th>项目</th><th>是</th><th>是</th></tr>
-<tr><th>`MATERIAL`</th><th>物料</th><th>否</th><th>是</th></tr>
-<tr><th>`BANKACCOUNT`</th><th>银行账户</th><th>否</th><th>是</th></tr>
-<tr><th>`COSTITEM`</th><th>费用项目</th><th>否</th><th>是</th></tr>
-<tr><th>`SELFDEF01~10`</th><th>自定义维度1~10</th><th>可配置</th><th>否</th></tr>
-</table>
-<p>---
-</p>
-<h2>七、性能与安全要求
-</h2>
-<table>
-<tr><th>指标</th><th>要求</th></tr>
-<tr><th>科目列表加载（1000条以内）</th><th>< 500ms</th></tr>
-<tr><th>单科目保存响应时间</th><th>< 200ms</th></tr>
-<tr><th>批量导入100条科目</th><th>< 5s</th></tr>
-<tr><th>支持单账套最大科目数</th><th>10,000+</th></tr>
-<tr><th>辅助核算维度最大绑定数</th><th>10个/科目</th></tr>
-<tr><th>权限控制</th><th>按账套隔离，管理员/财务角色分级</th></tr>
-<tr><th>操作日志</th><th>全量记录，增删改均写入 FA_SubjectChangeLog</th></tr>
-<tr><th>数据校验</th><th>科目编码唯一性、上下级关系、余额方向一致性</th></tr>
-</table>
-<p>---
-</p>
-<h2>八、上线依赖与风险
-</h2>
-<table>
-<tr><th>依赖项</th><th>前置模块</th><th>责任方</th><th>优先��</th></tr>
-<tr><th>账套管理</th><th>BD_AccountBook 表</th><th>后端</th><th>P0</th></tr>
-<tr><th>会计期间管理</th><th>BD_AccountPeriod 表</th><th>后端</th><th>P0</th></tr>
-<tr><th>组织架构（部门）</th><th>BD_Department 表</th><th>后端</th><th>P1</th></tr>
-<tr><th>币别汇率管理</th><th>BD_Currency 表</th><th>后端</th><th>P1</th></tr>
-<tr><th>用户权限体系</th><th>系统权限模块</th><th>后端</th><th>P0</th></tr>
-</table>
-<table>
-<tr><th>风险项</th><th>影响</th><th>缓解措施</th></tr>
-<tr><th>科目体系一旦启用后修改成本高</th><th>影响所有财务模块</th><th>上线前组织财务主管评审，制定标准化科目模板</th></tr>
-<tr><th>科目编码规则变更</th><th>需重新编码</th><th>在设计阶段确定规则，设计文档评审签字确认</th></tr>
-<tr><th>与现有 ERP 模块的数据对接</th><th>现有业务单据可能引用科目</th><th>制定过渡期方案：先并行，待新科目确认后批量迁移</th></tr>
-</table>
-<p>---
-</p>
-<h2>九、里程碑与排期建议
-</h2>
-<table>
-<tr><th>阶段</th><th>功能</th><th>工期建议</th><th>交付物</th></tr>
-<tr><th>**Phase 1**</th><th>科目 CRUD + 科目树 + 科目类型 + 余额方向</th><th>3 周</th><th>可用版本</th></tr>
-<tr><th>**Phase 2**</th><th>辅助核算维度绑定 + 受控字段配置</th><th>2 周</th><th>可用版本</th></tr>
-<tr><th>**Phase 3**</th><th>期初余额录入 + 试算平衡 + 批量导入/导出</th><th>2 周</th><th>可用版本</th></tr>
-<tr><th>**Phase 4**</th><th>科目模板管理 + 历史版本 + 审计日志</th><th>1 周</th><th>完整版本</th></tr>
-<tr><th>**合计**</th><th>**8 周（约2个月）**</th></tr>
-</table>
-<p>---
-</p>
-<h2>十、验收标准
-</h2>
-<table>
-<tr><th>验收条件</th><th>测试方法</th></tr>
-<tr><th>财务管理员可在 5 分钟内完成新增一级科目（含辅助核算）</th><th>操作计时</th></tr>
-<tr><th>100 条科目导入 < 3 分钟完成</th><th>性能测试</th></tr>
-<tr><th>试算平衡校验能正确识别不平衡场景</th><th>异常测试</th></tr>
-<tr><th>有发生额的科目无法被删除</th><th>边界测试</th></tr>
-<tr><th>不同账套的科目互不影响</th><th>隔离测试</th></tr>
-<tr><th>批量导入 Excel 格式错误有明确提示</th><th>异常测试</th></tr>
-</table>
-<p>---
-</p>
-<p><em>文档结束</em>
-</p>
-
-  </div>
-</div>
-</body>
-</html>
+1002,银行存款,资产,借,,否,是,DEPT,BANKACCOUNT</code></pre>
+<hr>
+<h2>六、数据字典与枚举</h2>
+<h3>6.1 科目类型枚举</h3>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>编码</th><th>中文名</th><th>英文名</th><th>默认余额方向</th></tr></thead><tbody><tr><td><code>Asset</code></td><td>资产</td><td>Asset</td><td>借</td></tr><tr><td><code>Liability</code></td><td>负债</td><td>Liability</td><td>贷</td></tr><tr><td><code>Equity</code></td><td>权益</td><td>Equity</td><td>贷</td></tr><tr><td><code>Cost</code></td><td>成本</td><td>Cost</td><td>借</td></tr><tr><td><code>ProfitLoss</code></td><td>损益</td><td>ProfitLoss</td><td>借/贷</td></tr><tr><td><code>OffBalance</code></td><td>表外</td><td>Off Balance</td><td>借/贷</td></tr></tbody></table></div>
+<h3>6.2 辅助核算维度枚举</h3>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>编码</th><th>中文名</th><th>是否树形</th><th>内置</th></tr></thead><tbody><tr><td><code>DEPT</code></td><td>部门</td><td>是</td><td>是</td></tr><tr><td><code>PERSON</code></td><td>人员</td><td>是</td><td>是</td></tr><tr><td><code>SUPPLIER</code></td><td>供应商</td><td>否</td><td>是</td></tr><tr><td><code>CUSTOMER</code></td><td>客户</td><td>否</td><td>是</td></tr><tr><td><code>PROJECT</code></td><td>项目</td><td>是</td><td>是</td></tr><tr><td><code>MATERIAL</code></td><td>物料</td><td>否</td><td>是</td></tr><tr><td><code>BANKACCOUNT</code></td><td>银行账户</td><td>否</td><td>是</td></tr><tr><td><code>COSTITEM</code></td><td>费用项目</td><td>否</td><td>是</td></tr><tr><td><code>SELFDEF01~10</code></td><td>自定义维度1~10</td><td>可配置</td><td>否</td></tr></tbody></table></div>
+<hr>
+<h2>七、性能与安全要求</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>指标</th><th>要求</th></tr></thead><tbody><tr><td>科目列表加载（1000条以内）</td><td>&lt; 500ms</td></tr><tr><td>单科目保存响应时间</td><td>&lt; 200ms</td></tr><tr><td>批量导入100条科目</td><td>&lt; 5s</td></tr><tr><td>支持单账套最大科目数</td><td>10,000+</td></tr><tr><td>辅助核算维度最大绑定数</td><td>10个/科目</td></tr><tr><td>权限控制</td><td>按账套隔离，管理员/财务角色分级</td></tr><tr><td>操作日志</td><td>全量记录，增删改均写入 t_bd_subjectChangeLog</td></tr><tr><td>数据校验</td><td>科目编码唯一性、上下级关系、余额方向一致性</td></tr></tbody></table></div>
+<hr>
+<h2>八、上线依赖与风险</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:72px"></colgroup><thead><tr><th>依赖项</th><th>前置模块</th><th>责任方</th><th>优先级</th></tr></thead><tbody><tr><td>账套管理</td><td>t_bd_accountBook 表</td><td>后端</td><td>P0</td></tr><tr><td>会计期间管理</td><td>BD_AccountPeriod 表</td><td>后端</td><td>P0</td></tr><tr><td>组织架构（部门）</td><td>BD_Department 表</td><td>后端</td><td>P1</td></tr><tr><td>币别汇率管理</td><td>BD_Currency 表</td><td>后端</td><td>P1</td></tr><tr><td>用户权限体系</td><td>系统权限模块</td><td>后端</td><td>P0</td></tr></tbody></table></div>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>风险项</th><th>影响</th><th>缓解措施</th></tr></thead><tbody><tr><td>科目体系一旦启用后修改成本高</td><td>影响所有财务模块</td><td>上线前组织财务主管评审，制定标准化科目模板</td></tr><tr><td>科目编码规则变更</td><td>需重新编码</td><td>在设计阶段确定规则，设计文档评审签字确认</td></tr><tr><td>与现有 ERP 模块的数据对接</td><td>现有业务单据可能引用科目</td><td>制定过渡期方案：先并行，待新科目确认后批量迁移</td></tr></tbody></table></div>
+<hr>
+<h2>九、里程碑与顺序位建议（工期仅为历史参考，实际以顺序位路线图为准）</h2>
+<div class="tablewrap"><table><colgroup><col style="width:98px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>阶段</th><th>功能</th><th>工期建议</th><th>交付物</th></tr></thead><tbody><tr><td><strong>Phase 1</strong></td><td>科目 CRUD + 科目树 + 科目类型 + 余额方向</td><td>3 周</td><td>可用版本</td></tr><tr><td><strong>Phase 2</strong></td><td>辅助核算维度绑定 + 受控字段配置</td><td>2 周</td><td>可用版本</td></tr><tr><td><strong>Phase 3</strong></td><td>期初余额录入 + 试算平衡 + 批量导入/导出</td><td>2 周</td><td>可用版本</td></tr><tr><td><strong>Phase 4</strong></td><td>科目模板管理 + 历史版本 + 审计日志</td><td>1 周</td><td>完整版本</td></tr><tr><td><strong>合计</strong></td><td></td><td><strong>8 周（约2个月）</strong></td><td></td></tr></tbody></table></div>
+<hr>
+<h2>十、验收标准</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>验收条件</th><th>测试方法</th></tr></thead><tbody><tr><td>财务管理员可在 5 分钟内完成新增一级科目（含辅助核算）</td><td>操作计时</td></tr><tr><td>100 条科目导入 &lt; 3 分钟完成</td><td>性能测试</td></tr><tr><td>试算平衡校验能正确识别不平衡场景</td><td>异常测试</td></tr><tr><td>有发生额的科目无法被删除</td><td>边界测试</td></tr><tr><td>不同账套的科目互不影响</td><td>隔离测试</td></tr><tr><td>批量导入 Excel 格式错误有明确提示</td><td>异常测试</td></tr></tbody></table></div>
+<hr>
+<p>*文档结束*</p></div></div></body></html>

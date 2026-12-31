@@ -1,8 +1,45 @@
 # AP进项发票管理模块 — 需求分析与技术规格说明书
 
+> ## ★ VoionERP.Net 适配声明（开发前必读，以本节为准）
+>
+> 本文件来源：历史资产库 `erp-finance-docs`，**仅业务规则层可复用**；工程契约层（DDL、表头、服务接口、技术栈）已按 VoionERP.Net 现行基线统一改造。**禁止再按原仓库建表或写接口**。
+>
+> | 项 | 现行基线（以此为准） |
+> |---|---|
+> | 技术栈 | .NET Framework 4.0 + C# + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+ |
+> | 开发方式 | Codex + VS2022，传统 .csproj 需手工添加 <Compile Include>；SVN 工作副本，不自行 commit |
+> | 分层落地 | *.Interface/（IXxxService.cs）、*.Services/、*.Biz/、*.DataRepositories/、*.UI/ |
+> | 实体与数据访问 | EntityBase<T> + [DbTable]/[DbColumn]；CRUD 首选 EntityDataFactory<T>；复杂查询 Voion.DataMapping.DbHelper；跨公司事务 DataRepository.CreateTransactionWithCompanyId() |
+> | 表命名与表头 | t_fi_* / t_bd_* 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10) 与 creator/createTime/modifier/modifyTime 审计列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |
+> | 服务契约 | IFi<模块>Service WCF 接口 [ServiceContract]/[OperationContract]，非 RESTful；禁止 /api/v1/... 路径 |
+> | 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |
+> | 多语言与准则 | 复用 f_ml_get_language_res / sys_dict_multi / @languageCode / LanguageId；CAS / IFRS / 本地 GAAP 平行账簿 |
+> | 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |
+>
+> **本文件 WCF 服务契约**：`IFiApInvoiceService` ｜ **代码落点**：`FiFoundation / FiApInvoice`
+> **改造统计**：DDL 7 处、接口 45 处、表名引用 24 处、口径修正 5 处
+
+**本文件表名映射（旧 → 现行）**：
+
+| 原表名 | 现行表名 | 说明 |
+|---|---|---|
+| `ap_invoice` | `dbo.t_fi_apInvoice` | 按现行表头规范新建/扩展 |
+| `ap_invoice_item` | `dbo.t_fi_apInvoiceItem` | 按现行表头规范新建/扩展 |
+| `ap_match_result` | `dbo.t_fi_apMatchResult` | 按现行表头规范新建/扩展 |
+| `ap_cert_record` | `dbo.t_fi_apCertRecord` | 按现行表头规范新建/扩展 |
+| `ap_red_letter` | `dbo.t_fi_apRedLetter` | 按现行表头规范新建/扩展 |
+| `ap_invoice_attachment` | `dbo.t_fi_apInvoiceAttachment` | 按现行表头规范新建/扩展 |
+| `ap_invoice_writeoff` | `dbo.t_fi_apInvoiceWriteoff` | 按现行表头规范新建/扩展 |
+
+> **⚠ 本文件特别提示**：三单匹配、认证抵扣、红字冲红、AP01~AP07 凭证模板可复用；现有 InvoiceSystem 实为销项开票，非进项核销，本模块须从零建设。泰国 THVO 走 AP 发票池下推为已有本地化差异，须保留。
+
+> 逐份改造明细与风险提示见：[《参考资产改造对照台账》](../../业账一体化_参考资产改造对照台账.html) ｜ [《公共支持底座数据模型 A1-03》](../../A1-03_公共支持底座数据模型.html)
+>
+---
+
 ## AP Purchase Invoice Management Module — Technical Specification
 
-> **项目**: Dev_Dept ERP 财务管理系统  
+> **项目**: VoionERP.Net（业账一体化 · 替代金蝶）  
 > **模块**: AP进项发票管理 (Accounts Payable Purchase Invoice Management)  
 > **版本**: v1.0  
 > **日期**: 2026-04-20  
@@ -21,7 +58,7 @@
 
 ### 1.2 在整体流程中的位置
 
-```
+```csharp
 ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────────┐
 │ 采购申请  │─▶│ 采购订单  │─▶│ 收货入库  │─▶│ 供应商发票到达     │
 │ PR       │  │ PO       │  │ GR       │  │ (纸质/电子/全电)   │
@@ -29,7 +66,7 @@
                                                        │
                                                        ▼
                                             ┌──────────────────┐
-                                            │  📥 发票查验      │ ← 发票查验模块(已建)
+                                            │  📥 发票查验      │ ← 发票查验模块（源码复核：仅部分查验调用，按基线复核）
                                             │  验真+状态检测     │
                                             └────────┬─────────┘
                                                      │ 通过
@@ -197,24 +234,24 @@ AP进项发票管理
 
 ```
 ┌──────────────────┐          ┌──────────────────┐
-│  ap_invoice       │          │  ap_invoice_item │
+│  t_fi_apInvoice       │          │  t_fi_apInvoiceItem │
 │  ★进项发票主表     │ 1─────N  │  ★发票明细行     │
 │                  │          │                  │
 │  API202604000001 │          │  行1:物料A ¥10k  │
 │  供应商:XX公司    │          │  行2:物料B ¥20k  │
 ├──────────────────┤          ├──────────────────┤
-│  ap_match_result │          │  ap_cert_record  │
+│  t_fi_apMatchResult │          │  t_fi_apCertRecord  │
 │  三单匹配结果     │ 1─────1  │  认证抵扣记录     │
 │                  │          │                  │
 │  PO:匹配 ✅      │          │  2026-04勾选     │
 │  GR:差异 ⚠️      │          │  抵扣税额¥2.5k   │
 ├──────────────────┤          ├──────────────────┤
-│  ap_red_letter   │          │  ap_tax_split    │
+│  t_fi_apRedLetter   │          │  ap_tax_split    │
 │  红字信息表       │          │  税额拆分明细     │
 │                  │          │                  │
 │  红冲原票关联     │          │  进项税/销项税    │
 ├──────────────────┤          ├──────────────────┤
-│  ap_invoice_writeoff        │                  │
+│  t_fi_apInvoiceWriteoff        │                  │
 │  发票核销明细     │ N────────│ (来自实付付款)   │
 │                  │          │                  │
 │  WO:核销¥5k      │          │                  │
@@ -223,342 +260,298 @@ AP进项发票管理
 
 ### 3.2 表结构DDL
 
-#### 表1: ap_invoice（进项发票主表）
+#### 表1: t_fi_apInvoice（进项发票主表）
 
 ```sql
-CREATE TABLE ap_invoice (
-    id                BIGINT PRIMARY KEY AUTO_INCREMENT,
-    invoice_no        VARCHAR(20)    NOT NULL        COMMENT '发票号码(8位或20位全电)',
-    invoice_code      VARCHAR(20)    DEFAULT NULL    COMMENT '发票代码(全电票为空)',
-    invoice_date      DATE           NOT NULL        COMMENT '开票日期',
-    invoice_kind      VARCHAR(4)     NOT NULL        COMMENT '票种代码:01专票/04普票/08电子专/10电子普等',
-    
-    -- 供应商信息
-    supplier_id       BIGINT         NOT NULL        COMMENT '供应商ID(关联supplier主表)',
-    supplier_name     VARCHAR(200)   NOT NULL        COMMENT '供应商名称(冗余)',
-    supplier_tax_code VARCHAR(30)    NOT NULL        COMMENT '供应商税号',
-    
-    -- 购方信息(即本公司)
-    buyer_name        VARCHAR(200)   DEFAULT NULL    COMMENT '购方名称',
-    buyer_tax_code    VARCHAR(30)    DEFAULT NULL    COMMENT '购方税号',
-    
-    -- 金额信息
-    amount_with_tax   DECIMAL(14,2)  NOT NULL        COMMENT '价税合计',
-    amount_no_tax     DECIMAL(14,2)  NOT NULL        COMMENT '不含税金额',
-    tax_amount        DECIMAL(14,2)  NOT NULL        COMMENT '税额合计',
-    currency          VARCHAR(6)     NOT NULL DEFAULT 'CNY' COMMENT '币种',
-    
-    -- 发票来源
-    source_type       VARCHAR(20)    NOT NULL DEFAULT 'manual' 
-        COMMENT '来源: manual手工/ocr识别/batch批量/xml电子/xml_auto自动采集',
-    source_ref_id     BIGINT         DEFAULT NULL    COMMENT '关联来源ID(查验记录ID等)',
-    
-    -- 查验联动
-    verify_log_id     BIGINT         DEFAULT NULL    COMMENT '关联发票查验记录ID',
-    verify_status     TINYINT        NOT NULL DEFAULT 0 
-        COMMENT '查验状态: 0未查/1通过/2异常/3拒绝',
-    
-    -- 三单匹配
-    match_status      TINYINT        NOT NULL DEFAULT 0 
-        COMMENT '匹配状态: 0未匹配/1自动匹配/2人工确认/3差异待审/4豁免匹配',
-    match_result_id   BIGINT         DEFAULT NULL    COMMENT '关联匹配结果ID',
-    
-    -- 入账状态
-    accounting_status TINYINT        NOT NULL DEFAULT 0 
-        COMMENT '入账状态: 0待入账/1已入账/2已撤回/3已红冲',
-    accounting_date   DATE           DEFAULT NULL    COMMENT '入账日期',
-    voucher_id        BIGINT         DEFAULT NULL    COMMENT '关联凭证ID',
-    
-    -- 付款核销状态（与实付付款模块联动）
-    payment_status    TINYINT        NOT NULL DEFAULT 0 
-        COMMENT '付款核销状态: 0未付款/1部分付款/2已付清',
-    total_paid_amount DECIMAL(14,2)  NOT NULL DEFAULT 0.00 
-        COMMENT '累计已付金额(由实付付款核销回调累计)',
-    total_writeoff_amt DECIMAL(14,2) NOT NULL DEFAULT 0.00 
-        COMMENT '累计已核销金额(由实付付款核销回调累计)',
-    
-    -- 认证状态
-    cert_status       TINYINT        NOT NULL DEFAULT 0 
-        COMMENT '认证状态: 0未认证/1已勾选/2已抵扣/3进项转出/4不可抵扣',
-    cert_period       VARCHAR(20)    DEFAULT NULL    COMMENT '认证所属期间(如2026-04)',
-    
-    -- 红字关联
-    is_red_letter     TINYINT        NOT NULL DEFAULT 0 COMMENT '是否红字发票: 0否 1是',
-    original_invoice_id BIGINT       DEFAULT NULL    COMMENT '原蓝字发票ID(红字时关联)',
-    red_letter_id     BIGINT         DEFAULT NULL    COMMENT '关联红字信息表ID',
-    
-    -- 发票类型标记
-    invoice_category  VARCHAR(20)    NOT NULL DEFAULT 'purchase' 
-        COMMENT '发票类别: purchase采购/expense费用/asset资产/import进口',
-    has_po            TINYINT        NOT NULL DEFAULT 1 COMMENT '是否有关联PO: 0无 1有',
-    
-    -- 附件
-    attachment_count  TINYINT        DEFAULT 0       COMMENT '附件数量',
-    
-    -- 备注
-    remark            VARCHAR(500)   DEFAULT NULL    COMMENT '备注',
-    
-    -- 审计字段
-    created_by        BIGINT         NOT NULL        COMMENT '创建人',
-    created_at        DATETIME       DEFAULT CURRENT_TIMESTAMP,
-    updated_by        BIGINT         DEFAULT NULL,
-    updated_at        DATETIME       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
-    -- 索引
-    UNIQUE KEY uk_invoice (invoice_code, invoice_no),
-    INDEX idx_supplier (supplier_id),
-    INDEX idx_verify_status (verify_status),
-    INDEX idx_match_status (match_status),
-    INDEX idx_accounting_status (accounting_status),
-    INDEX idx_payment_status (payment_status),
-    INDEX idx_cert_status (cert_status),
-    INDEX idx_invoice_date (invoice_date),
-    INDEX idx_invoice_kind (invoice_kind),
-    INDEX idx_created_at (created_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 
-COMMENT='AP进项发票主表 - 每张发票一条记录';
+IF OBJECT_ID('dbo.t_fi_apInvoice', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_apInvoice
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    invoice_no VARCHAR(20) NOT NULL,  -- 发票号码(8位或20位全电)
+    invoice_code VARCHAR(20) NULL,  -- 发票代码(全电票为空)
+    invoice_date DATE NOT NULL,  -- 开票日期
+    invoice_kind VARCHAR(4) NOT NULL,  -- 票种代码:01专票/04普票/08电子专/10电子普等
+    supplier_id INT NOT NULL,  -- 供应商ID(关联supplier主表)
+    supplier_name VARCHAR(200) NOT NULL,  -- 供应商名称(冗余)
+    supplier_tax_code VARCHAR(30) NOT NULL,  -- 供应商税号
+    buyer_name VARCHAR(200) NULL,  -- 购方名称
+    buyer_tax_code VARCHAR(30) NULL,  -- 购方税号
+    amount_with_tax DECIMAL(14,2) NOT NULL,  -- 价税合计
+    amount_no_tax DECIMAL(14,2) NOT NULL,  -- 不含税金额
+    tax_amount DECIMAL(14,2) NOT NULL,  -- 税额合计
+    currency VARCHAR(6) NOT NULL DEFAULT 'CNY',  -- 币种
+    source_type VARCHAR(20) NOT NULL DEFAULT 'manual',  -- 来源: manual手工/ocr识别/batch批量/xml电子/xml_auto自动采集
+    source_ref_id INT NULL,  -- 关联来源ID(查验记录ID等)
+    verify_log_id INT NULL,  -- 关联发票查验记录ID
+    verify_status TINYINT NOT NULL DEFAULT 0,  -- 查验状态: 0未查/1通过/2异常/3拒绝
+    match_status TINYINT NOT NULL DEFAULT 0,  -- 匹配状态: 0未匹配/1自动匹配/2人工确认/3差异待审/4豁免匹配
+    match_result_id INT NULL,  -- 关联匹配结果ID
+    accounting_status TINYINT NOT NULL DEFAULT 0,  -- 入账状态: 0待入账/1已入账/2已撤回/3已红冲
+    accounting_date DATE NULL,  -- 入账日期
+    voucher_id INT NULL,  -- 关联凭证ID
+    payment_status TINYINT NOT NULL DEFAULT 0,  -- 付款核销状态: 0未付款/1部分付款/2已付清
+    total_paid_amount DECIMAL(14,2) NOT NULL DEFAULT 0.00,  -- 累计已付金额(由实付付款核销回调累计)
+    total_writeoff_amt DECIMAL(14,2) NOT NULL DEFAULT 0.00,  -- 累计已核销金额(由实付付款核销回调累计)
+    cert_status TINYINT NOT NULL DEFAULT 0,  -- 认证状态: 0未认证/1已勾选/2已抵扣/3进项转出/4不可抵扣
+    cert_period VARCHAR(20) NULL,  -- 认证所属期间(如2026-04)
+    is_red_letter TINYINT NOT NULL DEFAULT 0,  -- 是否红字发票: 0否 1是
+    original_invoice_id INT NULL,  -- 原蓝字发票ID(红字时关联)
+    red_letter_id INT NULL,  -- 关联红字信息表ID
+    invoice_category VARCHAR(20) NOT NULL DEFAULT 'purchase',  -- 发票类别: purchase采购/expense费用/asset资产/import进口
+    has_po TINYINT NOT NULL DEFAULT 1,  -- 是否有关联PO: 0无 1有
+    attachment_count TINYINT DEFAULT 0,  -- 附件数量
+    remark VARCHAR(500) NULL,  -- 备注
+    created_by INT NOT NULL,  -- 创建人
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_by INT NULL,
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT UQ_t_fi_apInvoice_1 UNIQUE (invoice_code, invoice_no)
+    CONSTRAINT PK_t_fi_apInvoice PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoice_1 ON dbo.t_fi_apInvoice (supplier_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoice_2 ON dbo.t_fi_apInvoice (verify_status);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoice_3 ON dbo.t_fi_apInvoice (match_status);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoice_4 ON dbo.t_fi_apInvoice (accounting_status);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoice_5 ON dbo.t_fi_apInvoice (payment_status);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoice_6 ON dbo.t_fi_apInvoice (cert_status);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoice_7 ON dbo.t_fi_apInvoice (invoice_date);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoice_8 ON dbo.t_fi_apInvoice (invoice_kind);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoice_9 ON dbo.t_fi_apInvoice (created_at);
+END
+GO
 ```
 
-#### 表2: ap_invoice_item（发票明细行）
+#### 表2: t_fi_apInvoiceItem（发票明细行）
 
 ```sql
-CREATE TABLE ap_invoice_item (
-    id                BIGINT PRIMARY KEY AUTO_INCREMENT,
-    invoice_id        BIGINT         NOT NULL        COMMENT '关联进项发票ID',
-    line_no           TINYINT        NOT NULL        COMMENT '行号(从1开始)',
-    
-    -- 商品/服务信息
-    item_name         VARCHAR(200)   NOT NULL        COMMENT '商品/服务名称',
-    item_spec         VARCHAR(100)   DEFAULT NULL    COMMENT '规格型号',
-    unit              VARCHAR(20)    DEFAULT NULL    COMMENT '计量单位',
-    quantity          DECIMAL(14,4)  NOT NULL DEFAULT 1 COMMENT '数量',
-    unit_price        DECIMAL(14,4)  NOT NULL        COMMENT '单价(不含税)',
-    
-    -- 金额
-    amount_no_tax     DECIMAL(14,2)  NOT NULL        COMMENT '不含税金额',
-    tax_rate          DECIMAL(5,2)   NOT NULL        COMMENT '税率(%)',
-    tax_amount        DECIMAL(14,2)  NOT NULL        COMMENT '税额',
-    amount_with_tax   DECIMAL(14,2)  NOT NULL        COMMENT '价税合计',
-    
-    -- 匹配关联
-    po_line_id        BIGINT         DEFAULT NULL    COMMENT '关联采购订单行ID',
-    gr_line_id        BIGINT         DEFAULT NULL    COMMENT '关联入库单行ID',
-    
-    -- 会计科目(费用分摊)
-    account_code      VARCHAR(20)    DEFAULT NULL    COMMENT '费用/采购科目代码',
-    cost_center       VARCHAR(50)    DEFAULT NULL    COMMENT '成本中心',
-    department_id     BIGINT         DEFAULT NULL    COMMENT '部门ID',
-    project_id        BIGINT         DEFAULT NULL    COMMENT '项目ID',
-    
-    sort_order        INT            DEFAULT 0       COMMENT '排序号',
-    
-    created_at        DATETIME       DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
-    INDEX idx_invoice_id (invoice_id),
-    INDEX idx_po_line (po_line_id),
-    INDEX idx_gr_line (gr_line_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 
-COMMENT='AP进项发票明细行 - 对应发票上的商品行';
+IF OBJECT_ID('dbo.t_fi_apInvoiceItem', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_apInvoiceItem
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    invoice_id INT NOT NULL,  -- 关联进项发票ID
+    line_no TINYINT NOT NULL,  -- 行号(从1开始)
+    item_name VARCHAR(200) NOT NULL,  -- 商品/服务名称
+    item_spec VARCHAR(100) NULL,  -- 规格型号
+    unit VARCHAR(20) NULL,  -- 计量单位
+    quantity DECIMAL(14,4) NOT NULL DEFAULT 1,  -- 数量
+    unit_price DECIMAL(14,4) NOT NULL,  -- 单价(不含税)
+    amount_no_tax DECIMAL(14,2) NOT NULL,  -- 不含税金额
+    tax_rate DECIMAL(5,2) NOT NULL,  -- 税率(%)
+    tax_amount DECIMAL(14,2) NOT NULL,  -- 税额
+    amount_with_tax DECIMAL(14,2) NOT NULL,  -- 价税合计
+    po_line_id INT NULL,  -- 关联采购订单行ID
+    gr_line_id INT NULL,  -- 关联入库单行ID
+    account_code VARCHAR(20) NULL,  -- 费用/采购科目代码
+    cost_center VARCHAR(50) NULL,  -- 成本中心
+    department_id INT NULL,  -- 部门ID
+    project_id INT NULL,  -- 项目ID
+    sort_order INT DEFAULT 0,  -- 排序号
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_apInvoiceItem PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoiceItem_1 ON dbo.t_fi_apInvoiceItem (invoice_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoiceItem_2 ON dbo.t_fi_apInvoiceItem (po_line_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoiceItem_3 ON dbo.t_fi_apInvoiceItem (gr_line_id);
+END
+GO
 ```
 
-#### 表3: ap_match_result（三单匹配结果表）
+#### 表3: t_fi_apMatchResult（三单匹配结果表）
 
 ```sql
-CREATE TABLE ap_match_result (
-    id                BIGINT PRIMARY KEY AUTO_INCREMENT,
-    invoice_id        BIGINT         NOT NULL        COMMENT '关联进项发票ID',
-    
-    -- 匹配方式
-    match_type        VARCHAR(20)    NOT NULL 
-        COMMENT '匹配方式: auto自动/manual人工/exempt豁免/no_po无PO',
-    
-    -- PO关联
-    po_id             BIGINT         DEFAULT NULL    COMMENT '关联采购订单ID',
-    po_no             VARCHAR(30)    DEFAULT NULL    COMMENT '采购订单号(冗余)',
-    
-    -- GR关联
-    gr_id             BIGINT         DEFAULT NULL    COMMENT '关联入库单ID',
-    gr_no             VARCHAR(30)    DEFAULT NULL    COMMENT '入库单号(冗余)',
-    
-    -- 匹配结果
-    match_status      TINYINT        NOT NULL DEFAULT 0
-        COMMENT '匹配结果: 0待匹配/1完全匹配/2价格差异/3数量差异/4税码差异/5多差异',
-    
-    -- 差异详情
-    price_diff        DECIMAL(14,2)  DEFAULT NULL    COMMENT '价格差异额',
-    price_diff_pct    DECIMAL(5,2)   DEFAULT NULL    COMMENT '价格差异率(%)',
-    qty_diff          DECIMAL(14,4)  DEFAULT NULL    COMMENT '数量差异',
-    tax_diff          DECIMAL(14,2)  DEFAULT NULL    COMMENT '税额差异',
-    
-    -- 容差检查
-    tolerance_check   VARCHAR(10)    NOT NULL DEFAULT 'PASS' 
-        COMMENT '容差检查: PASS通过/WARN警告/FAIL超限',
-    
-    -- 审批
-    approval_status   TINYINT        NOT NULL DEFAULT 0 
-        COMMENT '审批状态: 0无需审批/1待审批/2已批准/3已拒绝',
-    approved_by       BIGINT         DEFAULT NULL    COMMENT '审批人',
-    approved_at       DATETIME       DEFAULT NULL    COMMENT '审批时间',
-    approval_note     VARCHAR(500)   DEFAULT NULL    COMMENT '审批备注',
-    
-    -- 匹配行明细(JSON)
-    match_detail      JSON           DEFAULT NULL    COMMENT '匹配行明细(逐行对比结果)',
-    
-    remark            VARCHAR(500)   DEFAULT NULL,
-    created_by        BIGINT         NOT NULL,
-    created_at        DATETIME       DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
-    INDEX idx_invoice_id (invoice_id),
-    INDEX idx_po_id (po_id),
-    INDEX idx_match_status (match_status),
-    INDEX idx_approval (approval_status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 
-COMMENT='三单匹配结果表 - PO+GR+Invoice三单校验';
+IF OBJECT_ID('dbo.t_fi_apMatchResult', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_apMatchResult
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    invoice_id INT NOT NULL,  -- 关联进项发票ID
+    match_type VARCHAR(20) NOT NULL,  -- 匹配方式: auto自动/manual人工/exempt豁免/no_po无PO
+    po_id INT NULL,  -- 关联采购订单ID
+    po_no VARCHAR(30) NULL,  -- 采购订单号(冗余)
+    gr_id INT NULL,  -- 关联入库单ID
+    gr_no VARCHAR(30) NULL,  -- 入库单号(冗余)
+    match_status TINYINT NOT NULL DEFAULT 0,  -- 匹配结果: 0待匹配/1完全匹配/2价格差异/3数量差异/4税码差异/5多差异
+    price_diff DECIMAL(14,2) NULL,  -- 价格差异额
+    price_diff_pct DECIMAL(5,2) NULL,  -- 价格差异率(%)
+    qty_diff DECIMAL(14,4) NULL,  -- 数量差异
+    tax_diff DECIMAL(14,2) NULL,  -- 税额差异
+    tolerance_check VARCHAR(10) NOT NULL DEFAULT 'PASS',  -- 容差检查: PASS通过/WARN警告/FAIL超限
+    approval_status TINYINT NOT NULL DEFAULT 0,  -- 审批状态: 0无需审批/1待审批/2已批准/3已拒绝
+    approved_by INT NULL,  -- 审批人
+    approved_at DATETIME NULL,  -- 审批时间
+    approval_note VARCHAR(500) NULL,  -- 审批备注
+    match_detail NVARCHAR(MAX) NULL,  -- 匹配行明细(逐行对比结果)
+    remark VARCHAR(500) NULL,
+    created_by INT NOT NULL,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_apMatchResult PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_apMatchResult_1 ON dbo.t_fi_apMatchResult (invoice_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_apMatchResult_2 ON dbo.t_fi_apMatchResult (po_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_apMatchResult_3 ON dbo.t_fi_apMatchResult (match_status);
+CREATE NONCLUSTERED INDEX IX_t_fi_apMatchResult_4 ON dbo.t_fi_apMatchResult (approval_status);
+END
+GO
 ```
 
-#### 表4: ap_cert_record（认证抵扣记录表）
+#### 表4: t_fi_apCertRecord（认证抵扣记录表）
 
 ```sql
-CREATE TABLE ap_cert_record (
-    id                BIGINT PRIMARY KEY AUTO_INCREMENT,
-    invoice_id        BIGINT         NOT NULL        COMMENT '关联进项发票ID',
-    
-    -- 认证信息
-    cert_type         VARCHAR(20)    NOT NULL DEFAULT 'deduct' 
-        COMMENT '类型: deduct可抵扣/transfer_out进项转出/no_deduct不可抵扣/surcharge加计抵减',
-    cert_period       VARCHAR(20)    NOT NULL        COMMENT '认证所属期间(如2026-04)',
-    
-    -- 金额
-    tax_amount        DECIMAL(14,2)  NOT NULL        COMMENT '认证/转出/加计税额',
-    surcharge_rate    DECIMAL(5,2)   DEFAULT NULL    COMMENT '加计抵减率(%)',
-    surcharge_amount  DECIMAL(14,2)  DEFAULT NULL    COMMENT '加计抵减额',
-    
-    -- 进项转出原因
-    transfer_reason   VARCHAR(30)    DEFAULT NULL 
-        COMMENT '转出原因: non_taxable非应税/collective集体福利/personal个人消费/abnormal_loss非正常损失/export免税出口/other其他',
-    
-    -- 凭证关联
-    voucher_id        BIGINT         DEFAULT NULL    COMMENT '关联凭证ID(进项转出时生成)',
-    
-    -- 状态
-    status            TINYINT        NOT NULL DEFAULT 1 
-        COMMENT '状态: 0已撤销/1有效',
-    revoked_at        DATETIME       DEFAULT NULL    COMMENT '撤销时间',
-    
-    remark            VARCHAR(500)   DEFAULT NULL,
-    created_by        BIGINT         NOT NULL,
-    created_at        DATETIME       DEFAULT CURRENT_TIMESTAMP,
-    
-    INDEX idx_invoice_id (invoice_id),
-    INDEX idx_cert_period (cert_period),
-    INDEX idx_cert_type (cert_type),
-    INDEX idx_status (status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 
-COMMENT='进项发票认证抵扣记录 - 勾选认证/进项转出/加计抵减';
+IF OBJECT_ID('dbo.t_fi_apCertRecord', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_apCertRecord
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    invoice_id INT NOT NULL,  -- 关联进项发票ID
+    cert_type VARCHAR(20) NOT NULL DEFAULT 'deduct',  -- 类型: deduct可抵扣/transfer_out进项转出/no_deduct不可抵扣/surcharge加计抵减
+    cert_period VARCHAR(20) NOT NULL,  -- 认证所属期间(如2026-04)
+    tax_amount DECIMAL(14,2) NOT NULL,  -- 认证/转出/加计税额
+    surcharge_rate DECIMAL(5,2) NULL,  -- 加计抵减率(%)
+    surcharge_amount DECIMAL(14,2) NULL,  -- 加计抵减额
+    transfer_reason VARCHAR(30) NULL,  -- 转出原因: non_taxable非应税/collective集体福利/personal个人消费/abnormal_loss非正常损失/export免税出口/other其他
+    voucher_id INT NULL,  -- 关联凭证ID(进项转出时生成)
+    status TINYINT NOT NULL DEFAULT 1,  -- 状态: 0已撤销/1有效
+    revoked_at DATETIME NULL,  -- 撤销时间
+    remark VARCHAR(500) NULL,
+    created_by INT NOT NULL,
+    created_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_apCertRecord PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_apCertRecord_1 ON dbo.t_fi_apCertRecord (invoice_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_apCertRecord_2 ON dbo.t_fi_apCertRecord (cert_period);
+CREATE NONCLUSTERED INDEX IX_t_fi_apCertRecord_3 ON dbo.t_fi_apCertRecord (cert_type);
+CREATE NONCLUSTERED INDEX IX_t_fi_apCertRecord_4 ON dbo.t_fi_apCertRecord (status);
+END
+GO
 ```
 
-#### 表5: ap_red_letter（红字信息表）
+#### 表5: t_fi_apRedLetter（红字信息表）
 
 ```sql
-CREATE TABLE ap_red_letter (
-    id                BIGINT PRIMARY KEY AUTO_INCREMENT,
-    red_letter_no     VARCHAR(30)    NOT NULL UNIQUE COMMENT '红字信息表编号',
-    
-    -- 原发票关联
-    original_invoice_id BIGINT       NOT NULL        COMMENT '原蓝字发票ID',
-    original_invoice_no VARCHAR(20)  NOT NULL        COMMENT '原发票号码(冗余)',
-    original_invoice_code VARCHAR(20) DEFAULT NULL   COMMENT '原发票代码',
-    
-    -- 红字信息
-    red_reason        VARCHAR(30)    NOT NULL 
-        COMMENT '红字原因: return退货/discount折让/quality质量问题/wrong_info开票有误/other其他',
-    red_amount_no_tax DECIMAL(14,2)  NOT NULL        COMMENT '红冲不含税金额',
-    red_tax_amount    DECIMAL(14,2)  NOT NULL        COMMENT '红冲税额',
-    red_amount_total  DECIMAL(14,2)  NOT NULL        COMMENT '红冲价税合计',
-    is_partial        TINYINT        NOT NULL DEFAULT 0 COMMENT '是否部分红冲: 0全部 1部分',
-    
-    -- 审批流程
-    status            TINYINT        NOT NULL DEFAULT 0 
-        COMMENT '状态: 0草稿/1待供应商确认/2已确认/3已开红票/4已作废',
-    supplier_confirmed TINYINT       NOT NULL DEFAULT 0 COMMENT '供应商确认: 0否 1是',
-    confirmed_at      DATETIME       DEFAULT NULL    COMMENT '确认时间',
-    
-    -- 红字发票回填
-    red_invoice_id    BIGINT         DEFAULT NULL    COMMENT '收到的红字发票ID(回填)',
-    red_invoice_no    VARCHAR(20)    DEFAULT NULL    COMMENT '红字发票号码(回填)',
-    
-    -- 凭证关联
-    voucher_id        BIGINT         DEFAULT NULL    COMMENT '冲回凭证ID',
-    
-    remark            VARCHAR(500)   DEFAULT NULL,
-    created_by        BIGINT         NOT NULL,
-    created_at        DATETIME       DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
-    INDEX idx_original (original_invoice_id),
-    INDEX idx_status (status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 
-COMMENT='红字信息表 - 进项红字发票申请与追踪';
+IF OBJECT_ID('dbo.t_fi_apRedLetter', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_apRedLetter
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    red_letter_no VARCHAR(30) NOT NULL,  -- 红字信息表编号
+    original_invoice_id INT NOT NULL,  -- 原蓝字发票ID
+    original_invoice_no VARCHAR(20) NOT NULL,  -- 原发票号码(冗余)
+    original_invoice_code VARCHAR(20) NULL,  -- 原发票代码
+    red_reason VARCHAR(30) NOT NULL,  -- 红字原因: return退货/discount折让/quality质量问题/wrong_info开票有误/other其他
+    red_amount_no_tax DECIMAL(14,2) NOT NULL,  -- 红冲不含税金额
+    red_tax_amount DECIMAL(14,2) NOT NULL,  -- 红冲税额
+    red_amount_total DECIMAL(14,2) NOT NULL,  -- 红冲价税合计
+    is_partial TINYINT NOT NULL DEFAULT 0,  -- 是否部分红冲: 0全部 1部分
+    status TINYINT NOT NULL DEFAULT 0,  -- 状态: 0草稿/1待供应商确认/2已确认/3已开红票/4已作废
+    supplier_confirmed TINYINT NOT NULL DEFAULT 0,  -- 供应商确认: 0否 1是
+    confirmed_at DATETIME NULL,  -- 确认时间
+    red_invoice_id INT NULL,  -- 收到的红字发票ID(回填)
+    red_invoice_no VARCHAR(20) NULL,  -- 红字发票号码(回填)
+    voucher_id INT NULL,  -- 冲回凭证ID
+    remark VARCHAR(500) NULL,
+    created_by INT NOT NULL,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT UQ_t_fi_apRedLetter_red_letter_no UNIQUE (red_letter_no)
+    CONSTRAINT PK_t_fi_apRedLetter PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_apRedLetter_1 ON dbo.t_fi_apRedLetter (original_invoice_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_apRedLetter_2 ON dbo.t_fi_apRedLetter (status);
+END
+GO
 ```
 
-#### 表6: ap_invoice_attachment（发票附件表）
+#### 表6: t_fi_apInvoiceAttachment（发票附件表）
 
 ```sql
-CREATE TABLE ap_invoice_attachment (
-    id                BIGINT PRIMARY KEY AUTO_INCREMENT,
-    invoice_id        BIGINT         NOT NULL        COMMENT '关联发票ID',
-    file_name         VARCHAR(200)   NOT NULL        COMMENT '文件名',
-    file_path         VARCHAR(500)   NOT NULL        COMMENT '存储路径',
-    file_size         INT            NOT NULL        COMMENT '文件大小(bytes)',
-    file_type         VARCHAR(20)    NOT NULL 
-        COMMENT '文件类型: image图片/pdf/ocr_xml/excel/other',
-    uploaded_by       BIGINT         NOT NULL        COMMENT '上传人',
-    uploaded_at       DATETIME       DEFAULT CURRENT_TIMESTAMP,
-    
-    INDEX idx_invoice_id (invoice_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 
-COMMENT='进项发票附件表';
+IF OBJECT_ID('dbo.t_fi_apInvoiceAttachment', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_apInvoiceAttachment
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    invoice_id INT NOT NULL,  -- 关联发票ID
+    file_name VARCHAR(200) NOT NULL,  -- 文件名
+    file_path VARCHAR(500) NOT NULL,  -- 存储路径
+    file_size INT NOT NULL,  -- 文件大小(bytes)
+    file_type VARCHAR(20) NOT NULL,  -- 文件类型: image图片/pdf/ocr_xml/excel/other
+    uploaded_by INT NOT NULL,  -- 上传人
+    uploaded_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_apInvoiceAttachment PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoiceAttachment_1 ON dbo.t_fi_apInvoiceAttachment (invoice_id);
+END
+GO
 ```
 
-#### 表7: ap_invoice_writeoff（进项发票核销明细表）
+#### 表7: t_fi_apInvoiceWriteoff（进项发票核销明细表）
 
 ```sql
-CREATE TABLE ap_invoice_writeoff (
-    id                BIGINT PRIMARY KEY AUTO_INCREMENT,
-    writeoff_no       VARCHAR(20)    NOT NULL UNIQUE COMMENT '核销编号 WO+年月+序号(与实付付款模块同源)',
-    invoice_id        BIGINT         NOT NULL        COMMENT '关联进项发票ID',
-    invoice_no        VARCHAR(20)    NOT NULL        COMMENT '发票号码(冗余)',
-    payment_id        BIGINT         NOT NULL        COMMENT '关联实付付款单ID',
-    payment_no        VARCHAR(20)    NOT NULL        COMMENT '付款单号(冗余)',
-    
-    -- 核销金额
-    writeoff_amount   DECIMAL(14,2)  NOT NULL        COMMENT '本次核销金额(不含税)',
-    writeoff_tax      DECIMAL(14,2)  DEFAULT 0.00    COMMENT '本次核销税额',
-    writeoff_total    DECIMAL(14,2)  NOT NULL        COMMENT '本次核销价税合计',
-    
-    -- 核销前快照
-    invoice_before_paid DECIMAL(14,2) DEFAULT 0.00  COMMENT '核销前发票已付金额(冗余)',
-    invoice_after_paid  DECIMAL(14,2) DEFAULT 0.00  COMMENT '核销后发票已付金额(冗余)',
-    
-    -- 核销方式
-    writeoff_type     VARCHAR(16)    NOT NULL DEFAULT 'AUTO'
-        COMMENT '核销方式: AUTO自动/MANUAL手工/PREPAY预付抵扣',
-    
-    -- 状态
-    status            TINYINT        NOT NULL DEFAULT 1 
-        COMMENT '状态: 0已冲销/1有效',
-    
-    -- 审计字段
-    created_by        BIGINT         NOT NULL        COMMENT '核销操作人',
-    created_at        DATETIME       DEFAULT CURRENT_TIMESTAMP COMMENT '核销时间',
-    
-    INDEX idx_invoice (invoice_id),
-    INDEX idx_payment (payment_id),
-    INDEX idx_status (status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 
-COMMENT='进项发票核销明细表 - 记录每笔付款对发票的核销，支持多次部分核销';
+IF OBJECT_ID('dbo.t_fi_apInvoiceWriteoff', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_apInvoiceWriteoff
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    writeoff_no VARCHAR(20) NOT NULL,  -- 核销编号 WO+年月+序号(与实付付款模块同源)
+    invoice_id INT NOT NULL,  -- 关联进项发票ID
+    invoice_no VARCHAR(20) NOT NULL,  -- 发票号码(冗余)
+    payment_id INT NOT NULL,  -- 关联实付付款单ID
+    payment_no VARCHAR(20) NOT NULL,  -- 付款单号(冗余)
+    writeoff_amount DECIMAL(14,2) NOT NULL,  -- 本次核销金额(不含税)
+    writeoff_tax DECIMAL(14,2) DEFAULT 0.00,  -- 本次核销税额
+    writeoff_total DECIMAL(14,2) NOT NULL,  -- 本次核销价税合计
+    invoice_before_paid DECIMAL(14,2) DEFAULT 0.00,  -- 核销前发票已付金额(冗余)
+    invoice_after_paid DECIMAL(14,2) DEFAULT 0.00,  -- 核销后发票已付金额(冗余)
+    writeoff_type VARCHAR(16) NOT NULL DEFAULT 'AUTO',  -- 核销方式: AUTO自动/MANUAL手工/PREPAY预付抵扣
+    status TINYINT NOT NULL DEFAULT 1,  -- 状态: 0已冲销/1有效
+    created_by INT NOT NULL,  -- 核销操作人
+    created_at DATETIME DEFAULT GETDATE(),  -- 核销时间
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT UQ_t_fi_apInvoiceWriteoff_writeoff_no UNIQUE (writeoff_no)
+    CONSTRAINT PK_t_fi_apInvoiceWriteoff PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoiceWriteoff_1 ON dbo.t_fi_apInvoiceWriteoff (invoice_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoiceWriteoff_2 ON dbo.t_fi_apInvoiceWriteoff (payment_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_apInvoiceWriteoff_3 ON dbo.t_fi_apInvoiceWriteoff (status);
+END
+GO
 ```
 
 ---
@@ -736,7 +729,7 @@ COMMENT='进项发票核销明细表 - 记录每笔付款对发票的核销，�
 
 ### 4.5 凭证模板JSON定义
 
-```json
+```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
 {
   "AP.INVOICE.ACCOUNTING": "AP01",
   "AP.INVOICE.NO_DEDUCT": "AP02",
@@ -871,79 +864,72 @@ COMMENT='进项发票核销明细表 - 记录每笔付款对发票的核销，�
 
 ---
 
-## 6. 接口设计（RESTful API）
+## 6. 接口设计（WCF 服务契约）
 
 ### 6.1 进项发票CRUD
 
 ```
-POST   /api/v1/ap-invoice                     # 创建进项发票
-GET    /api/v1/ap-invoice/{id}                 # 查询发票详情（含明细行）
-PUT    /api/v1/ap-invoice/{id}                 # 更新发票（仅草稿态）
-DELETE /api/v1/ap-invoice/{id}                 # 删除发票（仅草稿态）
-GET    /api/v1/ap-invoice                      # 分页查询发票列表
-```
+[OperationContract] IFiApInvoiceService.CreateApInvoice(/* 请求DTO */)  // 创建进项发票
+[OperationContract] IFiApInvoiceService.GetApInvoice(/* 请求DTO */)  // 查询发票详情（含明细行）
+[OperationContract] IFiApInvoiceService.UpdateApInvoice(/* 请求DTO */)  // 更新发票（仅草稿态）
+[OperationContract] IFiApInvoiceService.DeleteApInvoice(/* 请求DTO */)  // 删除发票（仅草稿态）
+[OperationContract] IFiApInvoiceService.GetApInvoice2(/* 请求DTO */)  // 分页查询发票列表```
 
 ### 6.2 查验联动
 
-```
-POST   /api/v1/ap-invoice/{id}/verify          # 触发发票查验
-GET    /api/v1/ap-invoice/{id}/verify-result    # 获取查验结果
-```
+```csharp
+[OperationContract] IFiApInvoiceService.Verify(/* 请求DTO */)  // 触发发票查验
+[OperationContract] IFiApInvoiceService.GetVerifyResult(/* 请求DTO */)  // 获取查验结果```
 
 ### 6.3 三单匹配
 
-```
-POST   /api/v1/ap-invoice/{id}/match           # 执行三单匹配
-GET    /api/v1/ap-invoice/{id}/match-result     # 获取匹配结果
-PUT    /api/v1/ap-invoice/{id}/match-approve    # 差异审批
-POST   /api/v1/ap-invoice/{id}/match-exempt     # 豁免匹配(费用类)
-```
+```csharp
+[OperationContract] IFiApInvoiceService.Match(/* 请求DTO */)  // 执行三单匹配
+[OperationContract] IFiApInvoiceService.GetMatchResult(/* 请求DTO */)  // 获取匹配结果
+[OperationContract] IFiApInvoiceService.MatchApprove(/* 请求DTO */)  // 差异审批
+[OperationContract] IFiApInvoiceService.MatchExempt(/* 请求DTO */)  // 豁免匹配(费用类)```
 
 ### 6.4 入账确认
 
-```
-POST   /api/v1/ap-invoice/{id}/accounting       # 入账确认(触发凭证)
-POST   /api/v1/ap-invoice/{id}/accounting-revoke # 撤回入账
-```
+```csharp
+[OperationContract] IFiApInvoiceService.ExecuteAccounting(/* 请求DTO */)  // 入账确认(触发凭证)
+[OperationContract] IFiApInvoiceService.ExecuteAccountingRevoke(/* 请求DTO */)  // 撤回入账```
 
 ### 6.5 认证抵扣
 
-```
-POST   /api/v1/ap-invoice/batch-certify         # 批量勾选认证
-POST   /api/v1/ap-invoice/{id}/certify           # 单张认证
-POST   /api/v1/ap-invoice/{id}/transfer-out      # 进项转出
-POST   /api/v1/ap-invoice/{id}/no-deduct         # 标记不可抵扣
-POST   /api/v1/ap-invoice/{id}/certify-revoke    # 撤销认证
-```
+```csharp
+[OperationContract] IFiApInvoiceService.BatchCertify(/* 请求DTO */)  // 批量勾选认证
+[OperationContract] IFiApInvoiceService.Certify(/* 请求DTO */)  // 单张认证
+[OperationContract] IFiApInvoiceService.ExecuteTransferOut(/* 请求DTO */)  // 进项转出
+[OperationContract] IFiApInvoiceService.ExecuteNoDeduct(/* 请求DTO */)  // 标记不可抵扣
+[OperationContract] IFiApInvoiceService.CertifyRevoke(/* 请求DTO */)  // 撤销认证```
 
 ### 6.6 红字处理
 
-```
-POST   /api/v1/ap-red-letter                    # 申请红字信息表
-GET    /api/v1/ap-red-letter/{id}               # 查询红字信息表
-PUT    /api/v1/ap-red-letter/{id}/confirm        # 供应商确认
-PUT    /api/v1/ap-red-letter/{id}/red-invoice    # 回填红字发票号
-```
+```csharp
+[OperationContract] IFiApInvoiceService.CreateApRedLetter(/* 请求DTO */)  // 申请红字信息表
+[OperationContract] IFiApInvoiceService.GetApRedLetter(/* 请求DTO */)  // 查询红字信息表
+[OperationContract] IFiApInvoiceService.Confirm(/* 请求DTO */)  // 供应商确认
+[OperationContract] IFiApInvoiceService.UpdateRedInvoice(/* 请求DTO */)  // 回填红字发票号```
 
 ### 6.6b 付款核销（实付付款模块回调）
 
-```
+```csharp
 # 实付付款模块核销成功后回调本模块，自动更新发票核销状态
-PUT    /api/v1/ap-invoice/{id}/payment-writeoff  # 核销回调：更新已付/核销金额和状态
-POST   /api/v1/ap-invoice/batch-payment-writeoff # 批量核销回调
+[OperationContract] IFiApInvoiceService.PaymentWriteoff(/* 请求DTO */)  // 核销回调：更新已付/核销金额和状态
+[OperationContract] IFiApInvoiceService.BatchPaymentWriteoff(/* 请求DTO */)  // 批量核销回调
 
 # 查询发票核销明细
-GET    /api/v1/ap-invoice/{id}/writeoff-detail   # 单张发票核销明细列表
-GET    /api/v1/ap-invoice/{id}/payment-status    # 发票付款核销状态汇总
+[OperationContract] IFiApInvoiceService.GetWriteoffDetail(/* 请求DTO */)  // 单张发票核销明细列表
+[OperationContract] IFiApInvoiceService.GetPaymentStatus(/* 请求DTO */)  // 发票付款核销状态汇总
 
 # 反核销（冲销回调）
-PUT    /api/v1/ap-invoice/{id}/writeoff-reverse  # 核销冲销回调：恢复已付金额
-```
+[OperationContract] IFiApInvoiceService.WriteoffReverse(/* 请求DTO */)  // 核销冲销回调：恢复已付金额```
 
 #### 核销回调接口详细说明
 
-```
-PUT /api/v1/ap-invoice/{id}/payment-writeoff
+```csharp
+[OperationContract] IFiApInvoiceService.PaymentWriteoff(/* 请求DTO */)
   由实付付款模块在 payment_writeoff 核销成功后自动调用
   
 Request:
@@ -958,8 +944,8 @@ Request:
 }
 
 处理逻辑:
-  1. 写入 ap_invoice_writeoff 核销明细记录
-  2. 更新 ap_invoice 主表:
+  1. 写入 t_fi_apInvoiceWriteoff 核销明细记录
+  2. 更新 t_fi_apInvoice 主表:
      - total_paid_amount += writeoff_total
      - total_writeoff_amt += writeoff_amount
      - IF total_paid_amount >= amount_with_tax: payment_status = 2(已付清)
@@ -977,28 +963,25 @@ Response:
     "unpaid_amount": 0.00,
     "writeoff_count": 1
   }
-}
-```
+}```
 
 ### 6.7 台账与报表
 
-```
-GET    /api/v1/ap-invoice/ledger                # 进项发票台账
-GET    /api/v1/ap-invoice/cert-stats            # 认证抵扣统计
-GET    /api/v1/ap-invoice/match-diff-report     # 三单匹配差异报告
-GET    /api/v1/ap-invoice/tax-detail            # 进项税额明细
-GET    /api/v1/ap-invoice/aging                 # 应付账龄分析
-GET    /api/v1/ap-invoice/monitor               # 异常发票监控看板
-```
+```csharp
+[OperationContract] IFiApInvoiceService.GetLedger(/* 请求DTO */)  // 进项发票台账
+[OperationContract] IFiApInvoiceService.GetCertStats(/* 请求DTO */)  // 认证抵扣统计
+[OperationContract] IFiApInvoiceService.GetMatchDiffReport(/* 请求DTO */)  // 三单匹配差异报告
+[OperationContract] IFiApInvoiceService.GetTaxDetail(/* 请求DTO */)  // 进项税额明细
+[OperationContract] IFiApInvoiceService.GetAging(/* 请求DTO */)  // 应付账龄分析
+[OperationContract] IFiApInvoiceService.GetMonitor(/* 请求DTO */)  // 异常发票监控看板```
 
 ### 6.8 批量操作
 
-```
-POST   /api/v1/ap-invoice/batch-import          # 批量导入
-POST   /api/v1/ap-invoice/batch-verify          # 批量查验
-POST   /api/v1/ap-invoice/batch-match           # 批量匹配
-POST   /api/v1/ap-invoice/batch-accounting       # 批量入账
-```
+```csharp
+[OperationContract] IFiApInvoiceService.BatchImport(/* 请求DTO */)  // 批量导入
+[OperationContract] IFiApInvoiceService.BatchVerify(/* 请求DTO */)  // 批量查验
+[OperationContract] IFiApInvoiceService.BatchMatch(/* 请求DTO */)  // 批量匹配
+[OperationContract] IFiApInvoiceService.BatchAccounting(/* 请求DTO */)  // 批量入账```
 
 ---
 
@@ -1006,9 +989,9 @@ POST   /api/v1/ap-invoice/batch-accounting       # 批量入账
 
 ### 7.1 与发票查验模块集成
 
-```
+```csharp
 本模块调用查验模块的接口:
-POST /api/v1/invoice/verify
+[OperationContract] IFiApInvoiceService.Verify(/* 请求DTO */)
 
 触发时机: 
 - F1.1 手工录入后自动触发
@@ -1016,30 +999,29 @@ POST /api/v1/invoice/verify
 - F1.3 批量导入后批量触发
 
 数据流转:
-ap_invoice.verify_log_id → invoice_verification_log.id
+t_fi_apInvoice.verify_log_id → invoice_verification_log.id
 查验结果自动回写:
   verify_status ← 查验模块的verify_status
   verify_log_id ← 查验记录ID
 
 查验不通过的发票:
   verify_status=2或3 → 禁止进入三单匹配环节
-  → 走异常池处理流程(复用查验模块的异常池)
-```
+  → 走异常池处理流程(复用查验模块的异常池)```
 
 ### 7.2 与实付付款模块集成（核销联动）
 
-```
+```csharp
 ═══════════════════════════════════════════════════════════
   AP进项发票 ←→ 实付付款 核销联动规范（双向集成）
 ═══════════════════════════════════════════════════════════
 
 【本模块 → 实付付款】提供应付数据:
 
-入账确认后(ap_invoice.accounting_status=1):
+入账确认后(t_fi_apInvoice.accounting_status=1):
   产生应付记录 → 实付付款模块可创建付款申请
 
 数据接口:
-GET /api/v1/ap-invoice/{id}/payable-detail
+[OperationContract] IFiApInvoiceService.GetPayableDetail(/* 请求DTO */)
   返回: {
     "invoice_id": 10086,
     "invoice_no": "API202604000001",
@@ -1055,7 +1037,7 @@ GET /api/v1/ap-invoice/{id}/payable-detail
   }
 
 查询某供应商全部待付款发票:
-GET /api/v1/ap-invoice/unpaid-list?supplier_id=100
+[OperationContract] IFiApInvoiceService.GetUnpaidList?supplierId=100(/* 请求DTO */)
   返回: 该供应商所有 payment_status != 2 的已入账发票列表
 
 ───────────────────────────────────────────────────────────
@@ -1064,7 +1046,7 @@ GET /api/v1/ap-invoice/unpaid-list?supplier_id=100
 
 实付付款模块 payment_writeoff 核销成功后，自动回调本模块:
 
-PUT /api/v1/ap-invoice/{id}/payment-writeoff
+[OperationContract] IFiApInvoiceService.PaymentWriteoff(/* 请求DTO */)
   触发时机: 实付付款核销引擎匹配到本发票并核销成功时
   调用方: 实付付款模块(服务端内部调用)
   
@@ -1072,9 +1054,9 @@ PUT /api/v1/ap-invoice/{id}/payment-writeoff
   ┌────────────────────────────────────────────────────┐
   │  实付付款核销成功                                     │
   │    ↓                                               │
-  │  1. 写入 ap_invoice_writeoff 核销明细               │
-  │  2. 累加 ap_invoice.total_paid_amount              │
-  │  3. 累加 ap_invoice.total_writeoff_amt             │
+  │  1. 写入 t_fi_apInvoiceWriteoff 核销明细               │
+  │  2. 累加 t_fi_apInvoice.total_paid_amount              │
+  │  3. 累加 t_fi_apInvoice.total_writeoff_amt             │
   │  4. 判断并更新 payment_status:                      │
   │     - 已付 >= 价税合计 → 2(已付清)                  │
   │     - 已付 > 0 → 1(部分付款)                       │
@@ -1082,7 +1064,7 @@ PUT /api/v1/ap-invoice/{id}/payment-writeoff
   └────────────────────────────────────────────────────┘
 
 反核销回调:
-PUT /api/v1/ap-invoice/{id}/writeoff-reverse
+[OperationContract] IFiApInvoiceService.WriteoffReverse(/* 请求DTO */)
   触发时机: 实付付款核销冲销时
   处理流程: 逆向扣减 total_paid_amount 和 total_writeoff_amt
             重算 payment_status
@@ -1092,17 +1074,16 @@ PUT /api/v1/ap-invoice/{id}/writeoff-reverse
 【关联字段映射】
 
 实付付款模块 payment_writeoff 表:
-  ap_bill_id     → ap_invoice.id         (发票主键)
-  ap_bill_no     → ap_invoice.invoice_no  (发票号码)
+  ap_bill_id     → t_fi_apInvoice.id         (发票主键)
+  ap_bill_no     → t_fi_apInvoice.invoice_no  (发票号码)
   ap_bill_type   → 'PURCHASE_INVOICE'    (应付类型=采购进项发票)
 
 注意: ap_bill_type 需扩展一个值 'PURCHASE_INVOICE' 来标识
-      核销对象是AP进项发票（区别于无发票的应付单据）
-```
+      核销对象是AP进项发票（区别于无发票的应付单据）```
 
 ### 7.3 与总账凭证引擎集成
 
-```
+```csharp
 本模块触发凭证事件:
 
 | 触发时机 | 事件编码 | 凭证模板 | 说明 |
@@ -1116,7 +1097,7 @@ PUT /api/v1/ap-invoice/{id}/writeoff-reverse
 | 进口发票入账 | AP.INVOICE.IMPORT | AP07 | 含关税 |
 
 调用方式:
-POST /api/v1/gl/voucher/auto-generate
+[OperationContract] IFiApInvoiceService.ExecuteAutoGenerate(/* 请求DTO */)
   body: {
     "event_key": "AP.INVOICE.ACCOUNTING",
     "source_module": "AP",
@@ -1130,21 +1111,20 @@ POST /api/v1/gl/voucher/auto-generate
       "account_code": "1403-01",
       "tax_code": "2221-01-01"
     }
-  }
-```
+  }```
 
 ### 7.4 与税务管理模块集成
 
-```
+```csharp
 本模块产出 → 税务管理模块消费:
 
-认证抵扣记录(ap_cert_record) → 增值税计算
+认证抵扣记录(t_fi_apCertRecord) → 增值税计算
   - cert_type=deduct → 可抵扣进项税额汇总
   - cert_type=transfer_out → 进项转出额汇总
   - cert_type=surcharge → 加计抵减额汇总
 
 数据接口:
-GET /api/v1/ap-invoice/cert-summary?period=2026-04
+[OperationContract] IFiApInvoiceService.GetCertSummary?period=202604(/* 请求DTO */)
   返回: {
     "period": "2026-04",
     "total_deduct": 125000.00,
@@ -1152,13 +1132,12 @@ GET /api/v1/ap-invoice/cert-summary?period=2026-04
     "total_surcharge": 12000.00,
     "invoice_count": 156,
     "cert_count": 148
-  }
-```
+  }```
 
 ### 7.5 与海外发票管理模块集成
 
 ```
-当 ap_invoice.invoice_region ≠ 'CN' 或为空时:
+当 t_fi_apInvoice.invoice_region ≠ 'CN' 或为空时:
   → 走海外发票管理模块流程
   → 不走本模块的三单匹配和认证抵扣流程
   → 海外模块处理完后回写本模块状态
@@ -1363,6 +1342,6 @@ GET /api/v1/ap-invoice/cert-summary?period=2026-04
 
 ---
 
-> **文档维护**: Dev_Dept 团队  
+> **文档维护**: VoionERP.Net 项目组 团队  
 > **最后更新**: 2026-04-20  
 > **下次评审**: AP进项发票+AR销项发票联调后更新集成细节

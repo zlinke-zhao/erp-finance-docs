@@ -1,255 +1,155 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>发票查验模块规格书</title>
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
-  background: #f8fafc;
-  color: #334155;
-  line-height: 1.8;
-  font-size: 15px;
-}
-.container {
-  max-width: 960px;
-  margin: 0 auto;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
-  padding: 3rem 3.5rem;
-}
-.back-link {
-  display: inline-block;
-  margin-bottom: 1.5rem;
-  color: #6366f1;
-  text-decoration: none;
-  font-size: 0.875rem;
-}
-.back-link:hover { text-decoration: underline; }
-.doc-header {
-  border-bottom: 3px solid #6366f1;
-  padding-bottom: 1.5rem;
-  margin-bottom: 2rem;
-}
-.doc-header h1 {
-  font-size: 1.75rem;
-  color: #1e293b;
-  margin-bottom: 0.75rem;
-}
-.doc-meta {
-  display: flex;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  font-size: 0.85rem;
-  color: #64748b;
-}
-.doc-meta span { background: #f1f5f9; padding: 0.25rem 0.75rem; border-radius: 20px; }
-.content h1 { font-size: 1.4rem; margin: 2rem 0 1rem; color: #6366f1; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
-.content h2 { font-size: 1.2rem; margin: 1.75rem 0 0.75rem; color: #1e293b; }
-.content h3 { font-size: 1.05rem; margin: 1.25rem 0 0.5rem; color: #475569; }
-.content p { margin: 0.75rem 0; }
-.content ul, .content ol { margin: 0.75rem 0; padding-left: 1.75rem; }
-.content li { margin: 0.4rem 0; }
-.content table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1.25rem 0;
-  font-size: 0.875rem;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid #e2e8f0;
-}
-.content th, .content td {
-  border: 1px solid #e2e8f0;
-  padding: 0.75rem 1rem;
-  text-align: left;
-}
-.content th { background: #f1f5f9; font-weight: 600; color: #1e293b; }
-.content tr:hover td { background: #fafbfc; }
-.content pre {
-  background: #1e293b;
-  color: #e2e8f0;
-  padding: 1.25rem;
-  border-radius: 8px;
-  overflow-x: auto;
-  margin: 1rem 0;
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-.content code {
-  background: #f1f5f9;
-  color: #6366f1;
-  padding: 0.15rem 0.4rem;
-  border-radius: 4px;
-  font-size: 0.85em;
-  font-family: 'Consolas', monospace;
-}
-.content pre code {
-  background: transparent;
-  color: inherit;
-  padding: 0;
-}
-.toc { background: #f8fafc; padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; }
-.toc h3 { margin-top: 0 !important; }
-.toc ul { margin: 0.5rem 0; }
-</style>
-</head>
-<body>
-<div class="container">
-  <a href="../../index.html" class="back-link">← 返回目录</a>
-  <div class="doc-header">
-    <h1>发票查验模块规格书</h1>
-    <div class="doc-meta">
-      <span>📋 V1.0</span>
-      <span>📅 2025-01-15</span>
-      <span>🏢 Dev_Dept</span>
-    </div>
-  </div>
-  <div class="content">
-    <h1>发票查验模块 - 技术规格说明书
-</h1>
-<h2>Invoice Verification Module — Technical Specification
-</h2>
-<p>> <strong>项目</strong>: Dev_Dept ERP 财务管理系统  
-</p>
-<p>> <strong>模块</strong>: 发票查验（Invoice Verification）  
-</p>
-<p>> <strong>版本</strong>: v1.0  
-</p>
-<p>> <strong>日期</strong>: 2026-04-14  
-</p>
-<p>> <strong>对标系统</strong>: 金蝶云星空 → 发票管理 → 发票采集/查验  
-</p>
-<p>> <strong>状态</strong>: P0优先级 — 合规底线需求  
-</p>
-<p>---
-</p>
-<h2>1. 模块概述
-</h2>
-<h3>1.1 业务定位
-</h3>
-<p>发票查验模块是ERP财务系统的<strong>合规防火墙</strong>，负责对进入系统的所有增值税发票进行真伪核验、状态检查和信息提取。它位于"发票录入"节点之后、"应付/应收挂账"之前，是业财数据质量的第一道关卡。
-</p>
-<pre><code>┌─────────────┐     ┌──────────────┐     ┌──────────────┐
-│   OCR/手工    │────▶│  🛡️ 发票查验   │────▶│  应收/应付    │
-│   录入发票    │     │  (本模块)      │     │  挂账入账     │
-└─────────────┘     └──────────────┘     └──────────────┘
-                          │
-                   ┌──────┴──────┐
-                   ▼             ▼
-              ┌─────────┐  ┌──────────┐
-              │ 真伪校验 │  │ 状态检测  │
-              └─────────┘  │ 作废/红冲 │
-                           └──────────┘
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>发票查验模块规格书（VoionERP.Net 适配版）</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+
+.doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px 36px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.bar{background:#0f3d6e;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.adapt{background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:8px;padding:12px 16px;margin:0 0 16px;font-size:13px;color:#78350f}
+.adapt b{color:#92400e}
+blockquote{background:#eff6ff;border-left-color:#2563eb}
+</style></head><body><div class="wrap"><div class="bar"><span>参考资产 · 业务规则层（已按 VoionERP.Net 基线改造）</span><a href="../../index.html">🏠 主页</a> <a href="../../业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="../../业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="../../业账一体化_参考资产复用与适配说明.html">📚 适配说明</a> <a href="../../财务模块对标金蝶_项目管理甘特图.html">开发顺序路线图</a> <a href="../../业账一体化_需求分析文档索引.html">📚 文档索引</a> <span>Markdown 源文件：<code>参考资产/specs/发票查验模块规格书.md</code></span></div><div class="doc"><div class="adapt"><b>★ 工程契约已改造：</b>本页建表语句（SQL Server 2008 R2+ / t_fi_ / t_bd_ / companyid / keyno）、WCF 服务契约、技术栈（.NET Framework 4.0 + DevExpress 15.1 + WCF）均按 VoionERP.Net 现行基线重写；仅业务规则层可复用。详见本页顶部《VoionERP.Net 适配声明》与 <a href="../../业账一体化_参考资产改造对照台账.html">改造对照台账</a>。</div><h1>发票查验模块 - 技术规格说明书</h1>
+<blockquote><p>## ★ VoionERP.Net 适配声明（开发前必读，以本节为准）</p></blockquote>
+<p>&gt;</p>
+<blockquote><p>本文件来源：历史资产库 <code>erp-finance-docs</code>，<strong>仅业务规则层可复用</strong>；工程契约层（DDL、表头、服务接口、技术栈）已按 VoionERP.Net 现行基线统一改造。<strong>禁止再按原仓库建表或写接口</strong>。</p></blockquote>
+<p>&gt;</p>
+<blockquote><p>| 项 | 现行基线（以此为准） |</p><p>|---|---|</p><p>| 技术栈 | .NET Framework 4.0 + C# + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+ |</p><p>| 开发方式 | Codex + VS2022，传统 .csproj 需手工添加 &lt;Compile Include&gt;；SVN 工作副本，不自行 commit |</p><p>| 分层落地 | *.Interface/（IXxxService.cs）、*.Services/、*.Biz/、*.DataRepositories/、*.UI/ |</p><p>| 实体与数据访问 | EntityBase&lt;T&gt; + [DbTable]/[DbColumn]；CRUD 首选 EntityDataFactory&lt;T&gt;；复杂查询 Voion.DataMapping.DbHelper；跨公司事务 DataRepository.CreateTransactionWithCompanyId() |</p><p>| 表命名与表头 | t_fi_* / t_bd_* 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10) 与 creator/createTime/modifier/modifyTime 审计列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |</p><p>| 服务契约 | IFi&lt;模块&gt;Service WCF 接口 [ServiceContract]/[OperationContract]，非 RESTful；禁止 /api/v1/... 路径 |</p><p>| 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |</p><p>| 多语言与准则 | 复用 f_ml_get_language_res / sys_dict_multi / @languageCode / LanguageId；CAS / IFRS / 本地 GAAP 平行账簿 |</p><p>| 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |</p></blockquote>
+<p>&gt;</p>
+<blockquote><p><strong>本文件 WCF 服务契约</strong>：<code>IFiInvoiceVerifyService</code> ｜ <strong>代码落点</strong>：<code>FiApInvoice</code></p><p><strong>改造统计</strong>：DDL 2 处、接口 7 处、表名引用 4 处、口径修正 7 处</p></blockquote>
+<p><strong>本文件表名映射（旧 → 现行）</strong>：</p>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:220px"></colgroup><thead><tr><th>原表名</th><th>现行表名</th><th>说明</th></tr></thead><tbody><tr><td><code>invoice_verification_log</code></td><td><code>dbo.t_fi_invoiceVerifyLog</code></td><td>按现行表头规范新建/扩展</td></tr><tr><td><code>invoice_exception_pool</code></td><td><code>dbo.t_fi_invoiceExceptionPool</code></td><td>按现行表头规范新建/扩展</td></tr></tbody></table></div>
+<blockquote><p><strong>⚠ 本文件特别提示</strong>：文中第三方核验服务 SDK 列表仅说明供应商能力，落地一律使用其 .NET SDK 或 WCF/HTTP 适配层，禁止引入 Java / Node.js 运行时；全文已去除 RESTful 路径表述。</p></blockquote>
+<blockquote><p>逐份改造明细与风险提示见：<a href="../../业账一体化_参考资产改造对照台账.html">《参考资产改造对照台账》</a> ｜ <a href="../../A1-03_公共支持底座数据模型.html">《公共支持底座数据模型 A1-03》</a></p></blockquote>
+<p>&gt; ---</p>
+<h2>Invoice Verification Module — Technical Specification</h2>
+<blockquote><p><strong>项目</strong>: VoionERP.Net（业账一体化 · 替代金蝶）  </p><p><strong>模块</strong>: 发票查验（Invoice Verification）  </p><p><strong>版本</strong>: v1.0  </p><p><strong>日期</strong>: 2026-04-14  </p><p><strong>对标系统</strong>: 金蝶云星空 → 发票管理 → 发票采集/查验  </p><p><strong>状态</strong>: P0优先级 — 合规底线需求  </p></blockquote>
+<hr>
+<h2>1. 模块概述</h2>
+<h3>1.1 业务定位</h3>
+<p>发票查验模块是ERP财务系统的<strong>合规防火墙</strong>，负责对进入系统的所有增值税发票进行真伪核验、状态检查和信息提取。它位于&quot;发票录入&quot;节点之后、&quot;应付/应收挂账&quot;之前，是业财数据质量的第一道关卡。</p>
+<p>```csharp ┌─────────────┐     ┌──────────────┐     ┌──────────────┐ │   OCR/手工    │────▶│  🛡️ 发票查验   │────▶│  应收/应付    │ │   录入发票    │     │  (本模块)      │     │  挂账入账     │ └─────────────┘     └──────────────┘     └──────────────┘                           │                    ┌──────┴──────┐                    ▼             ▼               ┌─────────┐  ┌──────────┐               │ 真伪校验 │  │ 状态检测  │               └─────────┘  │ 作废/红冲 │                            └──────────┘</p>
+<pre><code>
+### 1.2 核心能力
+
+| 能力 | 描述 | 优先级 |
+|------|------|--------|
+| 🔍 发票真伪查验 | 通过税局数据库实时核验发票是否存在、信息是否匹配 | P0 |
+| ⚠️ 异常状态检测 | 自动识别作废、红冲、异常等状态发票 | P0 |
+| 📄 全票种支持 | 支持专票、普票、电子票、机动车、通行费等12种发票类型 | P0 |
+| 🔄 批量查验 | 支持Excel/图片批量导入，异步批量处理 | P1 |
+| 📊 查验台账 | 完整的查验记录留存，满足审计追溯要求 | P0 |
+| 🔗 与业务单据联动 | 查验结果自动回写采购入库单/销售发货单 | P1 |
+
+---
+
+## 2. 接口选型
+
+### 2.1 选型结论：腾讯云 VatInvoiceVerifyNew（新版）
+
+&gt; 你之前访问的老接口 `VatInvoiceVerify` 已下线，**新版接口为 `VatInvoiceVerifyNew`**。
+
+| 维度 | 说明 |
+|------|------|
+| **服务商** | 腾讯云 OCR 文字识别 |
+| **接口名称** | `VatInvoiceVerifyNew` |
+| **请求域名** | `ocr.tencentcloudapi.com` |
+| **API版本** | `2018-11-19` |
+| **QPS限制** | 20次/秒（默认） |
+| **SDK支持** | Python / Java / Node.js / Go / PHP / .NET / C++ / Ruby |
+| **计费方式** | 按调用次数计费（需在控制台开通） |
+
+### 2.2 选型理由
+
+- ✅ 我们技术栈与腾讯生态天然亲近（公众号、小程序均在腾讯平台）
+- ✅ 支持12种发票类型，覆盖全电发票（数电票）
+- ✅ 返回完整票面信息，不仅验真还能提取结构化数据
+- ✅ Python SDK 成熟，对接效率高
+- ✅ 相比阿里云/百度的同类接口，文档更清晰
+
+### 2.3 备选方案
+
+| 方案 | 适用场景 | 切换条件 |
+|------|---------|----------|
+| 阿里云 `VerifyVATInvoice` | 多云容灾 | 腾讯云服务不可用时 |
+| 电子税务局直连API | 零成本、最高权威性 | 日均查验量 &gt; 500次后考虑切换 |
+| 国税局查验平台 + RPA | 零成本但自动化程度低 | MVP阶段临时方案 |
+
+---
+
+## 3. 技术规格
+
+### 3.1 支持的发票类型（12种）
+
+| 票种代码 | 发票类型 | 必填特殊字段 | 备注 |
+|:---|:---|:---|:---|
+| `01` | 增值税专用发票 | Amount(不含税金额) | 最常用 |
+| `02` | 货物运输业增值税专用发票 | Amount | 较少使用 |
+| `03` | 机动车销售统一发票 | Amount | 含车辆信息返回 |
+| `04` | 增值税普通发票 | CheckCode(后6位) | 个人消费常见 |
+| `08` | 增值税电子专用发票（含全电） | Amount(全电时为价税合计) | **全面推广中★** |
+| `10` | 增值税电子普通发票（含全电） | CheckCode(后6位) | **全面推广中★** |
+| `11` | 增值税普通发票（卷式） | CheckCode(后6位) | 餐饮/零售常见 |
+| `14` | 增值税电子（通行费）发票 | CheckCode | ETC相关 |
+| `15` | 二手车销售统一发票 | Amount | 含车辆信息返回 |
+| `16` | 财政发票 | Amount | 医疗票据等 |
+| `32` | 区块链发票（深圳） | SellerTaxCode + Amount | 注：云南已下线 |
+| — | **通用机打电子发票** | RegionCode + SellerTaxCode | 地方性电子发票 |
+
+### 3.2 API请求规范
+
+#### 请求地址
 </code></pre>
-<h3>1.2 核心能力
-</h3>
-<table>
-<tr><th>能力</th><th>描述</th><th>优先级</th></tr>
-<tr><th>🔍 发票真伪查验</th><th>通过税局数据库实时核验发票是否存在、信息是否匹配</th><th>P0</th></tr>
-<tr><th>⚠️ 异常状态检测</th><th>自动识别作废、红冲、异常等状态发票</th><th>P0</th></tr>
-<tr><th>📄 全票种支持</th><th>支持专票、普票、电子票、机动车、通行费等12种发票类型</th><th>P0</th></tr>
-<tr><th>🔄 批量查验</th><th>支持Excel/图片批量导入，异步批量处理</th><th>P1</th></tr>
-<tr><th>📊 查验台账</th><th>完整的查验记录留存，满足审计追溯要求</th><th>P0</th></tr>
-<tr><th>🔗 与业务单据联动</th><th>查验结果自动回写采购入库单/销售发货单</th><th>P1</th></tr>
-</table>
-<p>---
-</p>
-<h2>2. 接口选型
-</h2>
-<h3>2.1 选型结论：腾讯云 VatInvoiceVerifyNew（新版）
-</h3>
-<p>> 你之前访问的老接口 <code>VatInvoiceVerify</code> 已下线，<strong>新版接口为 <code>VatInvoiceVerifyNew</code></strong>。
-</p>
-<table>
-<tr><th>维度</th><th>说明</th></tr>
-<tr><th>**服务商**</th><th>腾讯云 OCR 文字识别</th></tr>
-<tr><th>**接口名称**</th><th>`VatInvoiceVerifyNew`</th></tr>
-<tr><th>**请求域名**</th><th>`ocr.tencentcloudapi.com`</th></tr>
-<tr><th>**API版本**</th><th>`2018-11-19`</th></tr>
-<tr><th>**QPS限制**</th><th>20次/秒（默认）</th></tr>
-<tr><th>**SDK支持**</th><th>Python / Java / Node.js / Go / PHP / .NET / C++ / Ruby</th></tr>
-<tr><th>**计费方式**</th><th>按调用次数计费（需在控制台开通）</th></tr>
-</table>
-<h3>2.2 选型理由
-</h3>
-<ul><li>✅ 我们技术栈与腾讯生态天然亲近（公众号、小程序均在腾讯平台）
-</li><li>✅ 支持12种发票类型，覆盖全电发票（数电票）
-</li><li>✅ 返回完整票面信息，不仅验真还能提取结构化数据
-</li><li>✅ Python SDK 成熟，对接效率高
-</li><li>✅ 相比阿里云/百度的同类接口，文档更清晰
-</li></ul>
-<h3>2.3 备选方案
-</h3>
-<table>
-<tr><th>方案</th><th>适用场景</th><th>切换条件</th></tr>
-<tr><th>阿里云 `VerifyVATInvoice`</th><th>多云容灾</th><th>腾讯云服务不可用时</th></tr>
-<tr><th>电子税务局直连API</th><th>零成本、最高权威性</th><th>日均查验量 > 500次后考虑切换</th></tr>
-<tr><th>国税局查验平台 + RPA</th><th>零成本但自动化程度低</th><th>MVP阶段临时方案</th></tr>
-</table>
-<p>---
-</p>
-<h2>3. 技术规格
-</h2>
-<h3>3.1 支持的发票类型（12种）
-</h3>
-<table>
-<tr><th>票种代码</th><th>发票类型</th><th>必填特殊字段</th><th>备注</th></tr>
-<tr><th>`01`</th><th>增值税专用发票</th><th>Amount(不含税金额)</th><th>最常用</th></tr>
-<tr><th>`02`</th><th>货物运输业增值税专用发票</th><th>Amount</th><th>较少使用</th></tr>
-<tr><th>`03`</th><th>机动车销售统一发票</th><th>Amount</th><th>含车辆信息返回</th></tr>
-<tr><th>`04`</th><th>增值税普通发票</th><th>CheckCode(后6位)</th><th>个人消费常见</th></tr>
-<tr><th>`08`</th><th>增值税电子专用发票（含全电）</th><th>Amount(全电时为价税合计)</th><th>**全面推广中★**</th></tr>
-<tr><th>`10`</th><th>增值税电子普通发票（含全电）</th><th>CheckCode(后6位)</th><th>**全面推广中★**</th></tr>
-<tr><th>`11`</th><th>增值税普通发票（卷式）</th><th>CheckCode(后6位)</th><th>餐饮/零售常见</th></tr>
-<tr><th>`14`</th><th>增值税电子（通行费）发票</th><th>CheckCode</th><th>ETC相关</th></tr>
-<tr><th>`15`</th><th>二手车销售统一发票</th><th>Amount</th><th>含车辆信息返回</th></tr>
-<tr><th>`16`</th><th>财政发票</th><th>Amount</th><th>医疗票据等</th></tr>
-<tr><th>`32`</th><th>区块链发票（深圳）</th><th>SellerTaxCode + Amount</th><th>注：云南已下线</th></tr>
-<tr><th>—</th><th>**通用机打电子发票**</th><th>RegionCode + SellerTaxCode</th><th>地方性电子发票</th></tr>
-</table>
-<h3>3.2 API请求规范
-</h3>
-<p>#### 请求地址
-</p>
-<pre><code>POST https://ocr.tencentcloudapi.com/
-Content-Type: application/json
-X-TC-Action: VatInvoiceVerifyNew
-</code></pre>
-<p>#### 公共参数
-</p>
-<pre><code>{
-    "SecretId": "你的腾讯云SecretId",
-    "SecretKey": "你的腾讯云SecretKey",
-    "Action": "VatInvoiceVerifyNew",
-    "Version": "2018-11-19",
-    "Region": "ap-guangzhou",
-    "Timestamp": 1744656000,
-    "Nonce": 123456789
-}
-</code></pre>
-<p>> 公共参数由腾讯云SDK自动签名处理，手动调用需按签名算法v3生成Authorization头。
-</p>
-<p>#### 业务请求参数
-</p>
-<table>
-<tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th><th>示例值</th></tr>
-<tr><th>`InvoiceNo`</th><th>String</th><th>✅</th><th>发票号码（8位或20位全电票）</th><th>`"04138864"`</th></tr>
-<tr><th>`InvoiceDate`</th><th>String</th><th>✅</th><th>开票日期，格式 YYYY-MM-DD，不支持当天</th><th>`"2025-01-15"`</th></tr>
-<tr><th>`InvoiceCode`</th><th>String</th><th>条件</th><th>发票代码（10或12位），**全电发票为空**</th><th>`"144002288010"`</th></tr>
-<tr><th>`InvoiceKind`</th><th>String</th><th>否</th><th>票种类型代码</th><th>`"04"`</th></tr>
-<tr><th>`CheckCode`</th><th>String</th><th>条件</th><th>校验码后6位（普票/卷票/通行费必填）</th><th>`"921630"`</th></tr>
-<tr><th>`Amount`</th><th>String</th><th>条件</th><th>不含税金额（专票必填）；全电票填**价税合计**</th><th>`"498.90"`</th></tr>
-<tr><th>`RegionCode`</th><th>String</th><th>条件</th><th>地区编码（通用机打电子发票必填）</th><th>`"4400"`</th></tr>
-<tr><th>`SellerTaxCode`</th><th>String</th><th>条件</th><th>销方税号（区块链/通用机打必填）</th><th>`"44078***401X"`</th></tr>
-<tr><th>`EnableCommonElectronic`</th><th>Boolean</th><th>否</th><th>是否开启通用机打电子发票，默认false</th><th>`true`</th></tr>
-<tr><th>`EnableTodayInvoice`</th><th>Boolean</th><th>否</th><th>是否允许查验当日发票，默认false</th><th>`true`</th></tr>
-</table>
-<p>#### 各票种参数组合速查表
-</p>
+<p>POST https://ocr.tencentcloudapi.com/ Content-Type: application/json X-TC-Action: VatInvoiceVerifyNew</p>
+<pre><code>
+#### 公共参数
+
+```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+{
+    &quot;SecretId&quot;: &quot;你的腾讯云SecretId&quot;,
+    &quot;SecretKey&quot;: &quot;你的腾讯云SecretKey&quot;,
+    &quot;Action&quot;: &quot;VatInvoiceVerifyNew&quot;,
+    &quot;Version&quot;: &quot;2018-11-19&quot;,
+    &quot;Region&quot;: &quot;ap-guangzhou&quot;,
+    &quot;Timestamp&quot;: 1744656000,
+    &quot;Nonce&quot;: 123456789
+}</code></pre>
+<blockquote><p>公共参数由腾讯云SDK自动签名处理，手动调用需按签名算法v3生成Authorization头。</p></blockquote>
+<h4>业务请求参数</h4>
+<div class="tablewrap"><table class="wide" style="min-width:924px"><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:324px"><col style="width:150px"></colgroup><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th><th>示例值</th></tr></thead><tbody><tr><td><code>InvoiceNo</code></td><td>String</td><td>✅</td><td>发票号码（8位或20位全电票）</td><td><code>&quot;04138864&quot;</code></td></tr><tr><td><code>InvoiceDate</code></td><td>String</td><td>✅</td><td>开票日期，格式 YYYY-MM-DD，不支持当天</td><td><code>&quot;2025-01-15&quot;</code></td></tr><tr><td><code>InvoiceCode</code></td><td>String</td><td>条件</td><td>发票代码（10或12位），<strong>全电发票为空</strong></td><td><code>&quot;144002288010&quot;</code></td></tr><tr><td><code>InvoiceKind</code></td><td>String</td><td>否</td><td>票种类型代码</td><td><code>&quot;04&quot;</code></td></tr><tr><td><code>CheckCode</code></td><td>String</td><td>条件</td><td>校验码后6位（普票/卷票/通行费必填）</td><td><code>&quot;921630&quot;</code></td></tr><tr><td><code>Amount</code></td><td>String</td><td>条件</td><td>不含税金额（专票必填）；全电票填<strong>价税合计</strong></td><td><code>&quot;498.90&quot;</code></td></tr><tr><td><code>RegionCode</code></td><td>String</td><td>条件</td><td>地区编码（通用机打电子发票必填）</td><td><code>&quot;4400&quot;</code></td></tr><tr><td><code>SellerTaxCode</code></td><td>String</td><td>条件</td><td>销方税号（区块链/通用机打必填）</td><td><code>&quot;44078***401X&quot;</code></td></tr><tr><td><code>EnableCommonElectronic</code></td><td>Boolean</td><td>否</td><td>是否开启通用机打电子发票，默认false</td><td><code>true</code></td></tr><tr><td><code>EnableTodayInvoice</code></td><td>Boolean</td><td>否</td><td>是否允许查验当日发票，默认false</td><td><code>true</code></td></tr></tbody></table></div>
+<h4>各票种参数组合速查表</h4>
 <pre><code>┌──────────────────────────────────────────────────────────────┐
 │                  参数组合决策树                                │
 ├──────────────────────────────────────────────────────────────┤
@@ -264,301 +164,139 @@ X-TC-Action: VatInvoiceVerifyNew
 │  └── 区块链(32)          → + SellerTaxCode + Amount           │
 │                                                              │
 │  ★ 所有场景共同必填: InvoiceNo(发票号码) + InvoiceDate(开票日期)│
-└──────────────────────────────────────────────────────────────┘
-</code></pre>
-<h3>3.3 返回数据结构
-</h3>
-<p>#### 顶层响应
-</p>
-<pre><code>{
-    "Response": {
-        "RequestId": "f3cd280c-6d3a-41c5-8493-4ed98f8b2755",
-        
-        // 增值税发票基础信息（大部分票种都有）
-        "Invoice": { /* 见下方详细字段 */ },
-        
-        // 机动车发票特有信息（仅03类型）
-        "VehicleInvoiceInfo": { },
-        
-        // 二手车发票特有信息（仅15类型）
-        "UsedVehicleInvoiceInfo": { },
-        
-        // 通行费发票列表（仅14类型）
-        "PassInvoiceInfoList": [ ],
-        
-        // 全电铁路客票
-        "ElectronicTrainTicket": { },
-        
-        // 全电航空行程单
-        "ElectronicAirTransport": { },
-        
-        // 财政发票（仅16类型）
-        "FinancialBill": { }
-    }
-}
-</code></pre>
-<p>#### Invoice 核心字段（最重要）
-</p>
-<table>
-<tr><th>字段名</th><th>类型</th><th>说明</th><th>示例</th></tr>
-<tr><th>`Code`</th><th>String</th><th>发票代码</th><th>`"144002288010"`</th></tr>
-<tr><th>`Number`</th><th>String</th><th>发票号码</th><th>`"04138864"`</th></tr>
-<tr><th>`Date`</th><th>String</th><th>开票日期</th><th>`"2025-01-15"`</th></tr>
-<tr><th>`AmountWithTax`</th><th>String</th><th>价税合计（含税金额）</th><th>`"573.70"`</th></tr>
-<tr><th>`AmountWithoutTax`</th><th>String</th><th>不含税金额</th><th>`"498.90"`</th></tr>
-<tr><th>`TaxAmount`</th><th>String</th><th>税额</th><th>`"74.80"`</th></tr>
-<tr><th>`BuyerName`</th><th>String</th><th>购方名称</th><th>`"XX科技有限公司"`</th></tr>
-<tr><th>`BuyerTaxCode`</th><th>String</th><th>购方税号</th><th>`"91440***MA5XXX"`</th></tr>
-<tr><th>`SellerName`</th><th>String</th><th>销方名称</th><th>`"广州市天河区XX公司"`</th></tr>
-<tr><th>`SellerTaxCode`</th><th>String</th><th>销方税号</th><th>`"91440***401X"`</th></tr>
-<tr><th>`Type`</th><th>String</th><th>发票类型代码</th><th>`"102"`</th></tr>
-<tr><th>`CheckCode`</th><th>String</th><th>校验码</th><th>`"921630"`</th></tr>
-<tr><th>`IsAbandoned`</th><th>String</th><th>是否作废</th><th>`"Y"` / `"N"`</th></tr>
-<tr><th>`RedLetterInvoiceMark`</th><th>Boolean</th><th>红字标记</th><th>`true` / `false`</th></tr>
-<tr><th>`Items`</th><th>Array</th><th>发票明细（商品行列表）</th><th>`[{"Name":"...","Amount":"..."}]`</th></tr>
-<tr><th>`Remark`</th><th>String</th><th>备注</th><th>`""`</th></tr>
-<tr><th>`MachineNo`</th><th>String</th><th>机打号码</th><th>`""`</th></tr>
-<tr><th>`TrafficFreeFlag`</th><th>String</th><th>是否免税标志</th><th>`"N"`</th></tr>
-</table>
-<h3>3.4 关键限制条件
-</h3>
-<table>
-<tr><th>限制项</th><th>规则</th><th>处理建议</th></tr>
-<tr><th>**时间范围**</th><th>仅支持**5年内**开具的发票</th><th>超范围提示用户走人工渠道</th></tr>
-<tr><th>**当日发票**</th><th>默认**不支持**查验当天开票</th><th>设置 `EnableTodayInvoice=true` 可开启</th></tr>
-<tr><th>**查验频次**</th><th>同一发票每日最多**5次**</th><th>系统内做去重缓存，重复查询直接返回缓存结果</th></tr>
-<tr><th>**格式要求**</th><th>日期必须 `YYYY-MM-DD`，金额精确到分</th><th>前端录入时即校验格式</th></tr>
-<tr><th>**全电发票**</th><th>`InvoiceCode` 为空，`Amount` 为价税合计</th><th>系统根据号码长度(20位)自动识别全电票</th></tr>
-</table>
-<h3>3.5 错误码映射
-</h3>
-<table>
-<tr><th>错误码</th><th>含义</th><th>用户提示文案</th><th>系统处理</th></tr>
-<tr><th>`ResourceNotFound.NoInvoice`</th><th>发票不存在</th><th>❌ 该发票在税务局系统中未找到，可能为假票</th><th>**拦截**，标记为可疑</th></tr>
-<tr><th>`FailedOperation.InvoiceMismatch`</th><th>发票数据不一致</th><th>❌ 发票信息与税局记录不匹配，请核对输入</th><th>**拦截**，标记为异常</th></tr>
-<tr><th>`FailedOperation.CountLimitError`</th><th>今日次数达限</th><th>⚠️ 该发票今日查验次数已达上限(5次)，请明日再试</th><th>缓存上次结果返回</th></tr>
-<tr><th>`ResourceUnavailable.TaxNetworkError`</th><th>税务局网络异常</th><th>⚠️ 税务局系统繁忙，请稍后重试</th><th>加入重试队列</th></tr>
-<tr><th>`InvalidParameterValue.Ticket*`</th><th>参数格式错误</th><th>请检查发票代码/号码/日期是否正确</th><th>前端校验拦截</th></tr>
-</table>
-<p>---
-</p>
-<h2>4. 系统架构设计
-</h2>
-<h3>4.1 模块架构图
-</h3>
-<pre><code>┌────────────────────────────────────────────────────────────────┐
-│                     ERP 财务管理系统                            │
-├────────────────────────────────────────────────────────────────┤
-│                                                                │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────┐   │
-│  │ 采购入库单│  │销售发货单│  │ 手工录入  │  │ 批量导入     │   │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └──────┬───────┘   │
-│       │             │             │               │            │
-│       ▼             ▼             ▼               ▼            │
-│  ┌────────────────────────────────────────────────────────┐   │
-│  │              📥 发票输入层 (Input Layer)                │   │
-│  │  • OCR识别 (腾讯云VatInvoiceOCR)                       │   │
-│  │  • 手工录入表单 (带格式校验)                            │   │
-│  │  • Excel批量导入 (模板校验)                             │   │
-│  │  • 图片/PDF上传 (OCR预处理)                              │   │
-│  └────────────────────┬───────────────────────────────────┘   │
-│                       │                                        │
-│                       ▼                                        │
-│  ┌────────────────────────────────────────────────────────┐   │
-│  │            🛡️ 发票查验引擎 (Verification Engine)         │   │
-│  │                                                          │   │
-│  │  ┌──────────────┐  ┌──────────────┐  ┌─────────────┐  │   │
-│  │  │ 本地预校验    │→│  调用查验API  │→│ 结果解析     │  │   │
-│  │  │ 格式/去重    │  │ VatInvoice   │  │ 状态判断     │  │   │
-│  │  │              │  │ VerifyNew    │  │ 数据标准化   │  │   │
-│  │  └──────────────┘  └──────────────┘  └─────────────┘  │   │
-│  │                                                          │   │
-│  │  ┌──────────────┐  ┌──────────────┐                     │   │
-│  │  │ 查验缓存层   │  │ 重试队列     │                     │   │
-│  │  │ (Redis/Memory)│  │ (失败自动重试)│                    │   │
-│  │  └──────────────┘  └──────────────┘                     │   │
-│  └────────────────────┬───────────────────────────────────┘   │
-│                       │                                        │
-│          ┌────────────┼────────────┐                           │
-│          ▼            ▼            ▼                           │
-│   ┌──────────┐ ┌──────────┐ ┌──────────┐                      │
-│   │ ✅ 通过   │ │ ⚠️ 异常   │ │ ❌ 拒绝   │                      │
-│   │ 正常入账  │ │ 待人工审核│ │ 拦截报警  │                      │
-│   └────┬─────┘ └────┬─────┘ └────┬─────┘                      │
-│        │            │            │                             │
-│        ▼            ▼            ▼                             │
-│   ┌──────────┐ ┌──────────┐ ┌──────────┐                      │
-│   │ 应付挂账  │ │ 异常池   │ │ 日志审计  │                      │
-│   │ 应收确认  │ │ 通知财务  │ │ 风险报告  │                      │
-│   └──────────┘ └──────────┘ └──────────┘                      │
-│                                                                │
-│  ┌────────────────────────────────────────────────────────┐   │
-│  │              📊 查验台账存储层                           │   │
-│  │  • invoice_verification_log (查验记录主表)              │   │
-│  │  • invoice_verification_cache (缓存表)                  │   │
-│  │  • invoice_exception_pool (异常池)                      │   │
-│  └────────────────────────────────────────────────────────┘   │
-└────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-                 ┌─────────────────────────┐
-                 │  腾讯云 API Gateway      │
-                 │  ocr.tencentcloudapi.com │
-                 │  Action: VatInvoiceVerifyNew │
-                 └─────────────────────────┘
-</code></pre>
-<h3>4.2 数据库设计
-</h3>
-<p>#### 主表：invoice_verification_log（查验记录）
-</p>
-<pre><code>CREATE TABLE invoice_verification_log (
-    id              BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
-    
-    -- 发票基本信息
-    invoice_code    VARCHAR(20)   DEFAULT NULL    COMMENT '发票代码(全电票为空)',
-    invoice_no      VARCHAR(20)   NOT NULL        COMMENT '发票号码',
-    invoice_date    DATE          NOT NULL        COMMENT '开票日期',
-    invoice_kind    VARCHAR(4)    DEFAULT NULL    COMMENT '票种类型代码',
-    
-    -- 查验请求信息
-    check_code      VARCHAR(10)   DEFAULT NULL    COMMENT '校验码后6位',
-    amount_input    DECIMAL(14,2) DEFAULT NULL    COMMENT '输入金额',
-    source_type     VARCHAR(20)   NOT NULL        COMMENT '来源: purchase/sale/manual/batch/import',
-    source_ref_id   BIGINT        DEFAULT NULL    COMMENT '关联的业务单据ID',
-    
-    -- 查验结果
-    verify_status   TINYINT       NOT NULL        COMMENT '状态: 0待查/1通过/2异常/3拒绝/4超时',
-    is_valid        BOOLEAN       DEFAULT NULL    COMMENT '真伪: true有效/false无效',
-    is_abandoned    CHAR(1)       DEFAULT NULL    COMMENT '作废: Y/N',
-    red_letter_mark BOOLEAN       DEFAULT NULL    COMMENT '红字标记',
-    
-    -- 税局返回的完整票面信息(JSON)
-    tax_response    JSON          DEFAULT NULL    COMMENT '税局原始响应(完整JSON)',
-    
-    -- 标准化后的关键字段(冗余存储,方便查询)
-    buyer_name      VARCHAR(200)  DEFAULT NULL    COMMENT '购方名称',
-    buyer_tax_code  VARCHAR(30)   DEFAULT NULL    COMMENT '购方税号',
-    seller_name     VARCHAR(200)  DEFAULT NULL    COMMENT '销方名称',
-    seller_tax_code VARCHAR(30)   DEFAULT NULL    COMMENT '销方税号',
-    amount_with_tax DECIMAL(14,2) DEFAULT NULL    COMMENT '价税合计',
-    amount_no_tax   DECIMAL(14,2) DEFAULT NULL    COMMENT '不含税金额',
-    tax_amount      DECIMAL(14,2) DEFAULT NULL    COMMENT '税额',
-    
-    -- 元数据
-    api_request_id  VARCHAR(50)   DEFAULT NULL    COMMENT '腾讯云RequestID(用于问题追踪)',
-    api_cost_ms     INT           DEFAULT NULL    COMMENT 'API耗时(ms)',
-    error_code      VARCHAR(50)   DEFAULT NULL    COMMENT '错误码',
-    error_message   VARCHAR(500)  DEFAULT NULL    COMMENT '错误信息',
-    retry_count     TINYINT       DEFAULT 0       COMMENT '重试次数',
-    
-    -- 审计字段
-    verified_by     VARCHAR(50)   DEFAULT NULL    COMMENT '操作人(system/user_id)',
-    verified_at     DATETIME      NOT NULL        COMMENT '查验时间',
-    created_at      DATETIME      DEFAULT CURRENT_TIMESTAMP,
-    updated_at      DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
-    -- 索引
-    INDEX idx_invoice_key (invoice_code, invoice_no),
-    INDEX idx_verify_status (verify_status),
-    INDEX idx_source (source_type, source_ref_id),
-    INDEX idx_verified_at (verified_at),
-    INDEX idx_seller_tax (seller_tax_code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 
-COMMENT='发票查验记录主表 - 每张发票每次查验一条记录';
-</code></pre>
-<p>#### 异常池表：invoice_exception_pool
-</p>
-<pre><code>CREATE TABLE invoice_exception_pool (
-    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
-    verify_log_id   BIGINT        NOT NULL        COMMENT '关联查验记录ID',
-    exception_type  VARCHAR(30)   NOT NULL        COMMENT '异常类型',
-    exception_desc  VARCHAR(500)  DEFAULT NULL    COMMENT '异常描述',
-    risk_level      TINYINT       NOT NULL DEFAULT 2 COMMENT '风险等级: 1低/2中/3高/4严重',
-    status          VARCHAR(20)   DEFAULT 'PENDING' COMMENT '处理状态: PENDING/REVIEWED/RESOLVED/DISMISS',
-    assigned_to     VARCHAR(50)   DEFAULT NULL    COMMENT '指派给谁处理',
-    resolved_by     VARCHAR(50)   DEFAULT NULL    COMMENT '解决人',
-    resolved_at     DATETIME      DEFAULT NULL    COMMENT '解决时间',
-    resolution_note VARCHAR(1000) DEFAULT NULL    COMMENT '处理备注',
-    created_at      DATETIME      DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_risk_level (risk_level),
-    INDEX idx_status (status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 
-COMMENT='发票异常处理池';
-</code></pre>
-<p>---
-</p>
-<h2>5. 业务流程设计
-</h2>
-<h3>5.1 单张发票查验流程
-</h3>
-<pre><code>┌──────────────────────────────────────────────────────────────────┐
-│                    单张发票查验标准流程                             │
-└──────────────────────────────────────────────────────────────────┘
+└──────────────────────────────────────────────────────────────┘</code></pre>
+<h3>3.3 返回数据结构</h3>
+<h4>顶层响应</h4>
+<p>```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体 {     &quot;Response&quot;: {         &quot;RequestId&quot;: &quot;f3cd280c-6d3a-41c5-8493-4ed98f8b2755&quot;,</p>
+<p>        // 增值税发票基础信息（大部分票种都有）         &quot;Invoice&quot;: { /* 见下方详细字段 */ },</p>
+<p>        // 机动车发票特有信息（仅03类型）         &quot;VehicleInvoiceInfo&quot;: { },</p>
+<p>        // 二手车发票特有信息（仅15类型）         &quot;UsedVehicleInvoiceInfo&quot;: { },</p>
+<p>        // 通行费发票列表（仅14类型）         &quot;PassInvoiceInfoList&quot;: [ ],</p>
+<p>        // 全电铁路客票         &quot;ElectronicTrainTicket&quot;: { },</p>
+<p>        // 全电航空行程单         &quot;ElectronicAirTransport&quot;: { },</p>
+<p>        // 财政发票（仅16类型）         &quot;FinancialBill&quot;: { }     } }</p>
+<pre><code>
+#### Invoice 核心字段（最重要）
 
-  开始
-   │
-   ▼
-┌──────────────┐
-│ ① 接收发票    │  来源: 手工录入/OCR识别/业务单据关联
-│   输入信息    │  必填: 发票号码 + 开票日期
-└──────┬───────┘
-       │
-       ▼
-┌──────────────┐     ┌──────────────────────┐
-│ ② 本地预校验  │────▶│ 格式错误?             │
-│ • 号码长度    │     │ 日期超出范围?         │
-│ • 日期格式    │     │ 必填项缺失?           │
-│ • 去重检查    │     └──────────────────────┘
-└──────┬───────┘       │
-       │          是   │  返回前端错误提示
-       │──────────────▶│  (不调用API,节省费用)
-       │ 否
-       ▼
-┌──────────────┐     ┌──────────────────────┐
-│ ③ 查询缓存    │────▶│ 缓存中有结果?         │
-│ (24小时内     │     │ 且未超过5次?          │
-│  同票去重)    │     └──────────────────────┘
-└──────┬───────┘       │
-       │          是   │  直接返回缓存结果
-       │──────────────▶│  记录来源为 CACHE_HIT
-       │ 否
-       ▼
-┌──────────────────────────┐
-│ ④ 调用腾讯云查验API       │
-│ Action: VatInvoiceVerifyNew │
-│ 超时设置: 10秒            │
-└──────────┬───────────────┘
-           │
-           ▼
-     ┌─────────────┐
-     │ 解析响应结果  │
-     └──┬──────┬───┘
-        │      │
-   正常返回   异常返回
-        │      │
-        ▼      ▼
-   ┌────────┐ ┌─────────────────────┐
-   │ ⑤ 结果 │ │ 错误码判断          │
-   │ 判断   │ │ • 网络异常→重试队列  │
-   │        │ │ • 超限→返回缓存      │
-   └──┬─┬───┘ │ • 参数错误→前端提示  │
-      │ │     │ • 发票不存在→拒绝    │
-   通过│ │异常  └─────────┬───────────┘
-      │ │                 │
-      ▼ ▼                 ▼
-   ┌────┐  ┌──────────┐  ┌──────────┐
-   │✅通过│  │⚠️异常池   │  │❌拒绝    │
-   │正常  │  │人工审核   │  │拦截+报警 │
-   └──┬─┘  └────┬─────┘  └────┬─────┘
-      │         │             │
-      ▼         ▼             ▼
-   写入台账   写入异常池     写入日志
-   返回成功   发送通知       返回失败原因
+| 字段名 | 类型 | 说明 | 示例 |
+|:---|:---|:---|:---|
+| `Code` | String | 发票代码 | `&quot;144002288010&quot;` |
+| `Number` | String | 发票号码 | `&quot;04138864&quot;` |
+| `Date` | String | 开票日期 | `&quot;2025-01-15&quot;` |
+| `AmountWithTax` | String | 价税合计（含税金额） | `&quot;573.70&quot;` |
+| `AmountWithoutTax` | String | 不含税金额 | `&quot;498.90&quot;` |
+| `TaxAmount` | String | 税额 | `&quot;74.80&quot;` |
+| `BuyerName` | String | 购方名称 | `&quot;XX科技有限公司&quot;` |
+| `BuyerTaxCode` | String | 购方税号 | `&quot;91440***MA5XXX&quot;` |
+| `SellerName` | String | 销方名称 | `&quot;广州市天河区XX公司&quot;` |
+| `SellerTaxCode` | String | 销方税号 | `&quot;91440***401X&quot;` |
+| `Type` | String | 发票类型代码 | `&quot;102&quot;` |
+| `CheckCode` | String | 校验码 | `&quot;921630&quot;` |
+| `IsAbandoned` | String | 是否作废 | `&quot;Y&quot;` / `&quot;N&quot;` |
+| `RedLetterInvoiceMark` | Boolean | 红字标记 | `true` / `false` |
+| `Items` | Array | 发票明细（商品行列表） | `[{&quot;Name&quot;:&quot;...&quot;,&quot;Amount&quot;:&quot;...&quot;}]` |
+| `Remark` | String | 备注 | `&quot;&quot;` |
+| `MachineNo` | String | 机打号码 | `&quot;&quot;` |
+| `TrafficFreeFlag` | String | 是否免税标志 | `&quot;N&quot;` |
+
+### 3.4 关键限制条件
+
+| 限制项 | 规则 | 处理建议 |
+|:---|:---|:---|
+| **时间范围** | 仅支持**5年内**开具的发票 | 超范围提示用户走人工渠道 |
+| **当日发票** | 默认**不支持**查验当天开票 | 设置 `EnableTodayInvoice=true` 可开启 |
+| **查验频次** | 同一发票每日最多**5次** | 系统内做去重缓存，重复查询直接返回缓存结果 |
+| **格式要求** | 日期必须 `YYYY-MM-DD`，金额精确到分 | 前端录入时即校验格式 |
+| **全电发票** | `InvoiceCode` 为空，`Amount` 为价税合计 | 系统根据号码长度(20位)自动识别全电票 |
+
+### 3.5 错误码映射
+
+| 错误码 | 含义 | 用户提示文案 | 系统处理 |
+|:---|:---|:---|:---|
+| `ResourceNotFound.NoInvoice` | 发票不存在 | ❌ 该发票在税务局系统中未找到，可能为假票 | **拦截**，标记为可疑 |
+| `FailedOperation.InvoiceMismatch` | 发票数据不一致 | ❌ 发票信息与税局记录不匹配，请核对输入 | **拦截**，标记为异常 |
+| `FailedOperation.CountLimitError` | 今日次数达限 | ⚠️ 该发票今日查验次数已达上限(5次)，请明日再试 | 缓存上次结果返回 |
+| `ResourceUnavailable.TaxNetworkError` | 税务局网络异常 | ⚠️ 税务局系统繁忙，请稍后重试 | 加入重试队列 |
+| `InvalidParameterValue.Ticket*` | 参数格式错误 | 请检查发票代码/号码/日期是否正确 | 前端校验拦截 |
+
+---
+
+## 4. 系统架构设计
+
+### 4.1 模块架构图
 </code></pre>
-<h3>5.2 查验状态定义
-</h3>
-<pre><code>class VerifyStatus:
-    """发票查验状态枚举"""
+<p>┌────────────────────────────────────────────────────────────────┐ │                     ERP 财务管理系统                            │ ├────────────────────────────────────────────────────────────────┤ │                                                                │ │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────┐   │ │  │ 采购入库单│  │销售发货单│  │ 手工录入  │  │ 批量导入     │   │ │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └──────┬───────┘   │ │       │             │             │               │            │ │       ▼             ▼             ▼               ▼            │ │  ┌────────────────────────────────────────────────────────┐   │ │  │              📥 发票输入层 (Input Layer)                │   │ │  │  • OCR识别 (腾讯云VatInvoiceOCR)                       │   │ │  │  • 手工录入表单 (带格式校验)                            │   │ │  │  • Excel批量导入 (模板校验)                             │   │ │  │  • 图片/PDF上传 (OCR预处理)                              │   │ │  └────────────────────┬───────────────────────────────────┘   │ │                       │                                        │ │                       ▼                                        │ │  ┌────────────────────────────────────────────────────────┐   │ │  │            🛡️ 发票查验引擎 (Verification Engine)         │   │ │  │                                                          │   │ │  │  ┌──────────────┐  ┌──────────────┐  ┌─────────────┐  │   │ │  │  │ 本地预校验    │→│  调用查验API  │→│ 结果解析     │  │   │ │  │  │ 格式/去重    │  │ VatInvoice   │  │ 状态判断     │  │   │ │  │  │              │  │ VerifyNew    │  │ 数据标准化   │  │   │ │  │  └──────────────┘  └──────────────┘  └─────────────┘  │   │ │  │                                                          │   │ │  │  ┌──────────────┐  ┌──────────────┐                     │   │ │  │  │ 查验缓存层   │  │ 重试队列     │                     │   │ │  │  │ (Redis/Memory)│  │ (失败自动重试)│                    │   │ │  │  └──────────────┘  └──────────────┘                     │   │ │  └────────────────────┬───────────────────────────────────┘   │ │                       │                                        │ │          ┌────────────┼────────────┐                           │ │          ▼            ▼            ▼                           │ │   ┌──────────┐ ┌──────────┐ ┌──────────┐                      │ │   │ ✅ 通过   │ │ ⚠️ 异常   │ │ ❌ 拒绝   │                      │ │   │ 正常入账  │ │ 待人工审核│ │ 拦截报警  │                      │ │   └────┬─────┘ └────┬─────┘ └────┬─────┘                      │ │        │            │            │                             │ │        ▼            ▼            ▼                             │ │   ┌──────────┐ ┌──────────┐ ┌──────────┐                      │ │   │ 应付挂账  │ │ 异常池   │ │ 日志审计  │                      │ │   │ 应收确认  │ │ 通知财务  │ │ 风险报告  │                      │ │   └──────────┘ └──────────┘ └──────────┘                      │ │                                                                │ │  ┌────────────────────────────────────────────────────────┐   │ │  │              📊 查验台账存储层                           │   │ │  │  • t_fi_invoiceVerifyLog (查验记录主表)              │   │ │  │  • invoice_verification_cache (缓存表)                  │   │ │  │  • t_fi_invoiceExceptionPool (异常池)                      │   │ │  └────────────────────────────────────────────────────────┘   │ └────────────────────────────────────────────────────────────────┘                               │                               ▼                  ┌─────────────────────────┐                  │  腾讯云 API Gateway      │                  │  ocr.tencentcloudapi.com │                  │  Action: VatInvoiceVerifyNew │                  └─────────────────────────┘</p>
+<pre><code>
+### 4.2 数据库设计
+
+#### 主表：t_fi_invoiceVerifyLog（查验记录）
+
+```sql
+IF OBJECT_ID(&#x27;dbo.t_fi_invoiceVerifyLog&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_invoiceVerifyLog
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    invoice_code VARCHAR(20) NULL,  -- 发票代码(全电票为空)
+    invoice_no VARCHAR(20) NOT NULL,  -- 发票号码
+    invoice_date DATE NOT NULL,  -- 开票日期
+    invoice_kind VARCHAR(4) NULL,  -- 票种类型代码
+    check_code VARCHAR(10) NULL,  -- 校验码后6位
+    amount_input DECIMAL(14,2) NULL,  -- 输入金额
+    source_type VARCHAR(20) NOT NULL,  -- 来源: purchase/sale/manual/batch/import
+    source_ref_id INT NULL,  -- 关联的业务单据ID
+    verify_status TINYINT NOT NULL,  -- 状态: 0待查/1通过/2异常/3拒绝/4超时
+    is_valid BOOLEAN NULL,  -- 真伪: true有效/false无效
+    is_abandoned CHAR(1) NULL,  -- 作废: Y/N
+    red_letter_mark BOOLEAN NULL,  -- 红字标记
+    tax_response NVARCHAR(MAX) NULL,  -- 税局原始响应(完整JSON)
+    buyer_name VARCHAR(200) NULL,  -- 购方名称
+    buyer_tax_code VARCHAR(30) NULL,  -- 购方税号
+    seller_name VARCHAR(200) NULL,  -- 销方名称
+    seller_tax_code VARCHAR(30) NULL,  -- 销方税号
+    amount_with_tax DECIMAL(14,2) NULL,  -- 价税合计
+    amount_no_tax DECIMAL(14,2) NULL,  -- 不含税金额
+    tax_amount DECIMAL(14,2) NULL,  -- 税额
+    api_request_id VARCHAR(50) NULL,  -- 腾讯云RequestID(用于问题追踪)
+    api_cost_ms INT NULL,  -- API耗时(ms)
+    error_code VARCHAR(50) NULL,  -- 错误码
+    error_message VARCHAR(500) NULL,  -- 错误信息
+    retry_count TINYINT DEFAULT 0,  -- 重试次数
+    verified_by VARCHAR(50) NULL,  -- 操作人(system/user_id)
+    verified_at DATETIME NOT NULL,  -- 查验时间
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_invoiceVerifyLog PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_invoiceVerifyLog_1 ON dbo.t_fi_invoiceVerifyLog (invoice_code, invoice_no);
+CREATE NONCLUSTERED INDEX IX_t_fi_invoiceVerifyLog_2 ON dbo.t_fi_invoiceVerifyLog (verify_status);
+CREATE NONCLUSTERED INDEX IX_t_fi_invoiceVerifyLog_3 ON dbo.t_fi_invoiceVerifyLog (source_type, source_ref_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_invoiceVerifyLog_4 ON dbo.t_fi_invoiceVerifyLog (verified_at);
+CREATE NONCLUSTERED INDEX IX_t_fi_invoiceVerifyLog_5 ON dbo.t_fi_invoiceVerifyLog (seller_tax_code);
+END
+GO</code></pre>
+<h4>异常池表：t_fi_invoiceExceptionPool</h4>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_invoiceExceptionPool&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_invoiceExceptionPool (     keyno INT IDENTITY(1,1) NOT NULL,     verify_log_id INT NOT NULL,  -- 关联查验记录ID     exception_type VARCHAR(30) NOT NULL,  -- 异常类型     exception_desc VARCHAR(500) NULL,  -- 异常描述     risk_level TINYINT NOT NULL DEFAULT 2,  -- 风险等级: 1低/2中/3高/4严重     status VARCHAR(20) DEFAULT &#x27;PENDING&#x27;,  -- 处理状态: PENDING/REVIEWED/RESOLVED/DISMISS     assigned_to VARCHAR(50) NULL,  -- 指派给谁处理     resolved_by VARCHAR(50) NULL,  -- 解决人     resolved_at DATETIME NULL,  -- 解决时间     resolution_note VARCHAR(1000) NULL,  -- 处理备注     created_at DATETIME DEFAULT GETDATE(),     companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     creator VARCHAR(30) NULL,     createTime DATETIME NULL,     modifier VARCHAR(30) NULL,     modifyTime DATETIME NULL,     CONSTRAINT PK_t_fi_invoiceExceptionPool PRIMARY KEY CLUSTERED (keyno) ); CREATE NONCLUSTERED INDEX IX_t_fi_invoiceExceptionPool_1 ON dbo.t_fi_invoiceExceptionPool (risk_level); CREATE NONCLUSTERED INDEX IX_t_fi_invoiceExceptionPool_2 ON dbo.t_fi_invoiceExceptionPool (status); END GO</p>
+<pre><code>
+---
+
+## 5. 业务流程设计
+
+### 5.1 单张发票查验流程
+</code></pre>
+<p>┌──────────────────────────────────────────────────────────────────┐ │                    单张发票查验标准流程                             │ └──────────────────────────────────────────────────────────────────┘</p>
+<p>  开始    │    ▼ ┌──────────────┐ │ ① 接收发票    │  来源: 手工录入/OCR识别/业务单据关联 │   输入信息    │  必填: 发票号码 + 开票日期 └──────┬───────┘        │        ▼ ┌──────────────┐     ┌──────────────────────┐ │ ② 本地预校验  │────▶│ 格式错误?             │ │ • 号码长度    │     │ 日期超出范围?         │ │ • 日期格式    │     │ 必填项缺失?           │ │ • 去重检查    │     └──────────────────────┘ └──────┬───────┘       │        │          是   │  返回前端错误提示        │──────────────▶│  (不调用API,节省费用)        │ 否        ▼ ┌──────────────┐     ┌──────────────────────┐ │ ③ 查询缓存    │────▶│ 缓存中有结果?         │ │ (24小时内     │     │ 且未超过5次?          │ │  同票去重)    │     └──────────────────────┘ └──────┬───────┘       │        │          是   │  直接返回缓存结果        │──────────────▶│  记录来源为 CACHE_HIT        │ 否        ▼ ┌──────────────────────────┐ │ ④ 调用腾讯云查验API       │ │ Action: VatInvoiceVerifyNew │ │ 超时设置: 10秒            │ └──────────┬───────────────┘            │            ▼      ┌─────────────┐      │ 解析响应结果  │      └──┬──────┬───┘         │      │    正常返回   异常返回         │      │         ▼      ▼    ┌────────┐ ┌─────────────────────┐    │ ⑤ 结果 │ │ 错误码判断          │    │ 判断   │ │ • 网络异常→重试队列  │    │        │ │ • 超限→返回缓存      │    └──┬─┬───┘ │ • 参数错误→前端提示  │       │ │     │ • 发票不存在→拒绝    │    通过│ │异常  └─────────┬───────────┘       │ │                 │       ▼ ▼                 ▼    ┌────┐  ┌──────────┐  ┌──────────┐    │✅通过│  │⚠️异常池   │  │❌拒绝    │    │正常  │  │人工审核   │  │拦截+报警 │    └──┬─┘  └────┬─────┘  └────┬─────┘       │         │             │       ▼         ▼             ▼    写入台账   写入异常池     写入日志    返回成功   发送通知       返回失败原因</p>
+<pre><code>
+### 5.2 查验状态定义
+
+```python
+class VerifyStatus:
+    &quot;&quot;&quot;发票查验状态枚举&quot;&quot;&quot;
     PENDING = 0      # 待查验（排队中）
     PASSED = 1       # ✅ 通过 — 发票真实且状态正常
     EXCEPTION = 2    # ⚠️ 异常 — 存在但有问题（作废/红冲/信息不一致）
@@ -567,25 +305,23 @@ COMMENT='发票异常处理池';
 
 
 class ExceptionType:
-    """异常类型枚举"""
-    ABANDONED = "ABANDONED"           # 已作废
-    RED_LETTER = "RED_LETTER"          # 红冲发票
-    MISMATCH = "MISMATCH"              # 信息不一致
-    DUPLICATE = "DUPLICATE"            # 重复报销风险
-    AMOUNT_DIFF = "AMOUNT_DIFF"        # 金额不符
-    TAX_CODE_INVALID = "TAX_INVALID"   # 税号异常
-    EXPIRED = "EXPIRED"                # 超过查验期限
+    &quot;&quot;&quot;异常类型枚举&quot;&quot;&quot;
+    ABANDONED = &quot;ABANDONED&quot;           # 已作废
+    RED_LETTER = &quot;RED_LETTER&quot;          # 红冲发票
+    MISMATCH = &quot;MISMATCH&quot;              # 信息不一致
+    DUPLICATE = &quot;DUPLICATE&quot;            # 重复报销风险
+    AMOUNT_DIFF = &quot;AMOUNT_DIFF&quot;        # 金额不符
+    TAX_CODE_INVALID = &quot;TAX_INVALID&quot;   # 税号异常
+    EXPIRED = &quot;EXPIRED&quot;                # 超过查验期限
 
 
 class RiskLevel:
-    """风险等级"""
+    &quot;&quot;&quot;风险等级&quot;&quot;&quot;
     LOW = 1      # 低风险 — 信息小偏差，可忽略
     MEDIUM = 2   # 中风险 — 需要财务人工审核
     HIGH = 3     # 高风险 — 可能涉及虚假发票
-    CRITICAL = 4 # 严重 — 确认异常，必须阻止入账
-</code></pre>
-<h3>5.3 批量查验流程
-</h3>
+    CRITICAL = 4 # 严重 — 确认异常，必须阻止入账</code></pre>
+<h3>5.3 批量查验流程</h3>
 <pre><code>批量导入 (Excel/图片多张)
        │
        ▼
@@ -613,90 +349,89 @@ class RiskLevel:
 │  • 总数/通过/异常/拒绝 │
 │  • 异常清单    │
 │  • 导出Excel   │
-└──────────────┘
-</code></pre>
-<p>---
-</p>
-<h2>6. 接口设计（内部API）
-</h2>
-<h3>6.1 查验接口
-</h3>
-<pre><code>POST /api/v1/invoice/verify
-</code></pre>
-<p><strong>请求体：</strong>
-</p>
-<pre><code>{
-    "invoice_code": "144002288010",
-    "invoice_no": "04138864",
-    "invoice_date": "2025-01-15",
-    "invoice_kind": "04",
-    "check_code": "921630",
-    "amount": null,
-    "source_type": "purchase",
-    "source_ref_id": 10023,
-    "force_refresh": false
+└──────────────┘</code></pre>
+<hr>
+<h2>6. 接口设计（内部API）</h2>
+<h3>6.1 查验接口</h3>
+<pre><code>[OperationContract] IFiInvoiceVerifyService.Verify(/* 请求DTO */)```
+
+**请求体：**
+
+```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+{
+    &quot;invoice_code&quot;: &quot;144002288010&quot;,
+    &quot;invoice_no&quot;: &quot;04138864&quot;,
+    &quot;invoice_date&quot;: &quot;2025-01-15&quot;,
+    &quot;invoice_kind&quot;: &quot;04&quot;,
+    &quot;check_code&quot;: &quot;921630&quot;,
+    &quot;amount&quot;: null,
+    &quot;source_type&quot;: &quot;purchase&quot;,
+    &quot;source_ref_id&quot;: 10023,
+    &quot;force_refresh&quot;: false
 }
-</code></pre>
-<p><strong>响应体：</strong>
-</p>
-<pre><code>{
-    "code": 0,
-    "message": "success",
-    "data": {
-        "verify_id": 10086,
-        "status": "PASSED",
-        "is_valid": true,
-        "result_source": "API",           // API / CACHE
-        "invoice_info": {
-            "code": "144002288010",
-            "number": "04138864",
-            "date": "2025-01-15",
-            "buyer_name": "XX科技",
-            "buyer_tax_code": "91440***MA5",
-            "seller_name": "广州市天河区XX店",
-            "seller_tax_code": "",
-            "amount_with_tax": "498.90",
-            "amount_without_tax": "0.00",
-            "tax_amount": "0.00",
-            "is_abandoned": "N"
+```csharp
+**响应体：**
+
+```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
+{
+    &quot;code&quot;: 0,
+    &quot;message&quot;: &quot;success&quot;,
+    &quot;data&quot;: {
+        &quot;verify_id&quot;: 10086,
+        &quot;status&quot;: &quot;PASSED&quot;,
+        &quot;is_valid&quot;: true,
+        &quot;result_source&quot;: &quot;API&quot;,           // API / CACHE
+        &quot;invoice_info&quot;: {
+            &quot;code&quot;: &quot;144002288010&quot;,
+            &quot;number&quot;: &quot;04138864&quot;,
+            &quot;date&quot;: &quot;2025-01-15&quot;,
+            &quot;buyer_name&quot;: &quot;XX科技&quot;,
+            &quot;buyer_tax_code&quot;: &quot;91440***MA5&quot;,
+            &quot;seller_name&quot;: &quot;广州市天河区XX店&quot;,
+            &quot;seller_tax_code&quot;: &quot;&quot;,
+            &quot;amount_with_tax&quot;: &quot;498.90&quot;,
+            &quot;amount_without_tax&quot;: &quot;0.00&quot;,
+            &quot;tax_amount&quot;: &quot;0.00&quot;,
+            &quot;is_abandoned&quot;: &quot;N&quot;
         },
-        "warnings": [],
-        "verified_at": "2026-04-14T16:30:00+08:00",
-        "cache_until": "2026-04-15T16:30:00+08:00"
+        &quot;warnings&quot;: [],
+        &quot;verified_at&quot;: &quot;2026-04-14T16:30:00+08:00&quot;,
+        &quot;cache_until&quot;: &quot;2026-04-15T16:30:00+08:00&quot;
     }
-}
-</code></pre>
-<h3>6.2 查验结果查询
-</h3>
-<pre><code>GET /api/v1/invoice/verify/{verify_id}
-GET /api/v1/invoice/verify?invoice_no=xxx&invoice_code=xxx
-</code></pre>
-<h3>6.3 异常处理
-</h3>
-<pre><code>POST /api/v1/invoice/exception/{exception_id}/resolve
+}</code></pre>
+<h3>6.2 查验结果查询</h3>
+<pre><code>[OperationContract] IFiInvoiceVerifyService.GetVerify(/* 请求DTO */)
+[OperationContract] IFiInvoiceVerifyService.GetVerify?invoiceNo=xxx&amp;invoiceCode=xxx(/* 请求DTO */)```
+
+### 6.3 异常处理
+
+```csharp
+[OperationContract] IFiInvoiceVerifyService.Resolve(/* 请求DTO */)
 // 人工处理异常
 
-GET /api/v1/invoice/exception/pending
-// 获取待处理的异常列表
-</code></pre>
-<h3>6.4 查验台账
-</h3>
-<pre><code>GET /api/v1/invoice/verification/log?page=1&size=20&status=PASSED&date_from=2026-01-01
+[OperationContract] IFiInvoiceVerifyService.GetPending(/* 请求DTO */)
+// 获取待处理的异常列表```
+
+### 6.4 查验台账
+
+```csharp
+[OperationContract] IFiInvoiceVerifyService.GetLog?page=1&amp;size=20&amp;status=PASSED&amp;dateFrom=20260101(/* 请求DTO */)
 // 分页查询查验记录
 
-GET /api/v1/invoice/verification/stats?period=month
-// 查验统计: 通过率/异常率/各类型分布
-</code></pre>
-<p>---
-</p>
-<h2>7. Python实现参考
-</h2>
-<h3>7.1 核心调用封装
-</h3>
-<pre><code>"""
-发票查验核心模块 - Dev_Dept ERP Finance Module
+[OperationContract] IFiInvoiceVerifyService.GetStats?period=month(/* 请求DTO */)
+// 查验统计: 通过率/异常率/各类型分布```
+
+---
+
+## 7. Python实现参考
+
+### 7.1 核心调用封装
+
+```python
+&quot;&quot;&quot;
+发票查验核心模块 - VoionERP.Net 项目组 ERP Finance Module
 基于腾讯云 VatInvoiceVerifyNew 接口
-"""
+&quot;&quot;&quot;
 
 import json
 import hashlib
@@ -717,7 +452,7 @@ from tencentcloud.ocr.v20181119 import ocr_client, models
 # ==================== 数据模型 ====================
 
 class VerifyStatus(IntEnum):
-    """查验状态"""
+    &quot;&quot;&quot;查验状态&quot;&quot;&quot;
     PENDING = 0
     PASSED = 1
     EXCEPTION = 2
@@ -726,7 +461,7 @@ class VerifyStatus(IntEnum):
 
 
 class RiskLevel(IntEnum):
-    """风险等级"""
+    &quot;&quot;&quot;风险等级&quot;&quot;&quot;
     LOW = 1
     MEDIUM = 2
     HIGH = 3
@@ -735,72 +470,72 @@ class RiskLevel(IntEnum):
 
 @dataclass
 class InvoiceInput:
-    """发票查验输入"""
+    &quot;&quot;&quot;发票查验输入&quot;&quot;&quot;
     invoice_no: str          # 发票号码 (必填)
     invoice_date: str        # 开票日期 YYYY-MM-DD (必填)
-    invoice_code: str = ""   # 发票代码 (全电票为空)
-    invoice_kind: str = ""   # 票种类型
-    check_code: str = ""     # 校验码后6位
-    amount: str = ""         # 金额 (专票=不含税, 全电=价税合计)
-    region_code: str = ""    # 地区编码
-    seller_tax_code: ""      # 销方税号
-    source_type: str = "manual"  # 来源: purchase/sale/manual/batch
+    invoice_code: str = &quot;&quot;   # 发票代码 (全电票为空)
+    invoice_kind: str = &quot;&quot;   # 票种类型
+    check_code: str = &quot;&quot;     # 校验码后6位
+    amount: str = &quot;&quot;         # 金额 (专票=不含税, 全电=价税合计)
+    region_code: str = &quot;&quot;    # 地区编码
+    seller_tax_code: &quot;&quot;      # 销方税号
+    source_type: str = &quot;manual&quot;  # 来源: purchase/sale/manual/batch
     source_ref_id: int = 0   # 关联业务单据ID
 
 
 @dataclass
 class VerifyResult:
-    """查验结果"""
+    &quot;&quot;&quot;查验结果&quot;&quot;&quot;
     status: VerifyStatus
     is_valid: Optional[bool] = None
-    message: str = ""
+    message: str = &quot;&quot;
     invoice_data: Dict[str, Any] = field(default_factory=dict)
     warnings: list = field(default_factory=list)
-    request_id: str = ""
+    request_id: str = &quot;&quot;
     cost_ms: int = 0
-    result_source: str = ""  # API / CACHE / ERROR
+    result_source: str = &quot;&quot;  # API / CACHE / ERROR
     cached_at: Optional[datetime] = None
 
 
 # ==================== 核心查验引擎 ====================
 
 class InvoiceVerifier:
-    """
+    &quot;&quot;&quot;
     发票查验引擎
     
     使用方式:
         verifier = InvoiceVerifier(
-            secret_id="your_secret_id",
-            secret_key="your_secret_key"
+            secret_id=&quot;your_secret_id&quot;,
+            secret_key=&quot;your_secret_key&quot;
         )
         result = verifier.verify(
             InvoiceInput(
-                invoice_no="04138864",
-                invoice_date="2025-01-15",
-                invoice_code="144002288010",
-                amount="498.90"
+                invoice_no=&quot;04138864&quot;,
+                invoice_date=&quot;2025-01-15&quot;,
+                invoice_code=&quot;144002288010&quot;,
+                amount=&quot;498.90&quot;
             )
         )
-    """
+    &quot;&quot;&quot;
     
     # 票种类型到必填参数的映射
     KIND_REQUIRED_FIELDS = {
-        "01": ["amount"],       # 专票
-        "03": ["amount"],       # 机动车
-        "04": ["check_code"],   # 普票
-        "08": ["amount"],       # 电子专票
-        "10": ["check_code"],   # 电子普票
-        "11": ["check_code"],   # 卷票
-        "14": ["check_code"],   # 通行费
-        "15": ["amount"],       # 二手车
-        "16": ["amount"],       # 财政票据
+        &quot;01&quot;: [&quot;amount&quot;],       # 专票
+        &quot;03&quot;: [&quot;amount&quot;],       # 机动车
+        &quot;04&quot;: [&quot;check_code&quot;],   # 普票
+        &quot;08&quot;: [&quot;amount&quot;],       # 电子专票
+        &quot;10&quot;: [&quot;check_code&quot;],   # 电子普票
+        &quot;11&quot;: [&quot;check_code&quot;],   # 卷票
+        &quot;14&quot;: [&quot;check_code&quot;],   # 通行费
+        &quot;15&quot;: [&quot;amount&quot;],       # 二手车
+        &quot;16&quot;: [&quot;amount&quot;],       # 财政票据
     }
     
     def __init__(
         self,
         secret_id: str,
         secret_key: str,
-        region: str = "ap-guangzhou",
+        region: str = &quot;ap-guangzhou&quot;,
         timeout: int = 10,
         cache_ttl_hours: int = 24,
     ):
@@ -812,114 +547,114 @@ class InvoiceVerifier:
         
         # 初始化腾讯云客户端
         client_profile = ClientProfile()
-        client_profile.httpProfile.endpoint = "ocr.tencentcloudapi.com"
+        client_profile.httpProfile.endpoint = &quot;ocr.tencentcloudapi.com&quot;
         client_profile.httpProfile.reqTimeout = timeout
         self.client = ocr_client.OcrClient(
-            credential={"secretId": secret_id, "secretKey": secret_key},
+            credential={&quot;secretId&quot;: secret_id, &quot;secretKey&quot;: secret_key},
             region=region,
             profile=client_profile
         )
         
         # 内存缓存 (生产环境应替换为Redis)
-        self._cache: Dict[str, tuple] = {}  # key -> (result_json, timestamp)
+        self._cache: Dict[str, tuple] = {}  # key -&gt; (result_json, timestamp)
     
-    def _make_cache_key(self, inp: InvoiceInput) -> str:
-        """生成缓存key"""
-        raw = f"{inp.invoice_code}|{inp.invoice_no}|{inp.invoice_date}"
+    def _make_cache_key(self, inp: InvoiceInput) -&gt; str:
+        &quot;&quot;&quot;生成缓存key&quot;&quot;&quot;
+        raw = f&quot;{inp.invoice_code}|{inp.invoice_no}|{inp.invoice_date}&quot;
         return hashlib.md5(raw.encode()).hexdigest()
     
-    def _get_from_cache(self, cache_key: str) -> Optional[Dict]:
-        """从缓存获取结果"""
+    def _get_from_cache(self, cache_key: str) -&gt; Optional[Dict]:
+        &quot;&quot;&quot;从缓存获取结果&quot;&quot;&quot;
         if cache_key in self._cache:
             result_data, ts = self._cache[cache_key]
-            if datetime.now() - ts < self.cache_ttl:
+            if datetime.now() - ts &lt; self.cache_ttl:
                 return result_data
             else:
                 del self._cache[cache_key]
         return None
     
     def _set_cache(self, cache_key: str, data: Dict):
-        """写入缓存"""
+        &quot;&quot;&quot;写入缓存&quot;&quot;&quot;
         self._cache[cache_key] = (data, datetime.now())
     
-    def _pre_validate(self, inp: InvoiceInput) -> tuple[bool, str]:
-        """
+    def _pre_validate(self, inp: InvoiceInput) -&gt; tuple[bool, str]:
+        &quot;&quot;&quot;
         本地预校验
         Returns: (is_valid, error_message)
-        """
+        &quot;&quot;&quot;
         # 1. 发票号码校验
-        if not inp.invoice_no or len(inp.invoice_no) < 8:
-            return False, f"发票号码格式错误: '{inp.invoice_no}'，应为8位或20位"
+        if not inp.invoice_no or len(inp.invoice_no) &lt; 8:
+            return False, f&quot;发票号码格式错误: &#x27;{inp.invoice_no}&#x27;，应为8位或20位&quot;
         
         # 2. 日期格式校验
         try:
-            dt = datetime.strptime(inp.invoice_date, "%Y-%m-%d")
-            if dt > datetime.now():
-                return False, "开票日期不能晚于今天"
-            if (datetime.now() - dt).days > 365 * 5:
-                return False, "仅支持查验5年内的发票"
+            dt = datetime.strptime(inp.invoice_date, &quot;%Y-%m-%d&quot;)
+            if dt &gt; datetime.now():
+                return False, &quot;开票日期不能晚于今天&quot;
+            if (datetime.now() - dt).days &gt; 365 * 5:
+                return False, &quot;仅支持查验5年内的发票&quot;
         except ValueError:
-            return False, f"日期格式错误: '{inp.invoice_date}'，应为YYYY-MM-DD"
+            return False, f&quot;日期格式错误: &#x27;{inp.invoice_date}&#x27;，应为YYYY-MM-DD&quot;
         
         # 3. 票种特定字段校验
         if inp.invoice_kind:
             required = self.KIND_REQUIRED_FIELDS.get(inp.invoice_kind, [])
             for field in required:
-                value = getattr(inp, field, "")
+                value = getattr(inp, field, &quot;&quot;)
                 if not value:
                     field_names = {
-                        "amount": "不含税金额",
-                        "check_code": "校验码后6位"
+                        &quot;amount&quot;: &quot;不含税金额&quot;,
+                        &quot;check_code&quot;: &quot;校验码后6位&quot;
                     }
-                    return False, f"{inp.invoice_kind}型发票需要填写{field_names.get(field, field)}"
+                    return False, f&quot;{inp.invoice_kind}型发票需要填写{field_names.get(field, field)}&quot;
         
-        return True, ""
+        return True, &quot;&quot;
     
-    def _parse_api_result(self, response: Dict) -> VerifyResult:
-        """解析API响应为标准化结果"""
-        resp_data = response.get("Response", {})
-        invoice = resp_data.get("Invoice", {})
-        request_id = resp_data.get("RequestId", "")
+    def _parse_api_result(self, response: Dict) -&gt; VerifyResult:
+        &quot;&quot;&quot;解析API响应为标准化结果&quot;&quot;&quot;
+        resp_data = response.get(&quot;Response&quot;, {})
+        invoice = resp_data.get(&quot;Invoice&quot;, {})
+        request_id = resp_data.get(&quot;RequestId&quot;, &quot;&quot;)
         
         # 基础信息提取
         result = VerifyResult(
             status=VerifyStatus.PASSED,
             is_valid=True,
             request_id=request_id,
-            result_source="API",
+            result_source=&quot;API&quot;,
             invoice_data={
-                "code": invoice.get("Code", ""),
-                "number": invoice.get("Number", ""),
-                "date": invoice.get("Date", ""),
-                "buyer_name": invoice.get("BuyerName", ""),
-                "buyer_tax_code": invoice.get("BuyerTaxCode", ""),
-                "seller_name": invoice.get("SellerName", ""),
-                "seller_tax_code": invoice.get("SellerTaxCode", ""),
-                "amount_with_tax": invoice.get("AmountWithTax", ""),
-                "amount_without_tax": invoice.get("AmountWithoutTax", ""),
-                "tax_amount": invoice.get("TaxAmount", ""),
-                "type": invoice.get("Type", ""),
+                &quot;code&quot;: invoice.get(&quot;Code&quot;, &quot;&quot;),
+                &quot;number&quot;: invoice.get(&quot;Number&quot;, &quot;&quot;),
+                &quot;date&quot;: invoice.get(&quot;Date&quot;, &quot;&quot;),
+                &quot;buyer_name&quot;: invoice.get(&quot;BuyerName&quot;, &quot;&quot;),
+                &quot;buyer_tax_code&quot;: invoice.get(&quot;BuyerTaxCode&quot;, &quot;&quot;),
+                &quot;seller_name&quot;: invoice.get(&quot;SellerName&quot;, &quot;&quot;),
+                &quot;seller_tax_code&quot;: invoice.get(&quot;SellerTaxCode&quot;, &quot;&quot;),
+                &quot;amount_with_tax&quot;: invoice.get(&quot;AmountWithTax&quot;, &quot;&quot;),
+                &quot;amount_without_tax&quot;: invoice.get(&quot;AmountWithoutTax&quot;, &quot;&quot;),
+                &quot;tax_amount&quot;: invoice.get(&quot;TaxAmount&quot;, &quot;&quot;),
+                &quot;type&quot;: invoice.get(&quot;Type&quot;, &quot;&quot;),
             }
         )
         
         # 状态判断
-        is_abandoned = invoice.get("IsAbandoned", "N") == "Y"
-        red_letter = invoice.get("RedLetterInvoiceMark", False)
+        is_abandoned = invoice.get(&quot;IsAbandoned&quot;, &quot;N&quot;) == &quot;Y&quot;
+        red_letter = invoice.get(&quot;RedLetterInvoiceMark&quot;, False)
         
         warnings = []
         if is_abandoned:
             result.status = VerifyStatus.EXCEPTION
             result.is_valid = False
-            warnings.append({"type": "ABANDONED", "msg": "该发票已作废"})
+            warnings.append({&quot;type&quot;: &quot;ABANDONED&quot;, &quot;msg&quot;: &quot;该发票已作废&quot;})
         if red_letter:
             result.status = VerifyStatus.EXCEPTION
-            warnings.append({"type": "RED_LETTER", "msg": "该发票已被红冲"})
+            warnings.append({&quot;type&quot;: &quot;RED_LETTER&quot;, &quot;msg&quot;: &quot;该发票已被红冲&quot;})
         
         result.warnings = warnings
         return result
     
-    def verify(self, inp: InvoiceInput, force_refresh: bool = False) -> VerifyResult:
-        """
+    def verify(self, inp: InvoiceInput, force_refresh: bool = False) -&gt; VerifyResult:
+        &quot;&quot;&quot;
         执行发票查验 (主入口)
         
         Args:
@@ -928,7 +663,7 @@ class InvoiceVerifier:
         
         Returns:
             VerifyResult: 查验结果
-        """
+        &quot;&quot;&quot;
         start_time = time.time()
         
         # Step 1: 本地预校验
@@ -937,8 +672,8 @@ class InvoiceVerifier:
             return VerifyResult(
                 status=VerifyStatus.REJECTED,
                 is_valid=False,
-                message=f"预校验失败: {err_msg}",
-                result_source="VALIDATION_ERROR"
+                message=f&quot;预校验失败: {err_msg}&quot;,
+                result_source=&quot;VALIDATION_ERROR&quot;
             )
         
         # Step 2: 查询缓存
@@ -949,7 +684,7 @@ class InvoiceVerifier:
                 result = VerifyResult(
                     status=VerifyStatus.PASSED,
                     is_valid=True,
-                    result_source="CACHE",
+                    result_source=&quot;CACHE&quot;,
                     invoice_data=cached,
                     cached_at=self._cache[cache_key][1]
                 )
@@ -960,16 +695,16 @@ class InvoiceVerifier:
         try:
             req = models.VatInvoiceVerifyNewRequest()
             req.FromJsonString(json.dumps({
-                "InvoiceCode": inp.invoice_code or None,
-                "InvoiceNo": inp.invoice_no,
-                "InvoiceDate": inp.invoice_date,
-                "InvoiceKind": inp.invoice_kind or None,
-                "CheckCode": inp.check_code or None,
-                "Amount": inp.amount or None,
-                "RegionCode": inp.region_code or None,
-                "SellerTaxCode": inp.seller_tax_code or None,
-                "EnableCommonElectronic": bool(inp.seller_tax_code and inp.region_code),
-                "EnableTodayInvoice": True,  # 允许查验当日发票
+                &quot;InvoiceCode&quot;: inp.invoice_code or None,
+                &quot;InvoiceNo&quot;: inp.invoice_no,
+                &quot;InvoiceDate&quot;: inp.invoice_date,
+                &quot;InvoiceKind&quot;: inp.invoice_kind or None,
+                &quot;CheckCode&quot;: inp.check_code or None,
+                &quot;Amount&quot;: inp.amount or None,
+                &quot;RegionCode&quot;: inp.region_code or None,
+                &quot;SellerTaxCode&quot;: inp.seller_tax_code or None,
+                &quot;EnableCommonElectronic&quot;: bool(inp.seller_tax_code and inp.region_code),
+                &quot;EnableTodayInvoice&quot;: True,  # 允许查验当日发票
             }))
             
             resp = self.client.VatInvoiceVerifyNew(req)
@@ -990,94 +725,90 @@ class InvoiceVerifier:
             error_msg = e.get_message()
             
             # 错误码分类处理
-            if error_code == "ResourceNotFound.NoInvoice":
+            if error_code == &quot;ResourceNotFound.NoInvoice&quot;:
                 return VerifyResult(
                     status=VerifyStatus.REJECTED,
                     is_valid=False,
-                    message=f"发票不存在: {error_msg}",
-                    request_id="",
-                    result_source="API_ERROR"
+                    message=f&quot;发票不存在: {error_msg}&quot;,
+                    request_id=&quot;&quot;,
+                    result_source=&quot;API_ERROR&quot;
                 )
-            elif error_code == "FailedOperation.InvoiceMismatch":
+            elif error_code == &quot;FailedOperation.InvoiceMismatch&quot;:
                 return VerifyResult(
                     status=VerifyStatus.EXCEPTION,
                     is_valid=False,
-                    message=f"发票信息不匹配: {error_msg}",
-                    request_id="",
-                    result_source="API_ERROR"
+                    message=f&quot;发票信息不匹配: {error_msg}&quot;,
+                    request_id=&quot;&quot;,
+                    result_source=&quot;API_ERROR&quot;
                 )
-            elif error_code == "FailedOperation.CountLimitError":
+            elif error_code == &quot;FailedOperation.CountLimitError&quot;:
                 # 尝试返回缓存中的旧结果
-                old_cached = self._get_from_cache(cache_key.replace("_forced", ""))
+                old_cached = self._get_from_cache(cache_key.replace(&quot;_forced&quot;, &quot;&quot;))
                 if old_cached:
                     return VerifyResult(
                         status=VerifyStatus.PASSED,
                         is_valid=True,
-                        message="今日查验次数已达上限,返回最近一次结果",
-                        result_source="CACHE_FALLBACK",
+                        message=&quot;今日查验次数已达上限,返回最近一次结果&quot;,
+                        result_source=&quot;CACHE_FALLBACK&quot;,
                         invoice_data=old_cached
                     )
                 return VerifyResult(
                     status=VerifyStatus.TIMEOUT,
-                    message=f"查验次数达上限且无缓存: {error_msg}",
-                    result_source="API_LIMIT"
+                    message=f&quot;查验次数达上限且无缓存: {error_msg}&quot;,
+                    result_source=&quot;API_LIMIT&quot;
                 )
             else:
                 return VerifyResult(
                     status=VerifyStatus.TIMEOUT,
-                    message=f"API调用异常 [{error_code}]: {error_msg}",
-                    result_source="API_ERROR"
+                    message=f&quot;API调用异常 [{error_code}]: {error_msg}&quot;,
+                    result_source=&quot;API_ERROR&quot;
                 )
         except Exception as e:
             return VerifyResult(
                 status=VerifyStatus.TIMEOUT,
-                message=f"系统异常: {str(e)}",
-                result_source="SYSTEM_ERROR"
+                message=f&quot;系统异常: {str(e)}&quot;,
+                result_source=&quot;SYSTEM_ERROR&quot;
             )
 
 
 # ==================== 使用示例 ====================
 
-if __name__ == "__main__":
+if __name__ == &quot;__main__&quot;:
     # 初始化查验器
     verifier = InvoiceVerifier(
-        secret_id="YOUR_TENCENT_SECRET_ID",
-        secret_key="YOUR_TENCENT_SECRET_KEY"
+        secret_id=&quot;YOUR_TENCENT_SECRET_ID&quot;,
+        secret_key=&quot;YOUR_TENCENT_SECRET_KEY&quot;
     )
     
     # 场景1: 查验一张增值税专用发票
     result = verifier.verify(InvoiceInput(
-        invoice_no="04138864",
-        invoice_date="2025-01-15",
-        invoice_code="144002288010",
-        invoice_kind="01",
-        amount="498.90"
+        invoice_no=&quot;04138864&quot;,
+        invoice_date=&quot;2025-01-15&quot;,
+        invoice_code=&quot;144002288010&quot;,
+        invoice_kind=&quot;01&quot;,
+        amount=&quot;498.90&quot;
     ))
     
-    print(f"查验状态: {result.status.name}")
-    print(f"发票真伪: {'✅ 真实' if result.is_valid else '❌ 存疑'}")
-    print(f"数据来源: {result.result_source}")
-    print(f"购方名称: {result.invoice_data.get('buyer_name')}")
-    print(f"销方名称: {result.invoice_data.get('seller_name')}")
-    print(f"价税合计: ¥{result.invoice_data.get('amount_with_tax')}")
+    print(f&quot;查验状态: {result.status.name}&quot;)
+    print(f&quot;发票真伪: {&#x27;✅ 真实&#x27; if result.is_valid else &#x27;❌ 存疑&#x27;}&quot;)
+    print(f&quot;数据来源: {result.result_source}&quot;)
+    print(f&quot;购方名称: {result.invoice_data.get(&#x27;buyer_name&#x27;)}&quot;)
+    print(f&quot;销方名称: {result.invoice_data.get(&#x27;seller_name&#x27;)}&quot;)
+    print(f&quot;价税合计: ¥{result.invoice_data.get(&#x27;amount_with_tax&#x27;)}&quot;)
     if result.warnings:
         for w in result.warnings:
-            print(f"⚠️ 警告: {w['msg']}")
+            print(f&quot;⚠️ 警告: {w[&#x27;msg&#x27;]}&quot;)
     
     # 场景2: 查验一张全电发票(无InvoiceCode)
     result2 = verifier.verify(InvoiceInput(
-        invoice_no="12345678901234567890",  # 20位全电票号
-        invoice_date="2025-06-01",
-        amount="1130.00",  # 全电票这里填价税合计
+        invoice_no=&quot;12345678901234567890&quot;,  # 20位全电票号
+        invoice_date=&quot;2025-06-01&quot;,
+        amount=&quot;1130.00&quot;,  # 全电票这里填价税合计
     ))
-    print(f"\n全电票查验: {result2.status.name}")
-</code></pre>
-<p>---
-</p>
-<h2>8. 前端交互原型
-</h2>
-<h3>8.1 发票录入+查验页面布局
-</h3>
+    print(f&quot;\n全电票查验: {result2.status.name}&quot;)</code></pre>
+<hr>
+<h2>8. 前端交互原型</h2>
+<h3>8.1 发票录入+查验页面布局</h3>
 <pre><code>╔══════════════════════════════════════════════════════════════╗
 ║  📄 发票查验                                                ║
 ╠══════════════════════════════════════════════════════════════╣
@@ -1121,10 +852,8 @@ if __name__ == "__main__":
 ║  │  [✔ 确认入账]  [📋 导出结果]  [↻ 重新查验]            │   ║
 ║  └──────────────────────────────────────────────────────┘   ║
 ║                                                             ║
-╚══════════════════════════════════════════════════════════════╝
-</code></pre>
-<h3>8.2 异常发票处理界面
-</h3>
+╚══════════════════════════════════════════════════════════════╝</code></pre>
+<h3>8.2 异常发票处理界面</h3>
 <pre><code>╔═════════════════════════════════════════════════════════╗
 ║  ⚠️ 发票异常 — 需人工处理                                ║
 ╠═════════════════════════════════════════════════════════╣
@@ -1146,81 +875,22 @@ if __name__ == "__main__":
 ║  处理备注: [________________________________________]  ║
 ║                                                         ║
 ║              [提交处理]    [查看税局原文]                ║
-╚═════════════════════════════════════════════════════════╝
-</code></pre>
-<p>---
-</p>
-<h2>9. 成本估算
-</h2>
-<h3>9.1 腾讯云计费参考
-</h3>
-<table>
-<tr><th>项目</th><th>说明</th><th>参考价格</th></tr>
-<tr><th>按次计费</th><th>每次API调用</th><th>~¥0.05 - 0.15/次 (以官方实际定价为准)</th></tr>
-<tr><th>免费额度</th><th>新用户通常有</th><th>1000次/月免费试用</th></tr>
-<tr><th>OCR识别</th><th>如果同时使用发票OCR识别</th><th>另计费 ~¥0.02-0.05/次</th></tr>
-<tr><th>包月套餐</th><th>大用量优惠</th><th>需联系商务</th></tr>
-</table>
-<h3>9.2 月度成本预估（按业务规模）
-</h3>
-<table>
-<tr><th>月查验量</th><th>预估费用</th><th>适用企业</th></tr>
-<tr><th>≤1,000次</th><th>免费期内 ¥0</th><th>初创/小微企业</th></tr>
-<tr><th>5,000次</th><th>~¥250-750</th><th>小型企业</th></tr>
-<tr><th>20,000次</th><th>~¥1,000-3,000</th><th>中型企业</th></tr>
-<tr><th>100,000次+</th><th>走包月/商务议价</th><th>中大型企业</th></tr>
-</table>
-<p>---
-</p>
-<h2>10. 实施路线图
-</h2>
-<table>
-<tr><th>阶段</th><th>内容</th><th>工期</th><th>交付物</th></tr>
-<tr><th>**Phase 1**</th><th>核心查验功能</th><th>3天</th><th>单张发票查验、结果展示、台账写入</th></tr>
-<tr><th>**Phase 2**</th><th>异常处理机制</th><th>2天</th><th>异常池、人工审核流程、通知机制</th></tr>
-<tr><th>**Phase 3**</th><th>OCR集成</th><th>2天</th><th>图片/PDF上传→OCR提取→自动查验</th></tr>
-<tr><th>**Phase 4**</th><th>批量处理</th><th>2天</th><th>Excel导入、并发队列、汇总报告</th></tr>
-<tr><th>**Phase 5**</th><th>业务联动</th><th>2天</th><th>与采购/销售单据自动关联、入账触发</th></tr>
-<tr><th>**Phase 6**</th><th>统计与监控</th><th>2天</th><th>查验统计仪表板、异常趋势分析、预警规则</th></tr>
-</table>
-<p><strong>总计</strong>: 约 <strong>13个工作日</strong> 可完成MVP版本（Phase 1-3）
-</p>
-<p>---
-</p>
-<h2>附录A: 快速接入清单
-</h2>
-<ul><li>[ ] 注册腾讯云账号 → https://cloud.tencent.com
-</li><li>[ ] 开通「文字识别 OCR」服务 → 控制台搜索「OCR」
-</li><li>[ ] 子产品中选择「增值税发票核验」并开通
-</li><li>[ ] 获取 SecretId 和 SecretKey → 访问管理(CAM)
-</li><li>[ ] 安装Python SDK: <code>pip install tencentcloud-sdk-python</code>
-</li><li>[ ] 配置环境变量或配置文件存放密钥
-</li><li>[ ] 用仿真发票数据测试接口连通性
-</li><li>[ ] 对接本模块代码框架
-</li></ul>
-<p>---
-</p>
-<h2>附录B: 参考资料
-</h2>
-<table>
-<tr><th>资料</th><th>链接</th></tr>
-<tr><th>腾讯云增值税发票核验(新版)文档</th><th>https://cloud.tencent.com/document/product/866/73674</th></tr>
-<tr><th>腾讯云VTIV产品页</th><th>https://cloud.tencent.com/product/vtiv</th></tr>
-<tr><th>腾讯云OCR SDK下载</th><th>https://cloud.tencent.com/document/sdk</th></tr>
-<tr><th>国家税务总局全国查验平台</th><th>https://inv-veri.chinatax.gov.cn</th></tr>
-<tr><th>国家税务总局查验仿真平台</th><th>https://fz.chinaive.com/fpcy/</th></tr>
-<tr><th>增值税发票数据接口规范(2021年第31号公告)</th><th>国家税务总局官网</th></tr>
-</table>
-<p>---
-</p>
-<p>> <strong>文档维护</strong>: 财务追踪器 · Dev_Dept 团队  
-</p>
-<p>> <strong>最后更新</strong>: 2026-04-14 16:30  
-</p>
-<p>> <strong>下次评审</strong>: 与开发团队同步后更新Phase实施细节
-</p>
-
-  </div>
-</div>
-</body>
-</html>
+╚═════════════════════════════════════════════════════════╝</code></pre>
+<hr>
+<h2>9. 成本估算</h2>
+<h3>9.1 腾讯云计费参考</h3>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:220px"><col style="width:150px"></colgroup><thead><tr><th>项目</th><th>说明</th><th>参考价格</th></tr></thead><tbody><tr><td>按次计费</td><td>每次API调用</td><td>~¥0.05 - 0.15/次 (以官方实际定价为准)</td></tr><tr><td>免费额度</td><td>新用户通常有</td><td>1000次/月免费试用</td></tr><tr><td>OCR识别</td><td>如果同时使用发票OCR识别</td><td>另计费 ~¥0.02-0.05/次</td></tr><tr><td>包月套餐</td><td>大用量优惠</td><td>需联系商务</td></tr></tbody></table></div>
+<h3>9.2 月度成本预估（按业务规模）</h3>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>月查验量</th><th>预估费用</th><th>适用企业</th></tr></thead><tbody><tr><td>≤1,000次</td><td>免费期内 ¥0</td><td>初创/小微企业</td></tr><tr><td>5,000次</td><td>~¥250-750</td><td>小型企业</td></tr><tr><td>20,000次</td><td>~¥1,000-3,000</td><td>中型企业</td></tr><tr><td>100,000次+</td><td>走包月/商务议价</td><td>中大型企业</td></tr></tbody></table></div>
+<hr>
+<h2>10. 实施路线图</h2>
+<div class="tablewrap"><table><colgroup><col style="width:98px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>阶段</th><th>内容</th><th>工期</th><th>交付物</th></tr></thead><tbody><tr><td><strong>Phase 1</strong></td><td>核心查验功能</td><td>3天</td><td>单张发票查验、结果展示、台账写入</td></tr><tr><td><strong>Phase 2</strong></td><td>异常处理机制</td><td>2天</td><td>异常池、人工审核流程、通知机制</td></tr><tr><td><strong>Phase 3</strong></td><td>OCR集成</td><td>2天</td><td>图片/PDF上传→OCR提取→自动查验</td></tr><tr><td><strong>Phase 4</strong></td><td>批量处理</td><td>2天</td><td>Excel导入、并发队列、汇总报告</td></tr><tr><td><strong>Phase 5</strong></td><td>业务联动</td><td>2天</td><td>与采购/销售单据自动关联、入账触发</td></tr><tr><td><strong>Phase 6</strong></td><td>统计与监控</td><td>2天</td><td>查验统计仪表板、异常趋势分析、预警规则</td></tr></tbody></table></div>
+<p><strong>总计</strong>: 约 <strong>13个工作日</strong> 可完成MVP版本（Phase 1-3）</p>
+<hr>
+<h2>附录A: 快速接入清单</h2>
+<ul><li>[ ] 注册腾讯云账号 → https://cloud.tencent.com</li><li>[ ] 开通「文字识别 OCR」服务 → 控制台搜索「OCR」</li><li>[ ] 子产品中选择「增值税发票核验」并开通</li><li>[ ] 获取 SecretId 和 SecretKey → 访问管理(CAM)</li><li>[ ] 安装Python SDK: <code>pip install tencentcloud-sdk-python</code></li><li>[ ] 配置环境变量或配置文件存放密钥</li><li>[ ] 用仿真发票数据测试接口连通性</li><li>[ ] 对接本模块代码框架</li></ul>
+<hr>
+<h2>附录B: 参考资料</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>资料</th><th>链接</th></tr></thead><tbody><tr><td>腾讯云增值税发票核验(新版)文档</td><td>https://cloud.tencent.com/document/product/866/73674</td></tr><tr><td>腾讯云VTIV产品页</td><td>https://cloud.tencent.com/product/vtiv</td></tr><tr><td>腾讯云OCR SDK下载</td><td>https://cloud.tencent.com/document/sdk</td></tr><tr><td>国家税务总局全国查验平台</td><td>https://inv-veri.chinatax.gov.cn</td></tr><tr><td>国家税务总局查验仿真平台</td><td>https://fz.chinaive.com/fpcy/</td></tr><tr><td>增值税发票数据接口规范(2021年第31号公告)</td><td>国家税务总局官网</td></tr></tbody></table></div>
+<hr>
+<blockquote><p><strong>文档维护</strong>: 财务追踪器 · VoionERP.Net 项目组 团队  </p><p><strong>最后更新</strong>: 2026-04-14 16:30  </p><p><strong>下次评审</strong>: 与开发团队同步后更新Phase实施细节</p></blockquote></div></div></body></html>

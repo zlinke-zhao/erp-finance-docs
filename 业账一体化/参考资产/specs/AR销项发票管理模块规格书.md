@@ -1,8 +1,45 @@
 # AR销项发票管理模块 — 需求分析与技术规格说明书
 
+> ## ★ VoionERP.Net 适配声明（开发前必读，以本节为准）
+>
+> 本文件来源：历史资产库 `erp-finance-docs`，**仅业务规则层可复用**；工程契约层（DDL、表头、服务接口、技术栈）已按 VoionERP.Net 现行基线统一改造。**禁止再按原仓库建表或写接口**。
+>
+> | 项 | 现行基线（以此为准） |
+> |---|---|
+> | 技术栈 | .NET Framework 4.0 + C# + WCF + DevExpress 15.1 + MS SQL Server 2008 R2+ |
+> | 开发方式 | Codex + VS2022，传统 .csproj 需手工添加 <Compile Include>；SVN 工作副本，不自行 commit |
+> | 分层落地 | *.Interface/（IXxxService.cs）、*.Services/、*.Biz/、*.DataRepositories/、*.UI/ |
+> | 实体与数据访问 | EntityBase<T> + [DbTable]/[DbColumn]；CRUD 首选 EntityDataFactory<T>；复杂查询 Voion.DataMapping.DbHelper；跨公司事务 DataRepository.CreateTransactionWithCompanyId() |
+> | 表命名与表头 | t_fi_* / t_bd_* 前缀；主键 keyno INT IDENTITY(1,1)；必带 companyid VARCHAR(10) 与 creator/createTime/modifier/modifyTime 审计列；列名 PascalCase；禁用 MySQL AUTO_INCREMENT / COMMENT / ENGINE |
+> | 服务契约 | IFi<模块>Service WCF 接口 [ServiceContract]/[OperationContract]，非 RESTful；禁止 /api/v1/... 路径 |
+> | 多组织与账簿 | companyid → 核算体系 → 会计政策 → 账簿（t_bd_accountBook），详见 A1-03《公共支持底座数据模型》 |
+> | 多语言与准则 | 复用 f_ml_get_language_res / sys_dict_multi / @languageCode / LanguageId；CAS / IFRS / 本地 GAAP 平行账簿 |
+> | 基线优先级 | 与源码复核台账冲突时，以《财务模块对标金蝶_需求分析与实施计划》66 项台账与 A1-03 为准；工期仅为历史参考，实际按顺序位路线图 |
+>
+> **本文件 WCF 服务契约**：`IFiArInvoiceService` ｜ **代码落点**：`FiArInvoice`
+> **改造统计**：DDL 7 处、接口 22 处、表名引用 14 处、口径修正 5 处
+
+**本文件表名映射（旧 → 现行）**：
+
+| 原表名 | 现行表名 | 说明 |
+|---|---|---|
+| `ar_invoice_apply` | `dbo.t_fi_arInvoiceApply` | 按现行表头规范新建/扩展 |
+| `ar_invoice_apply_line` | `dbo.t_fi_arInvoiceApplyLine` | 按现行表头规范新建/扩展 |
+| `ar_invoice` | `dbo.t_fi_arInvoice` | 按现行表头规范新建/扩展 |
+| `ar_invoice_item` | `dbo.t_fi_arInvoiceItem` | 按现行表头规范新建/扩展 |
+| `ar_invoice_deliver` | `dbo.t_fi_arInvoiceDeliver` | 按现行表头规范新建/扩展 |
+| `ar_revenue_confirm` | `dbo.t_fi_arRevenueConfirm` | 按现行表头规范新建/扩展 |
+| `ar_red_letter` | `dbo.t_fi_arRedLetter` | 按现行表头规范新建/扩展 |
+
+> **⚠ 本文件特别提示**：现有 InvoiceSystem 已覆盖销项开票部分能力，本文件仅作增强参考；新建表与接口按本声明执行。
+
+> 逐份改造明细与风险提示见：[《参考资产改造对照台账》](../../业账一体化_参考资产改造对照台账.html) ｜ [《公共支持底座数据模型 A1-03》](../../A1-03_公共支持底座数据模型.html)
+>
+---
+
 ## AR Sales Invoice Management Module — Technical Specification
 
-> **项目**: Dev_Dept ERP 财务管理系统  
+> **项目**: VoionERP.Net（业账一体化 · 替代金蝶）  
 > **模块**: AR销项发票管理 (Accounts Receivable Sales Invoice Management)  
 > **版本**: v1.1
 > **日期**: 2026-04-20（初版）→ 2026-05-06（v1.1 补充企业收据/商业发票类型）
@@ -189,227 +226,300 @@
 ### 3.1 ER关系图
 
 ```
-ar_invoice_apply ──1:N──▶ ar_invoice_apply_line
+t_fi_arInvoiceApply ──1:N──▶ t_fi_arInvoiceApplyLine
        │
        │ 1:1
        ▼
-ar_invoice ──1:N──▶ ar_invoice_item
+t_fi_arInvoice ──1:N──▶ t_fi_arInvoiceItem
        │
-       ├──1:1──▶ ar_invoice_deliver
-       ├──1:1──▶ ar_revenue_confirm
-       └──1:N──▶ ar_red_letter
+       ├──1:1──▶ t_fi_arInvoiceDeliver
+       ├──1:1──▶ t_fi_arRevenueConfirm
+       └──1:N──▶ t_fi_arRedLetter
 ```
 
 ### 3.2 DDL — 核心表
 
-#### 3.2.1 ar_invoice_apply — 开票申请表
+#### 3.2.1 t_fi_arInvoiceApply — 开票申请表
 
 ```sql
-CREATE TABLE ar_invoice_apply (
-    apply_id          BIGINT PRIMARY KEY AUTO_INCREMENT,
-    apply_no          VARCHAR(32) NOT NULL UNIQUE COMMENT '申请单号 AR-AP-YYYYMMDD-NNN',
-    so_id             BIGINT COMMENT '关联销售订单ID',
-    so_no             VARCHAR(32) COMMENT '关联销售订单号',
-    customer_id       BIGINT NOT NULL COMMENT '客户ID',
-    customer_name     VARCHAR(200) NOT NULL COMMENT '客户名称',
-    taxpayer_no       VARCHAR(30) COMMENT '客户纳税人识别号',
-    invoice_type      VARCHAR(20) NOT NULL COMMENT '发票类型: ENTERPRISE企业收据/SPECIAL专票/COMMON普票/FULL_ELECTRONIC_S全电专票/FULL_ELECTRONIC_C全电普票/ZERO_TAX免税',
-    invoice_region    CHAR(2) DEFAULT 'CN' COMMENT '开票区域: CN国内/海外走海外模块',
-    apply_amount      DECIMAL(18,2) NOT NULL COMMENT '申请开票金额(含税)',
-    tax_amount        DECIMAL(18,2) NOT NULL COMMENT '申请税额',
-    exclude_tax_amount DECIMAL(18,2) NOT NULL COMMENT '不含税金额',
-    currency          VARCHAR(3) DEFAULT 'CNY' COMMENT '币种',
-    merge_flag        TINYINT DEFAULT 0 COMMENT '合并开票标志 0否1是',
-    merge_source_ids  JSON COMMENT '合并来源申请ID列表',
-    status            VARCHAR(20) NOT NULL DEFAULT 'DRAFT' COMMENT '状态: DRAFT/PENDING_REVIEW/APPROVED/INVOICED/CANCELLED',
-    apply_user_id     BIGINT COMMENT '申请人ID',
-    apply_date        DATETIME NOT NULL COMMENT '申请日期',
-    review_user_id    BIGINT COMMENT '审核人ID',
-    review_date       DATETIME COMMENT '审核日期',
-    remark            VARCHAR(500) COMMENT '备注',
-    created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_so (so_id),
-    INDEX idx_customer (customer_id),
-    INDEX idx_status (status),
-    INDEX idx_date (apply_date)
-) COMMENT 'AR开票申请表';
+IF OBJECT_ID('dbo.t_fi_arInvoiceApply', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_arInvoiceApply
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    apply_no VARCHAR(32) NOT NULL,  -- 申请单号 AR-AP-YYYYMMDD-NNN
+    so_id INT,  -- 关联销售订单ID
+    so_no VARCHAR(32),  -- 关联销售订单号
+    customer_id INT NOT NULL,  -- 客户ID
+    customer_name VARCHAR(200) NOT NULL,  -- 客户名称
+    taxpayer_no VARCHAR(30),  -- 客户纳税人识别号
+    invoice_type VARCHAR(20) NOT NULL,  -- 发票类型: ENTERPRISE企业收据/SPECIAL专票/COMMON普票/FULL_ELECTRONIC_S全电专票/FULL_ELECTRONIC_C全电普票/ZERO_TAX免税
+    invoice_region CHAR(2) DEFAULT 'CN',  -- 开票区域: CN国内/海外走海外模块
+    apply_amount DECIMAL(18,2) NOT NULL,  -- 申请开票金额(含税)
+    tax_amount DECIMAL(18,2) NOT NULL,  -- 申请税额
+    exclude_tax_amount DECIMAL(18,2) NOT NULL,  -- 不含税金额
+    currency VARCHAR(3) DEFAULT 'CNY',  -- 币种
+    merge_flag TINYINT DEFAULT 0,  -- 合并开票标志 0否1是
+    merge_source_ids NVARCHAR(MAX),  -- 合并来源申请ID列表
+    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT',  -- 状态: DRAFT/PENDING_REVIEW/APPROVED/INVOICED/CANCELLED
+    apply_user_id INT,  -- 申请人ID
+    apply_date DATETIME NOT NULL,  -- 申请日期
+    review_user_id INT,  -- 审核人ID
+    review_date DATETIME,  -- 审核日期
+    remark VARCHAR(500),  -- 备注
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT UQ_t_fi_arInvoiceApply_apply_no UNIQUE (apply_no)
+    CONSTRAINT PK_t_fi_arInvoiceApply PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceApply_1 ON dbo.t_fi_arInvoiceApply (so_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceApply_2 ON dbo.t_fi_arInvoiceApply (customer_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceApply_3 ON dbo.t_fi_arInvoiceApply (status);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceApply_4 ON dbo.t_fi_arInvoiceApply (apply_date);
+END
+GO
 ```
 
-#### 3.2.2 ar_invoice_apply_line — 开票申请明细
+#### 3.2.2 t_fi_arInvoiceApplyLine — 开票申请明细
 
 ```sql
-CREATE TABLE ar_invoice_apply_line (
-    line_id           BIGINT PRIMARY KEY AUTO_INCREMENT,
-    apply_id          BIGINT NOT NULL COMMENT '申请ID',
-    dn_id             BIGINT COMMENT '发货单ID',
-    dn_no             VARCHAR(32) COMMENT '发货单号',
-    product_id        BIGINT NOT NULL COMMENT '商品ID',
-    product_name      VARCHAR(200) NOT NULL COMMENT '商品名称',
-    tax_category_code VARCHAR(30) NOT NULL COMMENT '税收分类编码',
-    unit_price        DECIMAL(18,4) NOT NULL COMMENT '单价(不含税)',
-    quantity          DECIMAL(18,4) NOT NULL COMMENT '数量',
-    tax_rate          DECIMAL(6,4) NOT NULL COMMENT '税率',
-    line_amount       DECIMAL(18,2) NOT NULL COMMENT '行金额(不含税)',
-    line_tax          DECIMAL(18,2) NOT NULL COMMENT '行税额',
-    line_total        DECIMAL(18,2) NOT NULL COMMENT '行价税合计',
-    discount_rate     DECIMAL(6,4) DEFAULT 0 COMMENT '折扣率',
-    remark            VARCHAR(200) COMMENT '行备注',
-    INDEX idx_apply (apply_id),
-    FOREIGN KEY (apply_id) REFERENCES ar_invoice_apply(apply_id)
-) COMMENT 'AR开票申请明细表';
+IF OBJECT_ID('dbo.t_fi_arInvoiceApplyLine', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_arInvoiceApplyLine
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    apply_id INT NOT NULL,  -- 申请ID
+    dn_id INT,  -- 发货单ID
+    dn_no VARCHAR(32),  -- 发货单号
+    product_id INT NOT NULL,  -- 商品ID
+    product_name VARCHAR(200) NOT NULL,  -- 商品名称
+    tax_category_code VARCHAR(30) NOT NULL,  -- 税收分类编码
+    unit_price DECIMAL(18,4) NOT NULL,  -- 单价(不含税)
+    quantity DECIMAL(18,4) NOT NULL,  -- 数量
+    tax_rate DECIMAL(6,4) NOT NULL,  -- 税率
+    line_amount DECIMAL(18,2) NOT NULL,  -- 行金额(不含税)
+    line_tax DECIMAL(18,2) NOT NULL,  -- 行税额
+    line_total DECIMAL(18,2) NOT NULL,  -- 行价税合计
+    discount_rate DECIMAL(6,4) DEFAULT 0,  -- 折扣率
+    remark VARCHAR(200),  -- 行备注
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_arInvoiceApplyLine PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceApplyLine_1 ON dbo.t_fi_arInvoiceApplyLine (apply_id);
+END
+GO
 ```
 
-#### 3.2.3 ar_invoice — 销项发票表
+#### 3.2.3 t_fi_arInvoice — 销项发票表
 
 ```sql
-CREATE TABLE ar_invoice (
-    invoice_id        BIGINT PRIMARY KEY AUTO_INCREMENT,
-    apply_id          BIGINT COMMENT '关联开票申请ID',
-    invoice_no        VARCHAR(30) COMMENT '发票号码(开票后回填)',
-    invoice_code      VARCHAR(20) COMMENT '发票代码(纸质发票)',
-    invoice_type      VARCHAR(20) NOT NULL COMMENT '发票类型: ENTERPRISE企业收据/SPECIAL专票/COMMON普票/FULL_ELECTRONIC_S全电专票/FULL_ELECTRONIC_C全电普票/ZERO_TAX免税',
-    invoice_category  VARCHAR(20) NOT NULL DEFAULT 'BLUE' COMMENT '发票种类: BLUE蓝字/RED红字',
-    red_letter_id     BIGINT COMMENT '关联红字信息表ID(仅税控发票)',
-    original_invoice_id BIGINT COMMENT '原蓝字发票ID(红字关联)',
-    converted_from_id BIGINT COMMENT '从企业收据转入的原始ID(转正式开票时)',
-    customer_id       BIGINT NOT NULL COMMENT '客户ID',
-    customer_name     VARCHAR(200) NOT NULL COMMENT '客户名称',
-    taxpayer_no       VARCHAR(30) NOT NULL COMMENT '纳税人识别号',
-    invoice_amount    DECIMAL(18,2) NOT NULL COMMENT '开票金额(不含税)',
-    tax_amount        DECIMAL(18,2) NOT NULL COMMENT '税额',
-    total_amount      DECIMAL(18,2) NOT NULL COMMENT '价税合计',
-    currency          VARCHAR(3) DEFAULT 'CNY' COMMENT '币种',
-    tax_rate          DECIMAL(6,4) NOT NULL COMMENT '主税率',
-    invoice_date      DATE COMMENT '开票日期',
-    invoice_method    VARCHAR(20) COMMENT '开票方式: GOLDEN_TAX金税盘/ELECTRONIC全电',
-    status            VARCHAR(20) NOT NULL DEFAULT 'DRAFT' COMMENT '状态: DRAFT/INVOICED/DELIVERED/REVENUE_CONFIRMED/VOIDED/RED_REVERSED/CONVERTED(企业收据已转正式)',
-    void_flag         TINYINT DEFAULT 0 COMMENT '作废标志 0否1是',
-    void_date         DATE COMMENT '作废日期',
-    period            VARCHAR(7) COMMENT '归属期间 YYYY-MM',
-    revenue_confirmed TINYINT DEFAULT 0 COMMENT '收入确认标志 0未确认1已确认',
-    voucher_no        VARCHAR(30) COMMENT '凭证号',
-    voucher_id        BIGINT COMMENT '凭证ID',
-    remark            VARCHAR(500) COMMENT '备注',
-    created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE INDEX idx_invoice_no (invoice_no),
-    INDEX idx_customer (customer_id),
-    INDEX idx_status (status),
-    INDEX idx_date (invoice_date),
-    INDEX idx_period (period),
-    FOREIGN KEY (apply_id) REFERENCES ar_invoice_apply(apply_id)
-) COMMENT 'AR销项发票表';
+IF OBJECT_ID('dbo.t_fi_arInvoice', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_arInvoice
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    apply_id INT,  -- 关联开票申请ID
+    invoice_no VARCHAR(30),  -- 发票号码(开票后回填)
+    invoice_code VARCHAR(20),  -- 发票代码(纸质发票)
+    invoice_type VARCHAR(20) NOT NULL,  -- 发票类型: ENTERPRISE企业收据/SPECIAL专票/COMMON普票/FULL_ELECTRONIC_S全电专票/FULL_ELECTRONIC_C全电普票/ZERO_TAX免税
+    invoice_category VARCHAR(20) NOT NULL DEFAULT 'BLUE',  -- 发票种类: BLUE蓝字/RED红字
+    red_letter_id INT,  -- 关联红字信息表ID(仅税控发票)
+    original_invoice_id INT,  -- 原蓝字发票ID(红字关联)
+    converted_from_id INT,  -- 从企业收据转入的原始ID(转正式开票时)
+    customer_id INT NOT NULL,  -- 客户ID
+    customer_name VARCHAR(200) NOT NULL,  -- 客户名称
+    taxpayer_no VARCHAR(30) NOT NULL,  -- 纳税人识别号
+    invoice_amount DECIMAL(18,2) NOT NULL,  -- 开票金额(不含税)
+    tax_amount DECIMAL(18,2) NOT NULL,  -- 税额
+    total_amount DECIMAL(18,2) NOT NULL,  -- 价税合计
+    currency VARCHAR(3) DEFAULT 'CNY',  -- 币种
+    tax_rate DECIMAL(6,4) NOT NULL,  -- 主税率
+    invoice_date DATE,  -- 开票日期
+    invoice_method VARCHAR(20),  -- 开票方式: GOLDEN_TAX金税盘/ELECTRONIC全电
+    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT',  -- 状态: DRAFT/INVOICED/DELIVERED/REVENUE_CONFIRMED/VOIDED/RED_REVERSED/CONVERTED(企业收据已转正式)
+    void_flag TINYINT DEFAULT 0,  -- 作废标志 0否1是
+    void_date DATE,  -- 作废日期
+    period VARCHAR(7),  -- 归属期间 YYYY-MM
+    revenue_confirmed TINYINT DEFAULT 0,  -- 收入确认标志 0未确认1已确认
+    voucher_no VARCHAR(30),  -- 凭证号
+    voucher_id INT,  -- 凭证ID
+    remark VARCHAR(500),  -- 备注
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT UQ_t_fi_arInvoice_1 UNIQUE (invoice_no)
+    CONSTRAINT PK_t_fi_arInvoice PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoice_1 ON dbo.t_fi_arInvoice (customer_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoice_2 ON dbo.t_fi_arInvoice (status);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoice_3 ON dbo.t_fi_arInvoice (invoice_date);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoice_4 ON dbo.t_fi_arInvoice (period);
+END
+GO
 ```
 
-#### 3.2.4 ar_invoice_item — 销项发票明细
+#### 3.2.4 t_fi_arInvoiceItem — 销项发票明细
 
 ```sql
-CREATE TABLE ar_invoice_item (
-    item_id           BIGINT PRIMARY KEY AUTO_INCREMENT,
-    invoice_id        BIGINT NOT NULL COMMENT '发票ID',
-    product_id        BIGINT NOT NULL COMMENT '商品ID',
-    product_name      VARCHAR(200) NOT NULL COMMENT '商品名称',
-    specification     VARCHAR(200) COMMENT '规格型号',
-    unit              VARCHAR(20) COMMENT '计量单位',
-    tax_category_code VARCHAR(30) NOT NULL COMMENT '税收分类编码',
-    quantity          DECIMAL(18,4) NOT NULL COMMENT '数量',
-    unit_price        DECIMAL(18,4) NOT NULL COMMENT '单价(不含税)',
-    discount_amount   DECIMAL(18,2) DEFAULT 0 COMMENT '折扣金额',
-    line_amount       DECIMAL(18,2) NOT NULL COMMENT '金额(不含税)',
-    tax_rate          DECIMAL(6,4) NOT NULL COMMENT '税率',
-    tax_amount        DECIMAL(18,2) NOT NULL COMMENT '税额',
-    total_amount      DECIMAL(18,2) NOT NULL COMMENT '价税合计',
-    zero_tax_flag     TINYINT DEFAULT 0 COMMENT '零税率标志 0否1是',
-    zero_tax_type     VARCHAR(10) COMMENT '零税率类型: EXEMPT免税/ZERO零税',
-    INDEX idx_invoice (invoice_id),
-    FOREIGN KEY (invoice_id) REFERENCES ar_invoice(invoice_id)
-) COMMENT 'AR销项发票明细表';
+IF OBJECT_ID('dbo.t_fi_arInvoiceItem', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_arInvoiceItem
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    invoice_id INT NOT NULL,  -- 发票ID
+    product_id INT NOT NULL,  -- 商品ID
+    product_name VARCHAR(200) NOT NULL,  -- 商品名称
+    specification VARCHAR(200),  -- 规格型号
+    unit VARCHAR(20),  -- 计量单位
+    tax_category_code VARCHAR(30) NOT NULL,  -- 税收分类编码
+    quantity DECIMAL(18,4) NOT NULL,  -- 数量
+    unit_price DECIMAL(18,4) NOT NULL,  -- 单价(不含税)
+    discount_amount DECIMAL(18,2) DEFAULT 0,  -- 折扣金额
+    line_amount DECIMAL(18,2) NOT NULL,  -- 金额(不含税)
+    tax_rate DECIMAL(6,4) NOT NULL,  -- 税率
+    tax_amount DECIMAL(18,2) NOT NULL,  -- 税额
+    total_amount DECIMAL(18,2) NOT NULL,  -- 价税合计
+    zero_tax_flag TINYINT DEFAULT 0,  -- 零税率标志 0否1是
+    zero_tax_type VARCHAR(10),  -- 零税率类型: EXEMPT免税/ZERO零税
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_arInvoiceItem PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceItem_1 ON dbo.t_fi_arInvoiceItem (invoice_id);
+END
+GO
 ```
 
-#### 3.2.5 ar_invoice_deliver — 发票交付表
+#### 3.2.5 t_fi_arInvoiceDeliver — 发票交付表
 
 ```sql
-CREATE TABLE ar_invoice_deliver (
-    deliver_id        BIGINT PRIMARY KEY AUTO_INCREMENT,
-    invoice_id        BIGINT NOT NULL COMMENT '发票ID',
-    deliver_method    VARCHAR(20) NOT NULL COMMENT '交付方式: EMAIL电子/DIRECT推送/COURIER快递/HAND手递',
-    recipient_email   VARCHAR(200) COMMENT '接收邮箱(电子交付)',
-    recipient_phone   VARCHAR(20) COMMENT '接收手机号',
-    courier_company   VARCHAR(100) COMMENT '快递公司',
-    tracking_no       VARCHAR(50) COMMENT '快递单号',
-    deliver_date      DATETIME COMMENT '交付日期',
-    deliver_status    VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT '交付状态: PENDING/SENT/RECEIVED/FAILED',
-    confirm_date      DATETIME COMMENT '客户确认日期',
-    pdf_url           VARCHAR(500) COMMENT 'PDF下载链接',
-    retry_count       INT DEFAULT 0 COMMENT '重试次数',
-    remark            VARCHAR(500) COMMENT '备注',
-    created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_invoice (invoice_id),
-    FOREIGN KEY (invoice_id) REFERENCES ar_invoice(invoice_id)
-) COMMENT 'AR发票交付表';
+IF OBJECT_ID('dbo.t_fi_arInvoiceDeliver', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_arInvoiceDeliver
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    invoice_id INT NOT NULL,  -- 发票ID
+    deliver_method VARCHAR(20) NOT NULL,  -- 交付方式: EMAIL电子/DIRECT推送/COURIER快递/HAND手递
+    recipient_email VARCHAR(200),  -- 接收邮箱(电子交付)
+    recipient_phone VARCHAR(20),  -- 接收手机号
+    courier_company VARCHAR(100),  -- 快递公司
+    tracking_no VARCHAR(50),  -- 快递单号
+    deliver_date DATETIME,  -- 交付日期
+    deliver_status VARCHAR(20) NOT NULL DEFAULT 'PENDING',  -- 交付状态: PENDING/SENT/RECEIVED/FAILED
+    confirm_date DATETIME,  -- 客户确认日期
+    pdf_url VARCHAR(500),  -- PDF下载链接
+    retry_count INT DEFAULT 0,  -- 重试次数
+    remark VARCHAR(500),  -- 备注
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_arInvoiceDeliver PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_arInvoiceDeliver_1 ON dbo.t_fi_arInvoiceDeliver (invoice_id);
+END
+GO
 ```
 
-#### 3.2.6 ar_revenue_confirm — 收入确认表
+#### 3.2.6 t_fi_arRevenueConfirm — 收入确认表
 
 ```sql
-CREATE TABLE ar_revenue_confirm (
-    confirm_id        BIGINT PRIMARY KEY AUTO_INCREMENT,
-    invoice_id        BIGINT NOT NULL COMMENT '发票ID',
-    confirm_type      VARCHAR(20) NOT NULL DEFAULT 'FULL' COMMENT '确认类型: FULL全额/INSTALLMENT分期/ADJUST调整',
-    period            VARCHAR(7) NOT NULL COMMENT '确认期间 YYYY-MM',
-    revenue_amount    DECIMAL(18,2) NOT NULL COMMENT '确认收入金额(不含税)',
-    tax_amount        DECIMAL(18,2) NOT NULL COMMENT '确认税额',
-    receivable_amount DECIMAL(18,2) NOT NULL COMMENT '确认应收金额(含税)',
-    currency          VARCHAR(3) DEFAULT 'CNY' COMMENT '币种',
-    exchange_rate     DECIMAL(12,6) COMMENT '汇率(外币时)',
-    base_amount       DECIMAL(18,2) COMMENT '本位币金额(外币折算后)',
-    voucher_no        VARCHAR(30) COMMENT '凭证号',
-    voucher_id        BIGINT COMMENT '凭证ID',
-    voucher_template  VARCHAR(20) NOT NULL COMMENT '凭证模板: AR01~AR07',
-    confirm_date      DATE NOT NULL COMMENT '确认日期',
-    confirm_user_id   BIGINT COMMENT '确认人ID',
-    status            VARCHAR(20) NOT NULL DEFAULT 'DRAFT' COMMENT '状态: DRAFT/CONFIRMED/REVERSED',
-    reverse_reason    VARCHAR(200) COMMENT '冲回原因',
-    created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_invoice (invoice_id),
-    INDEX idx_period (period),
-    FOREIGN KEY (invoice_id) REFERENCES ar_invoice(invoice_id)
-) COMMENT 'AR收入确认表';
+IF OBJECT_ID('dbo.t_fi_arRevenueConfirm', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_arRevenueConfirm
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    invoice_id INT NOT NULL,  -- 发票ID
+    confirm_type VARCHAR(20) NOT NULL DEFAULT 'FULL',  -- 确认类型: FULL全额/INSTALLMENT分期/ADJUST调整
+    period VARCHAR(7) NOT NULL,  -- 确认期间 YYYY-MM
+    revenue_amount DECIMAL(18,2) NOT NULL,  -- 确认收入金额(不含税)
+    tax_amount DECIMAL(18,2) NOT NULL,  -- 确认税额
+    receivable_amount DECIMAL(18,2) NOT NULL,  -- 确认应收金额(含税)
+    currency VARCHAR(3) DEFAULT 'CNY',  -- 币种
+    exchange_rate DECIMAL(12,6),  -- 汇率(外币时)
+    base_amount DECIMAL(18,2),  -- 本位币金额(外币折算后)
+    voucher_no VARCHAR(30),  -- 凭证号
+    voucher_id INT,  -- 凭证ID
+    voucher_template VARCHAR(20) NOT NULL,  -- 凭证模板: AR01~AR07
+    confirm_date DATE NOT NULL,  -- 确认日期
+    confirm_user_id INT,  -- 确认人ID
+    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT',  -- 状态: DRAFT/CONFIRMED/REVERSED
+    reverse_reason VARCHAR(200),  -- 冲回原因
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_arRevenueConfirm PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_arRevenueConfirm_1 ON dbo.t_fi_arRevenueConfirm (invoice_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_arRevenueConfirm_2 ON dbo.t_fi_arRevenueConfirm (period);
+END
+GO
 ```
 
-#### 3.2.7 ar_red_letter — 红字信息表
+#### 3.2.7 t_fi_arRedLetter — 红字信息表
 
 ```sql
-CREATE TABLE ar_red_letter (
-    red_id            BIGINT PRIMARY KEY AUTO_INCREMENT,
-    red_no            VARCHAR(32) NOT NULL UNIQUE COMMENT '红字信息表编号',
-    original_invoice_id BIGINT NOT NULL COMMENT '原蓝字发票ID',
-    original_invoice_no VARCHAR(30) NOT NULL COMMENT '原发票号码',
-    apply_type        VARCHAR(20) NOT NULL COMMENT '申请类型: SELLER_SINGLE销售方单方/BUYER_CONFIRM购买方确认',
-    red_reason        VARCHAR(200) NOT NULL COMMENT '红冲原因',
-    red_amount        DECIMAL(18,2) NOT NULL COMMENT '红冲金额(不含税)',
-    red_tax           DECIMAL(18,2) NOT NULL COMMENT '红冲税额',
-    red_total         DECIMAL(18,2) NOT NULL COMMENT '红冲价税合计',
-    is_partial        TINYINT DEFAULT 0 COMMENT '部分红冲 0否1是',
-    buyer_confirm_status VARCHAR(20) COMMENT '购买方确认状态: PENDING/CONFIRMED/REJECTED/TIMEOUT',
-    buyer_confirm_date DATETIME COMMENT '购买方确认日期',
-    buyer_timeout_deadline DATETIME COMMENT '确认截止时间(申请后48小时)',
-    status            VARCHAR(20) NOT NULL DEFAULT 'DRAFT' COMMENT '状态: DRAFT/PENDING_CONFIRM/APPROVED/INVOICED/CANCELLED',
-    red_invoice_id    BIGINT COMMENT '开具的红字发票ID',
-    apply_user_id     BIGINT COMMENT '申请人ID',
-    apply_date        DATETIME COMMENT '申请日期',
-    review_user_id    BIGINT COMMENT '审核人ID',
-    review_date       DATETIME COMMENT '审核日期',
-    remark            VARCHAR(500) COMMENT '备注',
-    created_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_original (original_invoice_id),
-    INDEX idx_status (status),
-    FOREIGN KEY (original_invoice_id) REFERENCES ar_invoice(invoice_id)
-) COMMENT 'AR红字信息表';
+IF OBJECT_ID('dbo.t_fi_arRedLetter', 'U') IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_arRedLetter
+(
+    keyno INT IDENTITY(1,1) NOT NULL,
+    red_no VARCHAR(32) NOT NULL,  -- 红字信息表编号
+    original_invoice_id INT NOT NULL,  -- 原蓝字发票ID
+    original_invoice_no VARCHAR(30) NOT NULL,  -- 原发票号码
+    apply_type VARCHAR(20) NOT NULL,  -- 申请类型: SELLER_SINGLE销售方单方/BUYER_CONFIRM购买方确认
+    red_reason VARCHAR(200) NOT NULL,  -- 红冲原因
+    red_amount DECIMAL(18,2) NOT NULL,  -- 红冲金额(不含税)
+    red_tax DECIMAL(18,2) NOT NULL,  -- 红冲税额
+    red_total DECIMAL(18,2) NOT NULL,  -- 红冲价税合计
+    is_partial TINYINT DEFAULT 0,  -- 部分红冲 0否1是
+    buyer_confirm_status VARCHAR(20),  -- 购买方确认状态: PENDING/CONFIRMED/REJECTED/TIMEOUT
+    buyer_confirm_date DATETIME,  -- 购买方确认日期
+    buyer_timeout_deadline DATETIME,  -- 确认截止时间(申请后48小时)
+    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT',  -- 状态: DRAFT/PENDING_CONFIRM/APPROVED/INVOICED/CANCELLED
+    red_invoice_id INT,  -- 开具的红字发票ID
+    apply_user_id INT,  -- 申请人ID
+    apply_date DATETIME,  -- 申请日期
+    review_user_id INT,  -- 审核人ID
+    review_date DATETIME,  -- 审核日期
+    remark VARCHAR(500),  -- 备注
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    companyid VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid
+    creator VARCHAR(30) NULL,
+    createTime DATETIME NULL,
+    modifier VARCHAR(30) NULL,
+    modifyTime DATETIME NULL,
+    CONSTRAINT UQ_t_fi_arRedLetter_red_no UNIQUE (red_no)
+    CONSTRAINT PK_t_fi_arRedLetter PRIMARY KEY CLUSTERED (keyno)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_arRedLetter_1 ON dbo.t_fi_arRedLetter (original_invoice_id);
+CREATE NONCLUSTERED INDEX IX_t_fi_arRedLetter_2 ON dbo.t_fi_arRedLetter (status);
+END
+GO
 ```
 
 ---
@@ -513,7 +623,7 @@ CREATE TABLE ar_red_letter (
 
 ### 4.5 凭证模板JSON定义
 
-```json
+```json  // 字段仅作 DTO 参考，落地为 WCF [DataContract] 而非 JSON REST 请求体
 {
   "AR.INVOICE.SPECIAL": "AR01",
   "AR.INVOICE.COMMON": "AR02",
@@ -541,34 +651,34 @@ CREATE TABLE ar_red_letter (
 
 ---
 
-## 5. API设计
+## 5. 接口设计（WCF 服务契约）
 
-### 5.1 RESTful API清单
+### 5.1 WCF 服务契约清单
 
-| 方法 | 路径 | 说明 | 权限 |
+| WCF 契约方法 | 契约标记 | 说明 | 权限 |
 |:---|:---|:---|:---|
-| POST | `/api/ar/invoice-apply` | 创建开票申请 | 销售助理+ |
-| GET | `/api/ar/invoice-apply/{id}` | 查询开票申请详情 | 全部只读 |
-| GET | `/api/ar/invoice-apply` | 开票申请列表（分页+筛选） | 全部只读 |
-| PUT | `/api/ar/invoice-apply/{id}` | 修改开票申请（DRAFT状态） | 销售助理+ |
-| POST | `/api/ar/invoice-apply/{id}/submit` | 提交审核 | 销售助理+ |
-| POST | `/api/ar/invoice-apply/{id}/approve` | 审核通过 | 财务会计+ |
-| POST | `/api/ar/invoice-apply/{id}/reject` | 审核驳回 | 财务会计+ |
-| POST | `/api/ar/invoice-apply/{id}/cancel` | 撤回申请 | 销售助理(本人) |
-| POST | `/api/ar/invoice` | 创建发票（开票） | 财务会计+ |
-| GET | `/api/ar/invoice/{id}` | 查询发票详情 | 全部只读 |
-| GET | `/api/ar/invoice` | 发票列表（分页+筛选） | 全部只读 |
-| POST | `/api/ar/invoice/{id}/void` | 发票作废（当月） | 财务会计+ |
-| POST | `/api/ar/invoice/{id}/deliver` | 发票交付 | 财务会计+ |
-| POST | `/api/ar/invoice/{id}/confirm-revenue` | 收入确认 | 财务会计+ |
-| POST | `/api/ar/invoice/{id}/reverse-revenue` | 收入确认撤回 | 财务主管+ |
-| POST | `/api/ar/invoice/{id}/convert-official` | 企业收据转正式开票 | 财务会计+ |
-| POST | `/api/ar/red-letter` | 申请红字信息表 | 财务会计+ |
-| GET | `/api/ar/red-letter/{id}` | 红字信息表详情 | 全部只读 |
-| POST | `/api/ar/red-letter/{id}/buyer-confirm` | 购买方确认 | 外部接口 |
-| POST | `/api/ar/red-letter/{id}/issue` | 开具红字发票 | 财务会计+ |
-| GET | `/api/ar/tax-summary` | 销项税月度汇总 | 税务专员+ |
-| GET | `/api/ar/invoice-statistics` | 开票统计报表 | 全部只读 |
+| IFiArInvoiceService.InvoiceApply. | [OperationContract] | 创建开票申请 | 销售助理+ |
+| IFiArInvoiceService.GetInvoiceApply. | [OperationContract] | 查询开票申请详情 | 全部只读 |
+| IFiArInvoiceService.GetInvoiceApply2. | [OperationContract] | 开票申请列表（分页+筛选） | 全部只读 |
+| IFiArInvoiceService.UpdateInvoiceApply. | [OperationContract] | 修改开票申请（DRAFT状态） | 销售助理+ |
+| IFiArInvoiceService.Submit. | [OperationContract] | 提交审核 | 销售助理+ |
+| IFiArInvoiceService.Approve. | [OperationContract] | 审核通过 | 财务会计+ |
+| IFiArInvoiceService.ExecuteReject. | [OperationContract] | 审核驳回 | 财务会计+ |
+| IFiArInvoiceService.Cancel. | [OperationContract] | 撤回申请 | 销售助理(本人) |
+| IFiArInvoiceService.ExecuteInvoice. | [OperationContract] | 创建发票（开票） | 财务会计+ |
+| IFiArInvoiceService.GetInvoice. | [OperationContract] | 查询发票详情 | 全部只读 |
+| IFiArInvoiceService.GetInvoice2. | [OperationContract] | 发票列表（分页+筛选） | 全部只读 |
+| IFiArInvoiceService.Void. | [OperationContract] | 发票作废（当月） | 财务会计+ |
+| IFiArInvoiceService.Deliver. | [OperationContract] | 发票交付 | 财务会计+ |
+| IFiArInvoiceService.ConfirmRevenue. | [OperationContract] | 收入确认 | 财务会计+ |
+| IFiArInvoiceService.ReverseRevenue. | [OperationContract] | 收入确认撤回 | 财务主管+ |
+| IFiArInvoiceService.ConvertOfficial. | [OperationContract] | 企业收据转正式开票 | 财务会计+ |
+| IFiArInvoiceService.ExecuteRedLetter. | [OperationContract] | 申请红字信息表 | 财务会计+ |
+| IFiArInvoiceService.GetRedLetter. | [OperationContract] | 红字信息表详情 | 全部只读 |
+| IFiArInvoiceService.BuyerConfirm. | [OperationContract] | 购买方确认 | 外部接口 |
+| IFiArInvoiceService.Issue. | [OperationContract] | 开具红字发票 | 财务会计+ |
+| IFiArInvoiceService.GetTaxSummary. | [OperationContract] | 销项税月度汇总 | 税务专员+ |
+| IFiArInvoiceService.GetInvoiceStatistics. | [OperationContract] | 开票统计报表 | 全部只读 |
 
 ---
 
