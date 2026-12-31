@@ -34,27 +34,27 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_C3/C3-04_资产期初盘点确认单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C3-01_资产相关模块语义与复用边界表.html">C3-01_资产相关模块语义与复用边界表</a><a href="C3-02_资产卡片字段清单与补录表.html">C3-02_资产卡片字段清单与补录表</a><a href="C3-03_资产全生命周期流程.html">C3-03_资产全生命周期流程</a><a href="C3-04_资产期初盘点确认单.html" class="cur">C3-04_资产期初盘点确认单</a></div><h1>C3-04 资产期初盘点确认单</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_C3/C3-04_资产期初盘点确认单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C3-01_资产相关模块语义与复用边界表.html">C3-01_资产相关模块语义与复用边界表</a><a href="C3-02_资产卡片字段清单与补录表.html">C3-02_资产卡片字段清单与补录表</a><a href="C3-03_资产全生命周期流程.html">C3-03_资产全生命周期流程</a><a href="C3-04_资产期初盘点确认单.html" class="cur">C3-04_资产期初盘点确认单</a></div><h1>C3-04 资产期初盘点确认单</h1>
 <blockquote><p>对应清单：序 5 · C3 检查项 4 ｜ 产出：《资产期初盘点确认单》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：C3-01 资产相关模块语义与复用边界表 ｜ C3-02 资产卡片字段清单与补录表 ｜ C3-03 资产全生命周期流程 ｜ C3-04 资产期初盘点确认单</p><p></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
 <p>规定存量资产卡片<strong>字段缺失率统计、补录责任分工与盘点确认口径</strong>，作为 C3/C4 开工前置；<strong>禁止手工调平原值与累计折旧</strong>，差异须追查申购登记与历史结报单据。</p>
 <h2>二、盘点与确认表</h2>
-<div class="tablewrap"><table class="wide" style="min-width:924px"><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:388px"><col style="width:86px"></colgroup><thead><tr><th>#</th><th>盘点项</th><th>取数/核对口径</th><th>责任</th><th>状态</th></tr></thead><tbody><tr><td>1</td><td>申购登记存量清单</td><td><code>PrintFiveReg</code> / <code>FixedAssetsReg</code> 只读导出（C3-01）</td><td>开发员 C</td><td>☐ 待导出</td></tr><tr><td>2</td><td>已结报资产清单</td><td><code>Modules/Fixed</code> 只读导出（仅作来源对照）</td><td>开发员 C</td><td>☐ 待导出</td></tr><tr><td>3</td><td>卡片必需字段缺失率</td><td>按 C3-02 补录模板逐列统计缺失率</td><td>资产管理员</td><td>☐ 待统计</td></tr><tr><td>4</td><td>原值与累计折旧核对</td><td>与财务总账/历史台账核对，差异逐笔登记</td><td>财务</td><td>☐ 待核对</td></tr><tr><td>5</td><td>补录责任分工与截止日</td><td>按部门分配补录责任人</td><td>资产管理员 + PM</td><td>☐ 待分配</td></tr><tr><td>6</td><td>盘点确认签字</td><td>财务负责人 + 资产管理员签字</td><td>财务负责人</td><td>☐ 待签字</td></tr></tbody></table></div>
+<div class="tablewrap"><table class="wide" style="min-width:924px"><colgroup><col style="width:150px"><col style="width:130px"><col style="width:150px"><col style="width:408px"><col style="width:86px"></colgroup><thead><tr><th>#</th><th>盘点项</th><th>取数/核对口径</th><th>责任</th><th>状态</th></tr></thead><tbody><tr><td>1</td><td>申购登记存量清单</td><td><code>PrintFiveReg</code> / <code>FixedAssetsReg</code> 只读导出（C3-01）</td><td>开发员 C</td><td>☐ 待导出</td></tr><tr><td>2</td><td>已结报资产清单</td><td><code>Modules/Fixed</code> 只读导出（仅作来源对照）</td><td>开发员 C</td><td>☐ 待导出</td></tr><tr><td>3</td><td>卡片必需字段缺失率</td><td>按 C3-02 补录模板逐列统计缺失率</td><td>资产管理员</td><td>☐ 待统计</td></tr><tr><td>4</td><td>原值与累计折旧核对</td><td>与财务总账/历史台账核对，差异逐笔登记</td><td>财务</td><td>☐ 待核对</td></tr><tr><td>5</td><td>补录责任分工与截止日</td><td>按部门分配补录责任人</td><td>资产管理员 + PM</td><td>☐ 待分配</td></tr><tr><td>6</td><td>盘点确认签字</td><td>财务负责人 + 资产管理员签字</td><td>财务负责人</td><td>☐ 待签字</td></tr></tbody></table></div>
 <ul><li>卡片总数：________ ｜ 字段缺失率：________ ｜ 差异笔数：________</li><li>签字：财务负责人 ____ ｜ 资产管理员 ____ ｜ 开发员 C ____ ｜ 日期 ____</li></ul>
 <h2>三、Codex 任务卡（一次只投喂这一张）</h2>
-<p>```text 任务：实现资产卡片字段缺失率统计与盘点确认单导出 工程根：VoionFMS 先读上下文：</p>
-<ol><li>业账一体化/需求分析产出/序05_C3/C3-04_资产期初盘点确认单.md</li><li>业账一体化/需求分析产出/序05_C3/C3-02_资产卡片字段清单与补录表.md</li></ol>
-<p>实现步骤：</p>
-<ol><li>实现只读统计服务：按 companyid 统计 t_fi_faCard 各必需字段缺失率与金额勾稽异常清单。</li><li>导出《资产期初盘点确认单》CSV/Excel 模板（数据留空待盘点填写）。</li><li>新增 xUnit 用例：缺失率计算、异常清单筛选、跨公司隔离。</li></ol>
-<p>编码约束：禁止编造资产数据与手工调平；不自行 svn commit / git commit。 验收标准：dotnet build -c Release 通过；用例全绿；确认单留空待签字。</p>
-<pre><code>
-## 五、禁止事项与验收口径
-
-- **禁止猜测 ERP 源表字段名**：触碰 ERP 源表前先 `sp_help` 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。
-- **禁止手工调平**：差异进入异常池，由财务签字处置后重跑同步；禁止编造期初余额、三国税率与卡片数据。
-- **不自行提交**：不执行 `svn commit` / `git commit`，完成后列出新增文件清单给负责人。
-
----
-
-入口：[主页](../../../index.html) ｜ [🗺 模块关系总图](../../业账一体化_模块关系总图.html) ｜ [交付验收清单](../../业账一体化_开发需求分析勾选清单.html) ｜ [📚 文档索引](../../业账一体化_需求分析文档索引.html) ｜ [工作计划](../../业账一体化_开发需求分析工作计划.html) ｜ [A1-05 M0 门禁评审记录](A1-05_M0_门禁评审记录.html)</code></pre></div></div></body></html>
+<pre><code>任务：实现资产卡片字段缺失率统计与盘点确认单导出
+工程根：VoionFMS
+先读上下文：
+1. 业账一体化/需求分析产出/序05_C3/C3-04_资产期初盘点确认单.md
+2. 业账一体化/需求分析产出/序05_C3/C3-02_资产卡片字段清单与补录表.md
+实现步骤：
+1. 实现只读统计服务：按 companyid 统计 t_fi_faCard 各必需字段缺失率与金额勾稽异常清单。
+2. 导出《资产期初盘点确认单》CSV/Excel 模板（数据留空待盘点填写）。
+3. 新增 xUnit 用例：缺失率计算、异常清单筛选、跨公司隔离。
+编码约束：禁止编造资产数据与手工调平；不自行 svn commit / git commit。
+验收标准：dotnet build -c Release 通过；用例全绿；确认单留空待签字。</code></pre>
+<h2>五、禁止事项与验收口径</h2>
+<ul><li><strong>禁止猜测 ERP 源表字段名</strong>：触碰 ERP 源表前先 <code>sp_help</code> 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。</li><li><strong>禁止手工调平</strong>：差异进入异常池，由财务签字处置后重跑同步；禁止编造期初余额、三国税率与卡片数据。</li><li><strong>不自行提交</strong>：不执行 <code>svn commit</code> / <code>git commit</code>，完成后列出新增文件清单给负责人。</li></ul>
+<hr>
+<p>入口：<a href="index.html">主页</a> ｜ <a href="业账一体化_模块关系总图.html">🗺 模块关系总图</a> ｜ <a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a> ｜ <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> ｜ <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> ｜ <a href="A1-05_M0_门禁评审记录.html">A1-05 M0 门禁评审记录</a></p></div></div></body></html>

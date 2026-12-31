@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>业账一体化_开发员开发指引</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>业账一体化_开发员开发指引.md</code>（供 Codex 读取）</span></div><div class="doc"><h1>业账一体化_开发员开发指引</h1>
+<blockquote><p><strong>给三个开发员：代码放哪、怎么写、怎么用 Codex、怎么提交、怎么验收。</strong></p><p><strong>技术基线</strong>：新业财系统 Web B/S —— 服务端 <code>ASP.NET Core 8 / C# / RESTful Web API</code> + 前端 <code>Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia</code> + 独立 <code>VoionFMS</code> 数据库（SQL Server）；现有 ERP（.NET 4.0 + WCF + DevExpress C/S）仅作上游单据来源，按 A1-06 单向只读同步。</p><p>工具：VS2022 + Codex ｜ 当前阶段：M0 已通过，序 1–7 已交付，下一步序 8–16 凭证引擎与业财闭环</p><p>最后更新：2026-12-31</p></blockquote>
+<hr>
+<h2>一、一页速查（建议贴在显示器旁）</h2>
+<div class="tablewrap"><table><colgroup><col style="width:130px"><col style="width:430px"></colgroup><thead><tr><th>项</th><th>规定</th></tr></thead><tbody><tr><td>后端</td><td>ASP.NET Core 8 / C# / RESTful Web API；工程根 <code>VoionFMS/</code>，分层 <code>Fi.Api</code>、<code>Fi.Application</code>、<code>Fi.Domain</code>、<code>Fi.Infrastructure</code>、<code>Fi.Tests</code></td></tr><tr><td>前端</td><td>Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia；工程根 <code>fi-web/</code></td></tr><tr><td>数据库</td><td>独立 <code>VoionFMS</code> 库（SQL Server 2008 R2+ 兼容），<strong>不共库</strong>；ERP 数据只读同步过来单独建表</td></tr><tr><td>数据访问</td><td>Dapper + <code>SqlConnection</code>，全部参数化；<strong>禁止</strong> EF、禁止旧 ERP 的 <code>EntityBase&lt;T&gt;</code> / <code>[DbTable]</code> / WCF</td></tr><tr><td>建表</td><td>表名 <code>t_fi_*</code> / <code>t_bd_*</code>；主键 <code>keyno INT IDENTITY(1,1)</code>；必带 <code>companyid</code> + 4 个审计列 + 同步列</td></tr><tr><td>金额与汇率</td><td>金额 <code>DECIMAL(18,6)</code>，汇率 <code>DECIMAL(18,8)</code>；<strong>禁止</strong> float / double</td></tr><tr><td>多语言</td><td>业务术语一律来自 <code>t_fi_mlRes</code>（经财务审核）；<strong>禁止</strong>硬编码中文文案、禁止 <code>LanguageTranHelper</code> 机翻</td></tr><tr><td>Codex</td><td>一次只投喂 <strong>1 张任务卡</strong>；不让它自行装包、自行 commit</td></tr><tr><td>提交</td><td><strong>不自行 commit</strong>；改完提「待提交清单」（文件路径 + 改动摘要 + 建议 message）给负责人</td></tr><tr><td>验收</td><td><code>dotnet build -c Release</code> 0 error、<code>npm run build</code> 通过、xUnit / vitest 全绿、人工对照检查项口径</td></tr></tbody></table></div>
+<h2>二、技术栈基线（不可自行更改）</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:210px"><col style="width:150px"><col style="width:230px"></colgroup><thead><tr><th>层</th><th>技术</th><th>要点</th><th>禁止</th></tr></thead><tbody><tr><td>现有 ERP（保留）</td><td>.NET Framework 4.0 + WCF + DevExpress WinForms</td><td>C/S，只作上游业务单据与主数据来源</td><td>不得修改、不得写入、不得引用其程序集</td></tr><tr><td>新系统数据库</td><td>独立 <code>VoionFMS</code> 库（SQL Server 2008 R2+）</td><td>按 A1-06 单向只读同步 ERP 数据；表头统一</td><td>不得建 MySQL 语法、不得共库读写 ERP</td></tr><tr><td>新系统后端</td><td>ASP.NET Core 8 / C# / RESTful Web API</td><td><code>[ApiController]</code> + <code>[Route(&quot;/api/v1/&lt;module&gt;&quot;)]</code>，返回 <code>ActionResult&lt;T&gt;</code></td><td>不得用 WCF、不得用 MVC 视图</td></tr><tr><td>新系统前端</td><td>Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia</td><td>Web B/S，组合式 API，<code>&lt;script setup lang=&quot;ts&quot;&gt;</code></td><td>不得用 C/S、DevExpress、React、jQuery</td></tr><tr><td>数据访问</td><td>Dapper + <code>SqlConnection</code></td><td><code>QueryAsync</code> / <code>ExecuteAsync</code>，事务内跨表写</td><td>不得用 EF、不得拼 SQL 字符串</td></tr><tr><td>工具链</td><td>VS2022 + Codex + dotnet CLI + npm</td><td>单任务单卡、构建与测试须本地跑通</td><td>不得跳过构建与测试直接交付</td></tr></tbody></table></div>
+<h2>三、工程结构（新建代码的落点）</h2>
+<pre><code>VoionFMS/                                  ← 后端解决方案根（ASP.NET Core 8）
+  VoionFMS.sln
+  SQL/                                     ← 幂等建表/改表脚本，YYYYMMDD_模块_动作.sql
+  Fi.Api/
+    Controllers/                           ← &lt;Module&gt;Controller.cs，路由 /api/v1/&lt;module&gt;
+    Middleware/                            ← CompanyContextMiddleware、LangContextMiddleware
+    Program.cs
+  Fi.Application/
+    &lt;Module&gt;/I&lt;X&gt;AppService.cs             ← 应用服务契约
+    &lt;Module&gt;/&lt;X&gt;AppService.cs              ← 业务规则、事务编排
+    &lt;Module&gt;/Dto/                          ← 请求/响应 DTO
+  Fi.Domain/
+    Entities/                              ← t_bd_xxx.cs / t_fi_xxx.cs（文件名＝表名）
+    Enums/
+  Fi.Infrastructure/
+    Db/VoionFmsConnectionFactory.cs        ← 独立 VoionFMS 库连接
+    Db/&lt;X&gt;Repository.cs                    ← Dapper 仓储
+    Sync/ErpReadOnlyConnectionFactory.cs   ← ERP 只读连接（仅 SELECT）
+    Sync/ErpSyncWorker.cs                  ← 同步作业与同步日志
+  Fi.Tests/                                ← xUnit 测试
+
+fi-web/                                    ← 前端工程（Vue 3 + Vite）
+  src/
+    api/&lt;module&gt;.ts                        ← 统一接口封装（axios/fetch）
+    stores/&lt;x&gt;.ts                          ← Pinia store（含 lang store）
+    views/&lt;module&gt;/                        ← 页面
+    components/                            ← 公共组件
+    locales/                               ← 仅界面静态文案，不含财务业务术语
+    composables/                           ← useFiI18n 等
+  vite.config.ts</code></pre>
+<div class="tablewrap"><table><colgroup><col style="width:250px"><col style="width:250px"><col style="width:250px"></colgroup><thead><tr><th>产出类型</th><th>落点</th><th>命名规则</th></tr></thead><tbody><tr><td>幂等 SQL 脚本</td><td><code>VoionFMS/SQL/</code></td><td><code>YYYYMMDD_模块_动作.sql</code>，例 <code>20261231_fi_foundation_create.sql</code></td></tr><tr><td>实体 POCO</td><td><code>VoionFMS/Fi.Domain/Entities/</code></td><td>文件名＝表名，类名＝表名转帕斯卡（<code>t_fi_voucherHd</code> → <code>t_fi_voucherHd</code> 保持表名映射），字段与 DDL 一一对应</td></tr><tr><td>应用服务</td><td><code>VoionFMS/Fi.Application/&lt;Module&gt;/</code></td><td><code>I&lt;X&gt;AppService</code> + <code>&lt;X&gt;AppService</code></td></tr><tr><td>仓储</td><td><code>VoionFMS/Fi.Infrastructure/Db/</code></td><td><code>&lt;X&gt;Repository.cs</code></td></tr><tr><td>同步</td><td><code>VoionFMS/Fi.Infrastructure/Sync/</code></td><td><code>ErpSyncWorker.cs</code>、<code>&lt;对象&gt;SyncMapper.cs</code></td></tr><tr><td>控制器</td><td><code>VoionFMS/Fi.Api/Controllers/</code></td><td><code>&lt;Module&gt;Controller.cs</code>（如 <code>FiFoundationController</code>、<code>SyncAdminController</code>）</td></tr><tr><td>测试</td><td><code>VoionFMS/Fi.Tests/</code></td><td><code>&lt;X&gt;Tests.cs</code></td></tr><tr><td>前端接口</td><td><code>fi-web/src/api/</code></td><td><code>&lt;module&gt;.ts</code></td></tr><tr><td>前端页面</td><td><code>fi-web/src/views/&lt;module&gt;/</code></td><td>与模块同名目录</td></tr></tbody></table></div>
+<blockquote><p>若团队已建好工程骨架，以现有骨架为准；差异处先在群里知会，不要各建一套。</p></blockquote>
+<h2>四、建表与 SQL 10 条硬规矩</h2>
+<ol><li><strong>幂等</strong>：<code>IF OBJECT_ID(&#x27;dbo.xxx&#x27;,&#x27;U&#x27;) IS NULL BEGIN ... END</code>，脚本可重复执行不报错。</li><li><strong>表头固定 8 列</strong>：<code>keyno</code>、<code>companyid</code>、<code>creator</code>、<code>createTime</code>、<code>modifier</code>、<code>modifyTime</code>、<code>erpSourceId</code>、<code>erpSyncTime</code>。</li><li><strong>主键</strong>：<code>CONSTRAINT PK_&lt;表名&gt; PRIMARY KEY CLUSTERED (keyno)</code>，<code>keyno INT IDENTITY(1,1) NOT NULL</code>。</li><li><strong>业务唯一键</strong>：<code>UNIQUE</code> 索引必须带 <code>companyid</code>（如 <code>companyid + bookCode</code>）；同步表在 <code>(companyid, erpSourceId)</code> 建唯一索引支撑 <code>MERGE</code>。</li><li><strong>禁 MySQL 语法</strong>：<code>AUTO_INCREMENT</code>、<code>COMMENT</code>、<code>ENGINE=</code>、<code>ON UPDATE CURRENT_TIMESTAMP</code> 一律不行；中文文本用 <code>NVARCHAR</code>，禁用 <code>TEXT</code>、<code>JSON</code>。</li><li><strong>类型</strong>：金额 <code>DECIMAL(18,6)</code>、汇率 <code>DECIMAL(18,8)</code>、日期 <code>DATETIME</code>、布尔 <code>BIT</code>（加注释），禁止 <code>FLOAT</code> / <code>MONEY</code>。</li><li><strong>索引命名</strong>：普通索引 <code>IX_&lt;表&gt;_&lt;列&gt;</code>、唯一 <code>UQ_&lt;表&gt;_&lt;列&gt;</code>、默认约束 <code>DF_&lt;表&gt;_&lt;列&gt;</code>。</li><li><strong>不建物理外键</strong>：沿用 ERP 风格靠业务校验，但关联列必须有索引。</li><li><strong>脚本头注释</strong>：用途、来源文档编号（如 A1-03）、执行顺序、是否幂等、回滚方式。</li><li><strong>禁止手工调平</strong>：期初差异按差异台账处理，不改库、不写死「本位币＝人民币」。</li></ol>
+<p>示例（片段）：</p>
+<pre><code>IF OBJECT_ID(&#x27;dbo.t_fi_period&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+    CREATE TABLE dbo.t_fi_period (
+        keyno      INT IDENTITY(1,1) NOT NULL,
+        companyid  VARCHAR(10) NOT NULL,
+        creator    VARCHAR(30) NULL,
+        createTime DATETIME NULL,
+        modifier   VARCHAR(30) NULL,
+        modifyTime DATETIME NULL,
+        erpSourceId VARCHAR(80) NULL,
+        erpSyncTime DATETIME NULL,
+        CONSTRAINT PK_t_fi_period PRIMARY KEY CLUSTERED (keyno)
+    );
+    CREATE UNIQUE INDEX UQ_t_fi_period_company_period ON dbo.t_fi_period (companyid, fiscalYear, periodNo);
+END</code></pre>
+<blockquote><p>以上仅示意表头与幂等写法；<code>t_fi_period</code> 完整列定义以 <a href="A1-03_公共支持底座数据模型.html">A1-03</a> 为准。</p></blockquote>
+<h2>五、后端编码规范</h2>
+<div class="tablewrap"><table><colgroup><col style="width:130px"><col style="width:430px"></colgroup><thead><tr><th>项</th><th>约定</th></tr></thead><tbody><tr><td>缩进与命名</td><td>C# 4 空格缩进，左大括号另起一行；类/方法帕斯卡，私有字段 <code>_camel</code>，异步方法以 <code>Async</code> 结尾</td></tr><tr><td>控制器</td><td>只做参数校验与编排，业务规则放 <code>Fi.Application</code>，SQL 放 <code>Fi.Infrastructure</code></td></tr><tr><td>返回</td><td>统一 <code>ActionResult&lt;T&gt;</code>；错误用统一错误码DTO，不抛裸异常给前端</td></tr><tr><td><code>companyid</code></td><td>一律从 <code>HttpContext.Items</code>（中间件注入的登录上下文）取，<strong>禁止信任前端传入的 companyid</strong>，所有查询与写入都带 <code>companyid</code> 条件</td></tr><tr><td>SQL</td><td>全部参数化（<code>@companyid</code>、<code>@keyno</code>），<strong>禁止</strong>字符串拼接、<code>string.Format</code>、<code>$&quot;...&quot;</code> 拼 SQL；禁止 <code>SELECT *</code></td></tr><tr><td>分页</td><td>兼容 SQL Server 2008 R2，用 <code>ROW_NUMBER() OVER (...)</code>，不用 <code>OFFSET/FETCH</code>（2012+ 才有）</td></tr><tr><td>事务</td><td>多表写用 <code>SqlTransaction</code> / <code>IDbTransaction</code> 包裹；凭证、核销、月结类操作必须单事务</td></tr><tr><td>凭证幂等</td><td>用 <code>t_fi_docVoucherRel</code> 的（单据类型 + 单据ID + 分录类型）唯一键防重复制单，重复触发返回已有凭证号</td></tr><tr><td>并发取号</td><td>编码规则 <code>GetNextCode</code> 用事务锁更新 <code>t_fi_codeRule.currentSerial</code>，禁止读后写造成重号</td></tr><tr><td>日志与审计</td><td>关键写操作写 <code>t_fi_auditLog</code>（操作人、companyid、凭证/单据号、动作）；日志不打印连接串与敏感信息</td></tr><tr><td>依赖</td><td>不新增未经负责人同意的 NuGet 包；不引用 .NET 4.0 程序集</td></tr></tbody></table></div>
+<h2>六、前端编码规范</h2>
+<ol><li>统一 <code>&lt;script setup lang=&quot;ts&quot;&gt;</code> + 组合式 API；严格 TypeScript，不用 <code>any</code> 绕过类型检查。</li><li>接口统一走 <code>src/api/&lt;module&gt;.ts</code>，不在页面里散写 URL；类型定义与后端 DTO 对齐。</li><li>语种：Pinia <code>lang</code> store 保存当前语种，请求头带 <code>Accept-Language</code> 与 <code>X-Fi-Lang</code>；界面静态文案放 <code>src/locales/</code>，<strong>业务术语（科目名、凭证字、报表项目）一律调 <code>/api/v1/ml/res</code></strong>。</li><li>金额：后端 <code>decimal</code> 以字符串或高精度数值传输，前端不做浮点运算；展示按 <code>t_bd_currency</code> 币种符号格式化，<strong>禁止硬编码 <code>¥</code></strong>。</li><li>权限：菜单与按钮按后端返回的权限码控制，页面不自行判断 <code>companyid</code>。</li><li>组件：优先 Ant Design Vue 现成组件（表格/表单/弹窗），不自造轮子；禁止引入 React、DevExpress、jQuery。</li><li>日期：按账簿与语种本地化格式展示，存储与传输统一 <code>yyyy-MM-dd</code>。</li></ol>
+<h2>七、与 Codex 协作（重点）</h2>
+<h3>1. 任务卡在哪里</h3>
+<p>每份设计文档都有「<strong>Codex 任务卡</strong>」章节，固定 4 段：<strong>先读上下文 → 实现步骤 → 编码约束 → 验收标准</strong>。一张卡对应一个检查项，<strong>不要合并多张卡一起投喂</strong>。</p>
+<h3>2. 投喂规矩（避免 Codex 乱加戏）</h3>
+<div class="tablewrap"><table><colgroup><col style="width:190px"><col style="width:300px"></colgroup><thead><tr><th>做法</th><th>原因</th></tr></thead><tbody><tr><td>只贴 <strong>1 张</strong>任务卡 + 该文档路径</td><td>一次一个检查项，可验证、可回滚</td></tr><tr><td>建表/实体任务：另附 A1-03 的「统一表头规范」段落</td><td>防止它自创列名、照抄金蝶 <code>fid/fnumber</code></td></tr><tr><td>同步任务：另附 A1-06 的「同步范围与幂等模板」段落</td><td>防止它直连 ERP 库写数据</td></tr><tr><td>明确告诉它「工程根：VoionFMS + fi-web」与分层目录</td><td>避免把代码放错层或建老式五层模块</td></tr><tr><td>产出后由人逐条对验收标准，再交负责人</td><td>Codex 自述「已完成」不算通过</td></tr><tr><td>让它只输出「改动文件清单 + 关键说明」</td><td>便于你审阅与填写待提交清单</td></tr></tbody></table></div>
+<h3>3. 不要这样投喂（反例）</h3>
+<ul><li>❌「参考这 16 份规格书，帮我把总账模块实现了」——上下文过载，必然编造表名与字段。</li><li>❌「把 148 条检查项都做了」——无法逐项验证，返工代价大。</li><li>❌ 把旧 ERP 的整个 <code>.cs</code> 文件丢进去让它「参照改造」——会把 <code>EntityBase&lt;T&gt;</code>、WCF、<code>f</code> 前缀字段带进新系统。</li><li>❌ 让 Codex 自动执行 <code>svn commit</code> / <code>git commit</code>、自动改数据库、自动装 NuGet 包。</li></ul>
+<h3>4. Codex 产出人工复核 8 点</h3>
+<div class="tablewrap"><table><colgroup><col style="width:56px"><col style="width:190px"><col style="width:230px"></colgroup><thead><tr><th>序号</th><th>检查点</th><th>怎么查</th></tr></thead><tbody><tr><td>1</td><td>8 个表头列是否齐全</td><td>搜 <code>companyid</code>、<code>erpSourceId</code>、<code>erpSyncTime</code></td></tr><tr><td>2</td><td>有没有 MySQL 语法</td><td>搜 <code>AUTO_INCREMENT</code>、<code>ENGINE=</code>、<code>COMMENT</code>、<code>ON UPDATE</code></td></tr><tr><td>3</td><td>SQL 是否全参数化</td><td>搜 <code>+ &quot;</code>、<code>string.Format</code>、<code>$&quot;</code>、<code>Execute(</code> 拼接</td></tr><tr><td>4</td><td>查询是否带 <code>companyid</code></td><td>逐条看仓储方法的 WHERE</td></tr><tr><td>5</td><td>是否混入旧 ERP 依赖</td><td>搜 <code>EntityBase</code>、<code>EntityDataFactory</code>、<code>ServiceContract</code>、<code>DevExpress</code>、<code>VoionERP</code></td></tr><tr><td>6</td><td>是否硬编码中文文案与 <code>¥</code></td><td>搜中文字符串与 <code>¥</code>、<code>￥</code></td></tr><tr><td>7</td><td>金额类型是否正确</td><td>搜 <code>float</code>、<code>double</code>、<code>money</code></td></tr><tr><td>8</td><td>是否偷偷 commit 或加包</td><td>看 <code>git status</code> / <code>svn status</code> 与 csproj、package.json 变更</td></tr></tbody></table></div>
+<h2>八、任务闭环六步</h2>
+<div class="tablewrap"><table><colgroup><col style="width:44px"><col style="width:230px"><col style="width:250px"></colgroup><thead><tr><th>步</th><th>动作</th><th>产出</th></tr></thead><tbody><tr><td>1</td><td>在<a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a> 找到你的任务，点「📄 打开文档」</td><td>—</td></tr><tr><td>2</td><td>读本任务设计文档 + 前置文档（见<a href="业账一体化_开发员阅读指引.html">阅读指引</a>第五节）</td><td>—</td></tr><tr><td>3</td><td>按任务卡拆分顺序开发：DDL → 实体 → 仓储 → 服务 → 控制器 → 前端 → 测试</td><td>代码与脚本</td></tr><tr><td>4</td><td>本地自测：<code>dotnet build -c Release</code>、<code>npm run build</code>、单测</td><td>构建与测试记录</td></tr><tr><td>5</td><td>填写任务验收记录，交财务负责人/项目负责人按检查项口径验收签字</td><td>验收记录</td></tr><tr><td>6</td><td>把改动整理成「待提交清单」交负责人提交（自己不 commit）</td><td>待提交清单</td></tr></tbody></table></div>
+<h2>九、四类任务的开工顺序（SOP）</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:340px"></colgroup><thead><tr><th>任务类型</th><th>固定顺序</th></tr></thead><tbody><tr><td>建表 / 数据模型</td><td>幂等 SQL → 实体 POCO → 仓储（带 <code>companyid</code>）→ xUnit（建表与 CRUD）→ 若为同步对象再加同步映射与同步日志校验</td></tr><tr><td>Web API</td><td>DTO → <code>I&lt;X&gt;AppService</code> → <code>&lt;X&gt;AppService</code>（规则 + 事务）→ Controller → 权限与 <code>companyid</code> 中间件校验 → xUnit</td></tr><tr><td>凭证 / 自动制单</td><td>单据事件 → 幂等键（单据类型 + 单据ID + 分录类型）→ 模板取数 → 借贷平衡校验 → 凭证保存 → 回写关系表 → xUnit（重复制单不重复）</td></tr><tr><td>报表 / 账簿查询</td><td>取数查询或视图 → 权限与 <code>companyid</code> → 多语言 → 与科目余额/试算平衡对账 → 导出</td></tr></tbody></table></div>
+<h2>十、十条红线（违反一条即返工）</h2>
+<ol><li>禁止直连现有 ERP 库写入任何数据；只允许按 <a href="A1-06_VoionFMS数据库与ERP数据同步方案.html">A1-06</a> 只读同步。</li><li>禁止引用旧 ERP 程序集（.NET 4.0 / WCF / <code>EntityBase&lt;T&gt;</code> / <code>EntityDataFactory&lt;T&gt;</code> / DevExpress）。</li><li>禁止照抄金蝶 <code>fid / fnumber / fparentid / fgroupid / fdc</code> 字段命名，按 A1-03 表头规范重建。</li><li>禁止用 <code>LanguageTranHelper</code> 或任何机翻结果作为财务术语（科目、凭证字、报表项目）。</li><li>禁止按模块名猜功能：<code>CapitalList</code> 非出纳、<code>Fixed</code> 非固定资产、<code>CloseAccount</code> 非总账结账、<code>IMS.WIP</code> 非在产品、<code>CostCalculation</code> 非成本引擎。</li><li>禁止在费用支出另起独立报销流程：主线是「费用支出 → 付款申请单(VAP/流程202) → 付款单 → 推送已开发报销系统」。</li><li>禁止跨账簿、跨 <code>companyid</code> 取数；所有查询必须带 <code>companyid</code>。</li><li>禁止手工调平期初差异、禁止写死本位币为人民币、禁止写死汇率。</li><li>禁止自行 commit、禁止自行改动基线文档与验收清单勾选（勾选由项目负责人维护）。</li><li>禁止口头改需求或插单；需求变更走 <a href="A1-05_M0_门禁评审记录.html">A1-05</a> 决策 5 的变更单流程。</li></ol>
+<h2>十一、卡住了找谁</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:230px"><col style="width:220px"></colgroup><thead><tr><th>情况</th><th>找谁 / 怎么办</th><th>依据</th></tr></thead><tbody><tr><td>需求有歧义、文档没写</td><td>先查 A1-05；仍无结论 → 提变更单给项目负责人 + 财务负责人</td><td>不自行猜、不擅自改需求</td></tr><tr><td>文档结论与代码现状不符</td><td>报项目负责人复核并更新台账留痕</td><td>66 项台账是唯一基线，但可升版</td></tr><tr><td>ERP 源表字段对不上</td><td>查 <code>t_fi_syncLog</code> 同步日志；找 ERP 管理员核对只读账号与字段，用 <code>sp_help</code> 核实</td><td>禁止猜字段名</td></tr><tr><td>多语言词条缺失或译错</td><td>走翻译维护流程（A2-04），财务审核后生效</td><td>不硬编码、不用机翻</td></tr><tr><td>验收不通过</td><td>对照清单检查项口径返工，不改口径</td><td>口径以清单与设计文档为准</td></tr></tbody></table></div>
+<h2>十二、当前阶段提醒</h2>
+<ul><li><strong>M0 已通过（5/5 冻结）</strong>，序 1–7 共 39 份设计文档已交付，清单自动勾选 39 / 148 条检查项、9 / 36 条任务。</li><li><strong>下一步进入 M2（序 8–16 凭证引擎与业财闭环）</strong>：A4 凭证主表 → A5 凭证模板引擎；B4 费用支出主线完善 → B5 应收增强 → B6 应收核销 → B7 应付三单匹配；C4 固定资产折旧 → C5 存货与产品成本核算。</li><li>开工前请先读<a href="业账一体化_开发员阅读指引.html">阅读指引</a>第一章与本指引第一章。</li></ul>
+<hr>
+<p><strong>入口</strong>：<a href="index.html">🏠 主页</a> ｜ <a href="业账一体化_模块关系总图.html">🗺 模块关系总图</a> ｜ <a href="业账一体化_开发需求分析勾选清单.html">☑ 交付验收清单</a> ｜ <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> ｜ <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> ｜ <a href="财务模块对标金蝶_项目管理甘特图.html">开发顺序路线图</a> ｜ 🧭 阅读指引 ｜ 🛠 开发指引</p></div></div></body></html>

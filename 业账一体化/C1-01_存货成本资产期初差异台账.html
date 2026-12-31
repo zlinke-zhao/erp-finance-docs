@@ -34,29 +34,27 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_C1/C1-01_存货成本资产期初差异台账.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C1-01_存货成本资产期初差异台账.html" class="cur">C1-01_存货成本资产期初差异台账</a><a href="C1-02_CAS_IFRS_准则差异清单.html">C1-02_CAS_IFRS_准则差异清单</a><a href="C1-03_成本对象与数据源映射表.html">C1-03_成本对象与数据源映射表</a><a href="C1-04_期初清洗计划与确认单.html">C1-04_期初清洗计划与确认单</a></div><h1>C1-01 存货成本资产期初差异台账</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_C1/C1-01_存货成本资产期初差异台账.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C1-01_存货成本资产期初差异台账.html" class="cur">C1-01_存货成本资产期初差异台账</a><a href="C1-02_CAS_IFRS_准则差异清单.html">C1-02_CAS_IFRS_准则差异清单</a><a href="C1-03_成本对象与数据源映射表.html">C1-03_成本对象与数据源映射表</a><a href="C1-04_期初清洗计划与确认单.html">C1-04_期初清洗计划与确认单</a></div><h1>C1-01 存货成本资产期初差异台账</h1>
 <blockquote><p>对应清单：序 1–2 · C1 检查项 1</p><p>产出：《存货成本资产期初差异台账》｜ 下游：C2 计价映射、C3 资产卡片、C5 成本核算</p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
 <p>存货、工单成本与固定资产期初是 M0 最大的数据质量风险：<strong>负库存、未结工单、资产卡片缺字段</strong>会直接导致切换后成本核算与总账不平。本文件给取数口径、差异调节模板与只读 Codex 任务卡，实际数值待执行脚本后由财务填实，<strong>不编造数据</strong>。</p>
 <h2>二、盘点范围与源码证据</h2>
-<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:240px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>盘点项</th><th>现有模块/表（源码证据）</th><th>主要风险</th><th>处理原则</th></tr></thead><tbody><tr><td>存货余额与计价</td><td><code>InvtCommon</code>(130)、<code>InvtPriceSet</code>(369)、<code>StoreOut</code>(73)、<code>StockIn</code>(37)</td><td>负库存、计价方式不统一、异常余额</td><td>负库存须业务补单，不得手工调平</td></tr><tr><td>未结工单与在制</td><td><code>ProActualCost</code>、<code>19.工单实际成本核算</code>、<code>CostExpenditure</code>；<strong>注意 <code>IMS.WIP</code> 是立库物流，不是财务 WIP</strong></td><td>工单跨期未结案串入在制成本</td><td>切换前清洗或单独挂账标识</td></tr><tr><td>成本计算任务</td><td><code>CostCalculation</code> 仅 Jenkins 任务触发+锁+状态查询，无 ERP 内算法</td><td>误以为已有成本引擎</td><td>按从零新建对待</td></tr><tr><td>固定资产</td><td><code>PrintFiveReg/FixedAssetsReg</code>（申购登记）、<code>Fixed</code>（结报同步 OA）；<code>EquipmentDepreciation</code> 为设备折旧入生产成本</td><td>无资产卡片、原值/累计折旧/减值/年限字段缺失</td><td>存量卡片补录清单 + 与设备折旧口径对齐</td></tr><tr><td>业务关账</td><td><code>CloseAccount</code>(18 文件)、<code>Get_Close_Account</code></td><td>业务/存货关账与财务结账混淆</td><td>明确保留业务关账，财务结账另建</td></tr></tbody></table></div>
+<div class="tablewrap"><table><colgroup><col style="width:130px"><col style="width:240px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>盘点项</th><th>现有模块/表（源码证据）</th><th>主要风险</th><th>处理原则</th></tr></thead><tbody><tr><td>存货余额与计价</td><td><code>InvtCommon</code>(130)、<code>InvtPriceSet</code>(369)、<code>StoreOut</code>(73)、<code>StockIn</code>(37)</td><td>负库存、计价方式不统一、异常余额</td><td>负库存须业务补单，不得手工调平</td></tr><tr><td>未结工单与在制</td><td><code>ProActualCost</code>、<code>19.工单实际成本核算</code>、<code>CostExpenditure</code>；<strong>注意 <code>IMS.WIP</code> 是立库物流，不是财务 WIP</strong></td><td>工单跨期未结案串入在制成本</td><td>切换前清洗或单独挂账标识</td></tr><tr><td>成本计算任务</td><td><code>CostCalculation</code> 仅 Jenkins 任务触发+锁+状态查询，无 ERP 内算法</td><td>误以为已有成本引擎</td><td>按从零新建对待</td></tr><tr><td>固定资产</td><td><code>PrintFiveReg/FixedAssetsReg</code>（申购登记）、<code>Fixed</code>（结报同步 OA）；<code>EquipmentDepreciation</code> 为设备折旧入生产成本</td><td>无资产卡片、原值/累计折旧/减值/年限字段缺失</td><td>存量卡片补录清单 + 与设备折旧口径对齐</td></tr><tr><td>业务关账</td><td><code>CloseAccount</code>(18 文件)、<code>Get_Close_Account</code></td><td>业务/存货关账与财务结账混淆</td><td>明确保留业务关账，财务结账另建</td></tr></tbody></table></div>
 <h2>三、取数 SQL 骨架（只读，先验证字段）</h2>
-<p>```sql -- 步骤 1：确认实际对象与字段 EXEC sp_help &#x27;dbo.invt_common&#x27;; EXEC sp_help &#x27;dbo.InvtPriceSet&#x27;; -- 工单实际成本、资产申购登记表名以 Models/VoionERP.Models/ 实体类为准</p>
-<p>-- 步骤 2：负库存/异常余额检测（列名待核实后补全） -- SELECT companyid, 物料编码, 仓库, SUM(数量) AS qty, SUM(金额) AS amt -- FROM &lt;确认后的存货表&gt; GROUP BY companyid, 物料编码, 仓库 -- HAVING SUM(数量) &lt; 0;</p>
-<pre><code>
-## 四、差异调节模板（待填）
+<pre><code>-- 步骤 1：确认实际对象与字段
+EXEC sp_help &#x27;dbo.invt_common&#x27;;
+EXEC sp_help &#x27;dbo.InvtPriceSet&#x27;;
+-- 工单实际成本、资产申购登记表名以 Models/VoionERP.Models/ 实体类为准
 
-| 公司 | 盘点项 | ERP 业务数 | 金蝶/财务账数 | 差异 | 差异原因 | 处理结论 | 责任人 |
-|---|---|---|---|---|---|---|---|
-| 各公司 | 负库存 SKU 数 | 待填 | — | — | 未入库/错出库 | 业务补单 | 待填 |
-| 各公司 | 未结工单数/金额 | 待填 | 待填 | 待填 | 跨期在制 | 单独标识或结案 | 待填 |
-| 各公司 | 资产卡片缺失字段率 | 待填 | 待填 | 待填 | 原值/累计折旧/年限 | 补录清单 | 待填 |
-
-## 五、Codex 任务卡（只读分析）
-
-```text
-任务：生成存货/工单/资产期初盘点只读取数脚本
+-- 步骤 2：负库存/异常余额检测（列名待核实后补全）
+-- SELECT companyid, 物料编码, 仓库, SUM(数量) AS qty, SUM(金额) AS amt
+-- FROM &lt;确认后的存货表&gt; GROUP BY companyid, 物料编码, 仓库
+-- HAVING SUM(数量) &lt; 0;</code></pre>
+<h2>四、差异调节模板（待填）</h2>
+<div class="tablewrap"><table class="wide" style="min-width:1330px"><colgroup><col style="width:150px"><col style="width:130px"><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:300px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>公司</th><th>盘点项</th><th>ERP 业务数</th><th>金蝶/财务账数</th><th>差异</th><th>差异原因</th><th>处理结论</th><th>责任人</th></tr></thead><tbody><tr><td>各公司</td><td>负库存 SKU 数</td><td>待填</td><td>—</td><td>—</td><td>未入库/错出库</td><td>业务补单</td><td>待填</td></tr><tr><td>各公司</td><td>未结工单数/金额</td><td>待填</td><td>待填</td><td>待填</td><td>跨期在制</td><td>单独标识或结案</td><td>待填</td></tr><tr><td>各公司</td><td>资产卡片缺失字段率</td><td>待填</td><td>待填</td><td>待填</td><td>原值/累计折旧/年限</td><td>补录清单</td><td>待填</td></tr></tbody></table></div>
+<h2>五、Codex 任务卡（只读分析）</h2>
+<pre><code>任务：生成存货/工单/资产期初盘点只读取数脚本
 工程根：D:/Develop/VoionCode/VoionCode
 
 上下文：AGENTS.md、docs/架构分层与约束.md、本文件
@@ -67,4 +65,4 @@ strong{color:#0f172a}
 4. 禁止 UPDATE/DELETE/INSERT。
 验收：只读脚本可编译/执行；输出表头与本文件第四节模板一致。</code></pre>
 <h2>六、签字栏</h2>
-<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>角色</th><th>姓名</th><th>签字</th><th>日期</th></tr></thead><tbody><tr><td>财务负责人</td><td>（待填）</td><td></td><td></td></tr><tr><td>开发员 C</td><td>（待填）</td><td></td><td></td></tr></tbody></table></div></div></div></body></html>
+<div class="tablewrap"><table><colgroup><col style="width:84px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>角色</th><th>姓名</th><th>签字</th><th>日期</th></tr></thead><tbody><tr><td>财务负责人</td><td>（待填）</td><td></td><td></td></tr><tr><td>开发员 C</td><td>（待填）</td><td></td><td></td></tr></tbody></table></div></div></div></body></html>

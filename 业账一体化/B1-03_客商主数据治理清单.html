@@ -34,21 +34,24 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_B1/B1-03_客商主数据治理清单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B1-01_往来与费用期初差异台账.html">B1-01_往来与费用期初差异台账</a><a href="B1-02_三国账套政策调研表.html">B1-02_三国账套政策调研表</a><a href="B1-03_客商主数据治理清单.html" class="cur">B1-03_客商主数据治理清单</a><a href="B1-04_三国本地化需求确认单.html">B1-04_三国本地化需求确认单</a></div><h1>B1-03 客商主数据治理清单</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_B1/B1-03_客商主数据治理清单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B1-01_往来与费用期初差异台账.html">B1-01_往来与费用期初差异台账</a><a href="B1-02_三国账套政策调研表.html">B1-02_三国账套政策调研表</a><a href="B1-03_客商主数据治理清单.html" class="cur">B1-03_客商主数据治理清单</a><a href="B1-04_三国本地化需求确认单.html">B1-04_三国本地化需求确认单</a></div><h1>B1-03 客商主数据治理清单</h1>
 <blockquote><p>对应清单：序 1–2 · B1 检查项 3</p><p>产出：《客商主数据治理清单》｜ 下游：B2 客商资料增强、B3 往来期初迁移</p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
 <p>源码核实：<code>Modules/Customer</code>（19 文件，<code>CustomerServicesNew.cs</code> 132 行、<code>frmCustomerNew.cs</code>）与 <code>Modules/Suppliers</code>（27 文件）、<code>Modules/SuppliersNew</code>（27 文件）并存。<strong>客户主线较清晰，供应商存在新旧两套并存，必须在 B2 编码前定死唯一主线</strong>，否则多语言字段与往来期初迁移会双写冲突。</p>
 <h2>二、治理项清单</h2>
-<div class="tablewrap"><table class="wide" style="min-width:924px"><colgroup><col style="width:150px"><col style="width:150px"><col style="width:240px"><col style="width:234px"><col style="width:150px"></colgroup><thead><tr><th>#</th><th>治理项</th><th>现状证据</th><th>目标</th><th>责任</th></tr></thead><tbody><tr><td>1</td><td>供应商主线裁定</td><td><code>Suppliers</code> / <code>SuppliersNew</code> 各 27 文件</td><td>确认哪套为唯一业务主线，另一套标记历史并冻结新增</td><td>开发员 B + 业务</td></tr><tr><td>2</td><td>重复编码检测</td><td>待取数核实</td><td>按名称/税号/币种输出疑似重复清单，交业务合并</td><td>开发员 B</td></tr><tr><td>3</td><td>多语言名称字段</td><td><code>company</code> 已有 <code>cname</code>/<code>ename</code>，客商待核</td><td>补五语种名称字段（zh-CN/en-US/vi-VN/th-TH/fil-PH）或与 <code>t_fi_mlRes</code> 关联</td><td>开发员 B + A2</td></tr><tr><td>4</td><td>银行账户资料</td><td><code>UnitSet/BankAccountSet</code> 已有银行账户设置</td><td>客商银行账户与收付款账户关联补齐</td><td>开发员 B</td></tr><tr><td>5</td><td>税务标识</td><td>散落在三国业务判断中</td><td>补 VAT/TIN 等 LOCAL 税务标识与校验规则</td><td>当地财务确认</td></tr></tbody></table></div>
+<div class="tablewrap"><table class="wide" style="min-width:924px"><colgroup><col style="width:150px"><col style="width:130px"><col style="width:240px"><col style="width:254px"><col style="width:150px"></colgroup><thead><tr><th>#</th><th>治理项</th><th>现状证据</th><th>目标</th><th>责任</th></tr></thead><tbody><tr><td>1</td><td>供应商主线裁定</td><td><code>Suppliers</code> / <code>SuppliersNew</code> 各 27 文件</td><td>确认哪套为唯一业务主线，另一套标记历史并冻结新增</td><td>开发员 B + 业务</td></tr><tr><td>2</td><td>重复编码检测</td><td>待取数核实</td><td>按名称/税号/币种输出疑似重复清单，交业务合并</td><td>开发员 B</td></tr><tr><td>3</td><td>多语言名称字段</td><td><code>company</code> 已有 <code>cname</code>/<code>ename</code>，客商待核</td><td>补五语种名称字段（zh-CN/en-US/vi-VN/th-TH/fil-PH）或与 <code>t_fi_mlRes</code> 关联</td><td>开发员 B + A2</td></tr><tr><td>4</td><td>银行账户资料</td><td><code>UnitSet/BankAccountSet</code> 已有银行账户设置</td><td>客商银行账户与收付款账户关联补齐</td><td>开发员 B</td></tr><tr><td>5</td><td>税务标识</td><td>散落在三国业务判断中</td><td>补 VAT/TIN 等 LOCAL 税务标识与校验规则</td><td>当地财务确认</td></tr></tbody></table></div>
 <h2>三、取数核对脚本骨架（先验证字段）</h2>
-<p>```sql -- 先确认表结构 EXEC sp_help &#x27;dbo.customer&#x27;; EXEC sp_help &#x27;dbo.Suppliers&#x27;; EXEC sp_help &#x27;dbo.SuppliersNew&#x27;;</p>
-<p>-- 疑似重复客商示例（列名待核实后补全） -- SELECT companyid, 名称, 税号, COUNT(*) FROM &lt;确认后的主表&gt; -- GROUP BY companyid, 名称, 税号 HAVING COUNT(*) &gt; 1;</p>
-<pre><code>
-## 四、Codex 任务卡（检查项级，B2 阶段执行）
+<pre><code>-- 先确认表结构
+EXEC sp_help &#x27;dbo.customer&#x27;;
+EXEC sp_help &#x27;dbo.Suppliers&#x27;;
+EXEC sp_help &#x27;dbo.SuppliersNew&#x27;;
 
-```text
-任务：客商主数据重复检测与多语言字段扩展设计（本阶段只读分析，B2 阶段编码）
+-- 疑似重复客商示例（列名待核实后补全）
+-- SELECT companyid, 名称, 税号, COUNT(*) FROM &lt;确认后的主表&gt;
+-- GROUP BY companyid, 名称, 税号 HAVING COUNT(*) &gt; 1;</code></pre>
+<h2>四、Codex 任务卡（检查项级，B2 阶段执行）</h2>
+<pre><code>任务：客商主数据重复检测与多语言字段扩展设计（本阶段只读分析，B2 阶段编码）
 上下文：AGENTS.md、docs/架构分层与约束.md、本文件
 要求：
 1. 只读比对 Models/VoionERP.Models/ 下 Customer、Suppliers、SuppliersNew 实体类，输出字段差异表与引用关系清单（哪些服务/UI 仍在使用旧表）。
@@ -56,4 +59,4 @@ strong{color:#0f172a}
 3. 给出多语言名称字段扩展方案：优先与 A2 的 t_fi_mlRes 统一资源机制对接，不另造翻译表。
 禁止：修改任何现有客商表或服务；执行 svn commit。</code></pre>
 <h2>五、签字栏</h2>
-<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>角色</th><th>姓名</th><th>签字</th><th>日期</th></tr></thead><tbody><tr><td>业务负责人（客商主线）</td><td>（待填）</td><td></td><td></td></tr><tr><td>开发员 B</td><td>（待填）</td><td></td><td></td></tr></tbody></table></div></div></div></body></html>
+<div class="tablewrap"><table><colgroup><col style="width:84px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>角色</th><th>姓名</th><th>签字</th><th>日期</th></tr></thead><tbody><tr><td>业务负责人（客商主线）</td><td>（待填）</td><td></td><td></td></tr><tr><td>开发员 B</td><td>（待填）</td><td></td><td></td></tr></tbody></table></div></div></div></body></html>

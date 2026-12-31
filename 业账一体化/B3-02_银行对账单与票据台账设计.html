@@ -34,21 +34,59 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_B3/B3-02_银行对账单与票据台账设计.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B3-01_往来期初余额调节表.html">B3-01_往来期初余额调节表</a><a href="B3-02_银行对账单与票据台账设计.html" class="cur">B3-02_银行对账单与票据台账设计</a><a href="B3-03_票据业务状态机.html">B3-03_票据业务状态机</a><a href="B3-04_往来期初导入确认单.html">B3-04_往来期初导入确认单</a></div><h1>B3-02 银行对账单与票据台账设计</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_B3/B3-02_银行对账单与票据台账设计.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B3-01_往来期初余额调节表.html">B3-01_往来期初余额调节表</a><a href="B3-02_银行对账单与票据台账设计.html" class="cur">B3-02_银行对账单与票据台账设计</a><a href="B3-03_票据业务状态机.html">B3-03_票据业务状态机</a><a href="B3-04_往来期初导入确认单.html">B3-04_往来期初导入确认单</a></div><h1>B3-02 银行对账单与票据台账设计</h1>
 <blockquote><p>对应清单：序 5 · B3 检查项 2 ｜ 产出：《银行对账单与票据台账设计》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：B3-01 往来期初余额调节表 ｜ B3-02 银行对账单与票据台账设计 ｜ B3-03 票据业务状态机 ｜ B3-04 往来期初导入确认单</p><p></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
 <p>新建 VoionFMS 银行对账单导入表 <code>t_fi_bankStatement</code> 与应收/应付票据全生命周期台账 <code>t_fi_billLedger</code>；银行账户基础资料按 A1-06 同步（注意 <code>CapitalList</code> 是资产资本台账，<strong>不是出纳现金银行</strong>）。对账单格式按开户行逐家适配，不臆造银行接口。</p>
 <h2>二、数据模型（独立 VoionFMS 库）</h2>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_bankStatement&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_bankStatement (     keyno         INT IDENTITY(1,1) NOT NULL,     companyid     VARCHAR(10) NOT NULL,     bankAccountId INT NOT NULL,                 -- t_bd_partnerBank / 公司银行账户     txnDate       DATETIME NOT NULL,     txnAmount     DECIMAL(18,2) NOT NULL,     direction     VARCHAR(8) NOT NULL,          -- IN / OUT     counterParty  NVARCHAR(200) NULL,     summary       NVARCHAR(300) NULL,     bankRefNo     VARCHAR(80) NULL,     matchStatus   VARCHAR(16) NOT NULL CONSTRAINT DF_t_fi_bankstmt_match DEFAULT(&#x27;UNMATCHED&#x27;), -- UNMATCHED/MATCHED/EXCEPTION     creator       VARCHAR(30) NULL, createTime DATETIME NULL,     modifier      VARCHAR(30) NULL, modifyTime DATETIME NULL,     erpSourceId   VARCHAR(50) NULL, erpSyncTime DATETIME NULL,     CONSTRAINT PK_t_fi_bankStatement PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_fi_bankStatement UNIQUE (companyid, bankAccountId, bankRefNo, txnDate, txnAmount) ); END GO</p>
-<p>IF OBJECT_ID(&#x27;dbo.t_fi_billLedger&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_billLedger (     keyno          INT IDENTITY(1,1) NOT NULL,     companyid      VARCHAR(10) NOT NULL,     billNo         VARCHAR(60) NOT NULL,     billType       VARCHAR(16) NOT NULL,        -- AR_BILL / AP_BILL     partnerId      INT NULL,     faceAmount     DECIMAL(18,2) NOT NULL,     issueDate      DATETIME NULL,     dueDate        DATETIME NULL,     status         VARCHAR(20) NOT NULL,        -- 状态机见 B3-03     creator        VARCHAR(30) NULL, createTime DATETIME NULL,     modifier       VARCHAR(30) NULL, modifyTime DATETIME NULL,     erpSourceId    VARCHAR(50) NULL, erpSyncTime DATETIME NULL,     CONSTRAINT PK_t_fi_billLedger PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_fi_billLedger UNIQUE (companyid, billNo) ); END GO</p>
-<pre><code>
-- 业务规则参考历史《票据往来模块规格书》《应付票据模块规格书》，DDL/接口按 VoionFMS 基线重写；开户行对账单导入格式逐家登记为可配置模板，不臆造银行字段。
+<pre><code>IF OBJECT_ID(&#x27;dbo.t_fi_bankStatement&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_bankStatement
+(
+    keyno         INT IDENTITY(1,1) NOT NULL,
+    companyid     VARCHAR(10) NOT NULL,
+    bankAccountId INT NOT NULL,                 -- t_bd_partnerBank / 公司银行账户
+    txnDate       DATETIME NOT NULL,
+    txnAmount     DECIMAL(18,2) NOT NULL,
+    direction     VARCHAR(8) NOT NULL,          -- IN / OUT
+    counterParty  NVARCHAR(200) NULL,
+    summary       NVARCHAR(300) NULL,
+    bankRefNo     VARCHAR(80) NULL,
+    matchStatus   VARCHAR(16) NOT NULL CONSTRAINT DF_t_fi_bankstmt_match DEFAULT(&#x27;UNMATCHED&#x27;), -- UNMATCHED/MATCHED/EXCEPTION
+    creator       VARCHAR(30) NULL, createTime DATETIME NULL,
+    modifier      VARCHAR(30) NULL, modifyTime DATETIME NULL,
+    erpSourceId   VARCHAR(50) NULL, erpSyncTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_bankStatement PRIMARY KEY CLUSTERED (keyno),
+    CONSTRAINT UQ_t_fi_bankStatement UNIQUE (companyid, bankAccountId, bankRefNo, txnDate, txnAmount)
+);
+END
+GO
 
-## 三、Codex 任务卡（一次只投喂这一张）
-
-```text
-任务：实现银行对账单导入表与票据台账表及基础服务
+IF OBJECT_ID(&#x27;dbo.t_fi_billLedger&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_billLedger
+(
+    keyno          INT IDENTITY(1,1) NOT NULL,
+    companyid      VARCHAR(10) NOT NULL,
+    billNo         VARCHAR(60) NOT NULL,
+    billType       VARCHAR(16) NOT NULL,        -- AR_BILL / AP_BILL
+    partnerId      INT NULL,
+    faceAmount     DECIMAL(18,2) NOT NULL,
+    issueDate      DATETIME NULL,
+    dueDate        DATETIME NULL,
+    status         VARCHAR(20) NOT NULL,        -- 状态机见 B3-03
+    creator        VARCHAR(30) NULL, createTime DATETIME NULL,
+    modifier       VARCHAR(30) NULL, modifyTime DATETIME NULL,
+    erpSourceId    VARCHAR(50) NULL, erpSyncTime DATETIME NULL,
+    CONSTRAINT PK_t_fi_billLedger PRIMARY KEY CLUSTERED (keyno),
+    CONSTRAINT UQ_t_fi_billLedger UNIQUE (companyid, billNo)
+);
+END
+GO</code></pre>
+<ul><li>业务规则参考历史《票据往来模块规格书》《应付票据模块规格书》，DDL/接口按 VoionFMS 基线重写；开户行对账单导入格式逐家登记为可配置模板，不臆造银行字段。</li></ul>
+<h2>三、Codex 任务卡（一次只投喂这一张）</h2>
+<pre><code>任务：实现银行对账单导入表与票据台账表及基础服务
 工程根：VoionFMS
 先读上下文：
 1. 业账一体化/需求分析产出/序05_B3/B3-02_银行对账单与票据台账设计.md

@@ -34,22 +34,59 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_B2/B2-02_客商与银行账户字段清单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B2-01_客商模块主线确认单.html">B2-01_客商模块主线确认单</a><a href="B2-02_客商与银行账户字段清单.html" class="cur">B2-02_客商与银行账户字段清单</a><a href="B2-03_客商主数据管理流程.html">B2-03_客商主数据管理流程</a><a href="B2-04_客商多语言与税务标识规范.html">B2-04_客商多语言与税务标识规范</a></div><h1>B2-02 客商与银行账户字段清单</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_B2/B2-02_客商与银行账户字段清单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B2-01_客商模块主线确认单.html">B2-01_客商模块主线确认单</a><a href="B2-02_客商与银行账户字段清单.html" class="cur">B2-02_客商与银行账户字段清单</a><a href="B2-03_客商主数据管理流程.html">B2-03_客商主数据管理流程</a><a href="B2-04_客商多语言与税务标识规范.html">B2-04_客商多语言与税务标识规范</a></div><h1>B2-02 客商与银行账户字段清单</h1>
 <blockquote><p>对应清单：序 3 · B2 检查项 2 ｜ 产出：《客商与银行账户字段清单》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：B2-01 客商模块主线确认单 ｜ B2-02 客商与银行账户字段清单 ｜ B2-03 客商主数据管理流程 ｜ B2-04 客商多语言与税务标识规范</p><p></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
 <p>在独立 <code>VoionFMS</code> 库新建统一客商主数据表 <code>t_bd_partner</code> 与银行账户表 <code>t_bd_partnerBank</code>，承接 ERP 同步过来的客商基础资料并补齐五语种名称与三国税务标识字段；银行账户资料按 A1-06 同步，不回写 ERP。</p>
 <h2>二、数据模型（独立 VoionFMS 库）</h2>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_bd_partner&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_partner (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,     partnerCode     VARCHAR(60) NOT NULL,     partnerName     NVARCHAR(200) NOT NULL,        -- 默认语种名称     partnerType     VARCHAR(16) NOT NULL,          -- CUSTOMER / SUPPLIER / BOTH     shortName       NVARCHAR(100) NULL,     taxNo           VARCHAR(60) NULL,              -- VAT / TIN 等，按国家格式待确认     taxCountry      VARCHAR(10) NULL,     settlementType  VARCHAR(20) NULL,     creditLimit     DECIMAL(18,2) NULL,     isActive        BIT NOT NULL CONSTRAINT DF_t_bd_partner_active DEFAULT(1),     creator         VARCHAR(30) NULL, createTime DATETIME NULL,     modifier        VARCHAR(30) NULL, modifyTime DATETIME NULL,     erpSourceId     VARCHAR(50) NULL, erpSyncTime DATETIME NULL,     CONSTRAINT PK_t_bd_partner PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_partner_code UNIQUE (companyid, partnerCode) ); END GO</p>
-<p>IF OBJECT_ID(&#x27;dbo.t_bd_partnerBank&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_partnerBank (     keyno         INT IDENTITY(1,1) NOT NULL,     companyid     VARCHAR(10) NOT NULL,     partnerId     INT NOT NULL,                    -- t_bd_partner.keyno     bankName      NVARCHAR(120) NULL,     bankAccountNo VARCHAR(60) NOT NULL,     currencyCode  VARCHAR(10) NULL,     swiftCode     VARCHAR(20) NULL,     isDefault     BIT NOT NULL CONSTRAINT DF_t_bd_pbank_def DEFAULT(0),     creator       VARCHAR(30) NULL, createTime DATETIME NULL,     modifier      VARCHAR(30) NULL, modifyTime DATETIME NULL,     erpSourceId   VARCHAR(50) NULL, erpSyncTime DATETIME NULL,     CONSTRAINT PK_t_bd_partnerBank PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_partnerBank UNIQUE (companyid, partnerId, bankAccountNo) ); END GO</p>
-<pre><code>
-- 五语种名称写入 `t_fi_mlRes(module=&#x27;PARTNER&#x27;, resKey=&#x27;PARTNER.&lt;partnerCode&gt;.NAME&#x27;)`（见 A2-02），不在主表堆叠 5 列。
-- 重复编码合并规则：按 B1-03 去重取数 SQL 输出候选清单，经业务签字后以 `erpSourceId` 建立一对一映射，禁止直接删 ERP 主数据。
+<pre><code>IF OBJECT_ID(&#x27;dbo.t_bd_partner&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+CREATE TABLE dbo.t_bd_partner
+(
+    keyno           INT IDENTITY(1,1) NOT NULL,
+    companyid       VARCHAR(10) NOT NULL,
+    partnerCode     VARCHAR(60) NOT NULL,
+    partnerName     NVARCHAR(200) NOT NULL,        -- 默认语种名称
+    partnerType     VARCHAR(16) NOT NULL,          -- CUSTOMER / SUPPLIER / BOTH
+    shortName       NVARCHAR(100) NULL,
+    taxNo           VARCHAR(60) NULL,              -- VAT / TIN 等，按国家格式待确认
+    taxCountry      VARCHAR(10) NULL,
+    settlementType  VARCHAR(20) NULL,
+    creditLimit     DECIMAL(18,2) NULL,
+    isActive        BIT NOT NULL CONSTRAINT DF_t_bd_partner_active DEFAULT(1),
+    creator         VARCHAR(30) NULL, createTime DATETIME NULL,
+    modifier        VARCHAR(30) NULL, modifyTime DATETIME NULL,
+    erpSourceId     VARCHAR(50) NULL, erpSyncTime DATETIME NULL,
+    CONSTRAINT PK_t_bd_partner PRIMARY KEY CLUSTERED (keyno),
+    CONSTRAINT UQ_t_bd_partner_code UNIQUE (companyid, partnerCode)
+);
+END
+GO
 
-## 三、Codex 任务卡（一次只投喂这一张）
-
-```text
-任务：实现客商与银行账户 VoionFMS 表、POCO 与同步映射器
+IF OBJECT_ID(&#x27;dbo.t_bd_partnerBank&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+CREATE TABLE dbo.t_bd_partnerBank
+(
+    keyno         INT IDENTITY(1,1) NOT NULL,
+    companyid     VARCHAR(10) NOT NULL,
+    partnerId     INT NOT NULL,                    -- t_bd_partner.keyno
+    bankName      NVARCHAR(120) NULL,
+    bankAccountNo VARCHAR(60) NOT NULL,
+    currencyCode  VARCHAR(10) NULL,
+    swiftCode     VARCHAR(20) NULL,
+    isDefault     BIT NOT NULL CONSTRAINT DF_t_bd_pbank_def DEFAULT(0),
+    creator       VARCHAR(30) NULL, createTime DATETIME NULL,
+    modifier      VARCHAR(30) NULL, modifyTime DATETIME NULL,
+    erpSourceId   VARCHAR(50) NULL, erpSyncTime DATETIME NULL,
+    CONSTRAINT PK_t_bd_partnerBank PRIMARY KEY CLUSTERED (keyno),
+    CONSTRAINT UQ_t_bd_partnerBank UNIQUE (companyid, partnerId, bankAccountNo)
+);
+END
+GO</code></pre>
+<ul><li>五语种名称写入 <code>t_fi_mlRes(module=&#x27;PARTNER&#x27;, resKey=&#x27;PARTNER.&lt;partnerCode&gt;.NAME&#x27;)</code>（见 A2-02），不在主表堆叠 5 列。</li><li>重复编码合并规则：按 B1-03 去重取数 SQL 输出候选清单，经业务签字后以 <code>erpSourceId</code> 建立一对一映射，禁止直接删 ERP 主数据。</li></ul>
+<h2>三、Codex 任务卡（一次只投喂这一张）</h2>
+<pre><code>任务：实现客商与银行账户 VoionFMS 表、POCO 与同步映射器
 工程根：VoionFMS
 先读上下文：
 1. 业账一体化/需求分析产出/序03_B2/B2-02_客商与银行账户字段清单.md

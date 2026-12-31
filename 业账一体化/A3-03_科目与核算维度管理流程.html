@@ -34,7 +34,7 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_A3/A3-03_科目与核算维度管理流程.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A3-01_科目与核算维度现状核查表.html">A3-01_科目与核算维度现状核查表</a><a href="A3-02_多准则科目体系数据模型.html">A3-02_多准则科目体系数据模型</a><a href="A3-03_科目与核算维度管理流程.html" class="cur">A3-03_科目与核算维度管理流程</a><a href="A3-04_多准则科目映射表.html">A3-04_多准则科目映射表</a><a href="A3-05_期初试算平衡表_M1_门禁评审记录.html">A3-05_期初试算平衡表_M1_门禁评审记录</a></div><h1>A3-03 科目与核算维度管理流程</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_A3/A3-03_科目与核算维度管理流程.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A3-01_科目与核算维度现状核查表.html">A3-01_科目与核算维度现状核查表</a><a href="A3-02_多准则科目体系数据模型.html">A3-02_多准则科目体系数据模型</a><a href="A3-03_科目与核算维度管理流程.html" class="cur">A3-03_科目与核算维度管理流程</a><a href="A3-04_多准则科目映射表.html">A3-04_多准则科目映射表</a><a href="A3-05_期初试算平衡表_M1_门禁评审记录.html">A3-05_期初试算平衡表_M1_门禁评审记录</a></div><h1>A3-03 科目与核算维度管理流程</h1>
 <blockquote><p>对应清单：序 5 · A3 检查项 3 ｜ 产出：《科目与核算维度管理流程》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：A3-01 科目与核算维度现状核查表 ｜ A3-02 多准则科目体系数据模型 ｜ A3-03 科目与核算维度管理流程 ｜ A3-04 多准则科目映射表 ｜ A3-05 期初试算平衡表</p><p></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
@@ -44,18 +44,19 @@ strong{color:#0f172a}
 <h2>三、状态机与权限</h2>
 <ul><li>科目状态：<code>DRAFT → APPROVED → ACTIVE → DISABLED</code>（<code>DISABLED</code> 不可逆转回 <code>ACTIVE</code>，需新开科目）。</li><li>权限码：<code>FI_ACCT_VIEW</code> / <code>FI_ACCT_EDIT</code> / <code>FI_ACCT_APPROVE</code> / <code>FI_ACCT_DISABLE</code>，接入 A1-04。</li></ul>
 <h2>四、Codex 任务卡（一次只投喂这一张）</h2>
-<p>```text 任务：实现科目审批状态机、辅助维度必填校验与现金科目现金流量项目校验 工程根：VoionFMS 先读上下文：</p>
-<ol><li>业账一体化/需求分析产出/序05_A3/A3-03_科目与核算维度管理流程.md</li><li>业账一体化/需求分析产出/序05_A3/A3-02_多准则科目体系数据模型.md</li></ol>
-<p>实现步骤：</p>
-<ol><li>在 IFiAccountAppService 实现 DRAFT→APPROVED→ACTIVE→DISABLED 状态机与权限码校验。</li><li>实现 auxDimMask 解析与维度必填校验服务，供后续凭证服务调用（本任务只提供接口与单元测试，不改凭证表）。</li><li>实现 isCash/isBank=1 科目必须带现金流量项目的校验接口。</li><li>新增 xUnit 用例：非法状态跳转拦截、缺辅助维度拦截、现金科目缺现金流量项目拦截、停用科目不可新用。</li></ol>
-<p>编码约束：C# 4 空格缩进；不自行 svn commit / git commit。 验收标准：dotnet build -c Release 通过；4 类边界用例全绿。</p>
-<pre><code>
-## 五、禁止事项与验收口径
-
-- **禁止猜测 ERP 源表字段名**：任何触碰 ERP 源表的 SQL 必须先 `sp_help` 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。
-- **禁止手工调平**：差异进入异常池，由财务签字处置后重跑同步。
-- **不自行提交**：不执行 `svn commit` / `git commit`，完成后列出新增文件清单给负责人。
-
----
-
-入口：[主页](../../../index.html) ｜ [🗺 模块关系总图](../../业账一体化_模块关系总图.html) ｜ [交付验收清单](../../业账一体化_开发需求分析勾选清单.html) ｜ [📚 文档索引](../../业账一体化_需求分析文档索引.html) ｜ [工作计划](../../业账一体化_开发需求分析工作计划.html) ｜ [A1-05 M0 门禁评审记录](A1-05_M0_门禁评审记录.html)</code></pre></div></div></body></html>
+<pre><code>任务：实现科目审批状态机、辅助维度必填校验与现金科目现金流量项目校验
+工程根：VoionFMS
+先读上下文：
+1. 业账一体化/需求分析产出/序05_A3/A3-03_科目与核算维度管理流程.md
+2. 业账一体化/需求分析产出/序05_A3/A3-02_多准则科目体系数据模型.md
+实现步骤：
+1. 在 IFiAccountAppService 实现 DRAFT→APPROVED→ACTIVE→DISABLED 状态机与权限码校验。
+2. 实现 auxDimMask 解析与维度必填校验服务，供后续凭证服务调用（本任务只提供接口与单元测试，不改凭证表）。
+3. 实现 isCash/isBank=1 科目必须带现金流量项目的校验接口。
+4. 新增 xUnit 用例：非法状态跳转拦截、缺辅助维度拦截、现金科目缺现金流量项目拦截、停用科目不可新用。
+编码约束：C# 4 空格缩进；不自行 svn commit / git commit。
+验收标准：dotnet build -c Release 通过；4 类边界用例全绿。</code></pre>
+<h2>五、禁止事项与验收口径</h2>
+<ul><li><strong>禁止猜测 ERP 源表字段名</strong>：任何触碰 ERP 源表的 SQL 必须先 <code>sp_help</code> 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。</li><li><strong>禁止手工调平</strong>：差异进入异常池，由财务签字处置后重跑同步。</li><li><strong>不自行提交</strong>：不执行 <code>svn commit</code> / <code>git commit</code>，完成后列出新增文件清单给负责人。</li></ul>
+<hr>
+<p>入口：<a href="index.html">主页</a> ｜ <a href="业账一体化_模块关系总图.html">🗺 模块关系总图</a> ｜ <a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a> ｜ <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> ｜ <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> ｜ <a href="A1-05_M0_门禁评审记录.html">A1-05 M0 门禁评审记录</a></p></div></div></body></html>

@@ -34,7 +34,7 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_B2/B2-01_客商模块主线确认单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B2-01_客商模块主线确认单.html" class="cur">B2-01_客商模块主线确认单</a><a href="B2-02_客商与银行账户字段清单.html">B2-02_客商与银行账户字段清单</a><a href="B2-03_客商主数据管理流程.html">B2-03_客商主数据管理流程</a><a href="B2-04_客商多语言与税务标识规范.html">B2-04_客商多语言与税务标识规范</a></div><h1>B2-01 客商模块主线确认单</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_B2/B2-01_客商模块主线确认单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B2-01_客商模块主线确认单.html" class="cur">B2-01_客商模块主线确认单</a><a href="B2-02_客商与银行账户字段清单.html">B2-02_客商与银行账户字段清单</a><a href="B2-03_客商主数据管理流程.html">B2-03_客商主数据管理流程</a><a href="B2-04_客商多语言与税务标识规范.html">B2-04_客商多语言与税务标识规范</a></div><h1>B2-01 客商模块主线确认单</h1>
 <blockquote><p>对应清单：序 3 · B2 检查项 1 ｜ 产出：《客商模块主线确认单》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：B2-01 客商模块主线确认单 ｜ B2-02 客商与银行账户字段清单 ｜ B2-03 客商主数据管理流程 ｜ B2-04 客商多语言与税务标识规范</p><p></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
@@ -43,20 +43,20 @@ strong{color:#0f172a}
 <div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:240px"><col style="width:150px"></colgroup><thead><tr><th>对象</th><th>命中</th><th>典型证据</th><th>结论</th></tr></thead><tbody><tr><td><code>Modules/Suppliers</code></td><td>目录含 Interface / Service / UI 三层</td><td><code>Modules/Suppliers/Suppliers.Service</code>、<code>BackSupplier.UI</code></td><td>具备完整服务层，需确认是否当前运行主线</td></tr><tr><td><code>Modules/SuppliersNew</code></td><td>仅 <code>SupperliersNew.UI</code></td><td><code>Modules/SuppliersNew/SupperliersNew.UI</code></td><td>源码目录拼写 <code>SupperliersNew</code>，文件内容未出现 <code>SuppliersNew</code> 标识符</td></tr><tr><td><code>Biz/VoionERP.Biz/Supplier</code></td><td>4 文件</td><td><code>SupplierHelper.cs</code>、<code>ISupplierVerifyProvider.cs</code>、<code>SupplierVerifyDefault.cs</code></td><td>供应商校验提供器，须确认挂接哪套 UI</td></tr><tr><td><code>Modules/Kingdee/.../BDSupplierList.cs</code></td><td>数据契约</td><td><code>VoionERP.Modules.Kingdee.Interface/BDSupplierList.cs</code></td><td>金蝶对接供应商清单，仅作迁移参考</td></tr></tbody></table></div>
 <h2>三、只读裁定步骤与签字栏</h2>
 <ol><li>从主窗体菜单/权限项反查供应商维护入口，确认实际打开的 UI 程序集；</li><li>静态 grep <code>SupplierHelper</code>、<code>ISupplierVerifyProvider</code> 的调用点，确认服务层归属；</li><li>对两套表执行 <code>sp_help</code> 与行数/最大修改时间只读比对（<code>SELECT COUNT(*), MAX(modifyTime) ... WITH (NOLOCK)</code>）；</li><li>填写裁定结论并由业务签字：</li></ol>
-<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>项</th><th>结论（待填）</th></tr></thead><tbody><tr><td>客户唯一主线</td><td><code>Modules/Customer</code>（待开发员核实确认）</td></tr><tr><td>供应商唯一主线</td><td>（Suppliers / SuppliersNew 二选一，待核实签字）</td></tr><tr><td>历史模块处置</td><td>冻结新增，仅保留历史查询（签字确认）</td></tr><tr><td>签字</td><td>开发员 B ____ ｜ 业务负责人 ____ ｜ 日期 ____</td></tr></tbody></table></div>
+<div class="tablewrap"><table><colgroup><col style="width:130px"><col style="width:150px"></colgroup><thead><tr><th>项</th><th>结论（待填）</th></tr></thead><tbody><tr><td>客户唯一主线</td><td><code>Modules/Customer</code>（待开发员核实确认）</td></tr><tr><td>供应商唯一主线</td><td>（Suppliers / SuppliersNew 二选一，待核实签字）</td></tr><tr><td>历史模块处置</td><td>冻结新增，仅保留历史查询（签字确认）</td></tr><tr><td>签字</td><td>开发员 B ____ ｜ 业务负责人 ____ ｜ 日期 ____</td></tr></tbody></table></div>
 <h2>四、Codex 任务卡（一次只投喂这一张）</h2>
-<p>```text 任务：只读核实客商模块主线并产出调用链证据表 工程根：VoionFMS（只读分析，不改 ERP 源码） 先读上下文：</p>
-<ol><li>业账一体化/需求分析产出/序03_B2/B2-01_客商模块主线确认单.md</li><li>业账一体化/需求分析产出/序01_B1/B1-03_客商主数据治理清单.md</li></ol>
-<p>实现步骤：</p>
-<ol><li>只读扫描 Modules/Customer、Modules/Suppliers、Modules/SuppliersNew、Biz/VoionERP.Biz/Supplier 的入口与调用关系，输出《调用链证据表》。</li><li>对两套供应商实体表执行只读字段比对（sp_help 结果登记），输出字段差异 CSV。</li><li>输出待签字裁定页，不自行决定哪套为主线。</li></ol>
-<p>编码约束：源端只读；禁止猜测字段名；不自行 svn commit / git commit。 验收标准：每条结论可追溯到文件行号；裁定页留空待业务签字。</p>
-<pre><code>
-## 五、禁止事项与验收口径
-
-- **禁止猜测 ERP 源表字段名**：触碰 ERP 源表前先 `sp_help` 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。
-- **禁止手工调平**：差异进入异常池，由财务签字处置后重跑同步；禁止编造期初余额、三国税率与卡片数据。
-- **不自行提交**：不执行 `svn commit` / `git commit`，完成后列出新增文件清单给负责人。
-
----
-
-入口：[主页](../../../index.html) ｜ [🗺 模块关系总图](../../业账一体化_模块关系总图.html) ｜ [交付验收清单](../../业账一体化_开发需求分析勾选清单.html) ｜ [📚 文档索引](../../业账一体化_需求分析文档索引.html) ｜ [工作计划](../../业账一体化_开发需求分析工作计划.html) ｜ [A1-05 M0 门禁评审记录](A1-05_M0_门禁评审记录.html)</code></pre></div></div></body></html>
+<pre><code>任务：只读核实客商模块主线并产出调用链证据表
+工程根：VoionFMS（只读分析，不改 ERP 源码）
+先读上下文：
+1. 业账一体化/需求分析产出/序03_B2/B2-01_客商模块主线确认单.md
+2. 业账一体化/需求分析产出/序01_B1/B1-03_客商主数据治理清单.md
+实现步骤：
+1. 只读扫描 Modules/Customer、Modules/Suppliers、Modules/SuppliersNew、Biz/VoionERP.Biz/Supplier 的入口与调用关系，输出《调用链证据表》。
+2. 对两套供应商实体表执行只读字段比对（sp_help 结果登记），输出字段差异 CSV。
+3. 输出待签字裁定页，不自行决定哪套为主线。
+编码约束：源端只读；禁止猜测字段名；不自行 svn commit / git commit。
+验收标准：每条结论可追溯到文件行号；裁定页留空待业务签字。</code></pre>
+<h2>五、禁止事项与验收口径</h2>
+<ul><li><strong>禁止猜测 ERP 源表字段名</strong>：触碰 ERP 源表前先 <code>sp_help</code> 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。</li><li><strong>禁止手工调平</strong>：差异进入异常池，由财务签字处置后重跑同步；禁止编造期初余额、三国税率与卡片数据。</li><li><strong>不自行提交</strong>：不执行 <code>svn commit</code> / <code>git commit</code>，完成后列出新增文件清单给负责人。</li></ul>
+<hr>
+<p>入口：<a href="index.html">主页</a> ｜ <a href="业账一体化_模块关系总图.html">🗺 模块关系总图</a> ｜ <a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a> ｜ <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> ｜ <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> ｜ <a href="A1-05_M0_门禁评审记录.html">A1-05 M0 门禁评审记录</a></p></div></div></body></html>

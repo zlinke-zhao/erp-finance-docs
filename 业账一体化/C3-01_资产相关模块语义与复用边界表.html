@@ -34,7 +34,7 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_C3/C3-01_资产相关模块语义与复用边界表.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C3-01_资产相关模块语义与复用边界表.html" class="cur">C3-01_资产相关模块语义与复用边界表</a><a href="C3-02_资产卡片字段清单与补录表.html">C3-02_资产卡片字段清单与补录表</a><a href="C3-03_资产全生命周期流程.html">C3-03_资产全生命周期流程</a><a href="C3-04_资产期初盘点确认单.html">C3-04_资产期初盘点确认单</a></div><h1>C3-01 资产相关模块语义与复用边界表</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_C3/C3-01_资产相关模块语义与复用边界表.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C3-01_资产相关模块语义与复用边界表.html" class="cur">C3-01_资产相关模块语义与复用边界表</a><a href="C3-02_资产卡片字段清单与补录表.html">C3-02_资产卡片字段清单与补录表</a><a href="C3-03_资产全生命周期流程.html">C3-03_资产全生命周期流程</a><a href="C3-04_资产期初盘点确认单.html">C3-04_资产期初盘点确认单</a></div><h1>C3-01 资产相关模块语义与复用边界表</h1>
 <blockquote><p>对应清单：序 5 · C3 检查项 1 ｜ 产出：《资产相关模块语义与复用边界表》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：C3-01 资产相关模块语义与复用边界表 ｜ C3-02 资产卡片字段清单与补录表 ｜ C3-03 资产全生命周期流程 ｜ C3-04 资产期初盘点确认单</p><p></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
@@ -42,18 +42,17 @@ strong{color:#0f172a}
 <h2>二、源码核实证据（23,903 个 .cs/.sql 文件实测）</h2>
 <div class="tablewrap"><table class="wide" style="min-width:924px"><colgroup><col style="width:150px"><col style="width:150px"><col style="width:240px"><col style="width:234px"><col style="width:150px"></colgroup><thead><tr><th>模块/对象</th><th>命中文件 / 行数</th><th>典型证据</th><th>真实语义</th><th>复用边界</th></tr></thead><tbody><tr><td><code>PrintFiveReg</code></td><td>24 / 66</td><td><code>Models/VoionERP.Models/printfivereg_form.cs</code></td><td>申购登记表单</td><td>仅可作为资产源头单据参考，<strong>不是卡片</strong></td></tr><tr><td><code>FixedAssetsReg</code></td><td>7 / 61</td><td><code>Modules/PrintFiveReg/.../FixedAssetsReg/FixedassetsRegModuleService.cs</code></td><td>固定资产申购登记服务</td><td>同上，可作申购单来源同步</td></tr><tr><td><code>FixedService</code></td><td>1 / 2</td><td><code>Modules/Fixed/Service/FixedService.cs</code></td><td>资产结报同步 OA</td><td><strong>禁止当折旧/卡片复用</strong></td></tr><tr><td><code>EquipmentDepreciation</code></td><td>37 / 219</td><td><code>Models/VoionERP.Models/apc/apc_equipmentdepreciation_dl.cs</code></td><td>设备折旧入生产成本明细</td><td>属成本归集口径，与固定资产卡片折旧须区分（见 C4）</td></tr><tr><td>卡片/减值/折旧年限</td><td>全库零实质证据</td><td>—</td><td>无</td><td><strong>从零新建</strong></td></tr></tbody></table></div>
 <h2>三、Codex 任务卡（一次只投喂这一张）</h2>
-<p>```text 任务：只读核实资产相关模块语义并产出复用边界清单 工程根：VoionFMS（只读分析） 先读上下文：</p>
-<ol><li>业账一体化/需求分析产出/序05_C3/C3-01_资产相关模块语义与复用边界表.md</li></ol>
-<p>实现步骤：</p>
-<ol><li>只读打开 PrintFiveReg、FixedAssetsReg、Fixed、EquipmentDepreciation 的入口服务与实体类，逐条记录其写入表与业务动作。</li><li>输出《禁止复用清单》与《可作申购来源字段清单》，不得把 FixedService 误标为固定资产折旧。</li><li>不修改 ERP 任何文件。</li></ol>
-<p>编码约束：源端只读；禁止按模块名判断功能；不自行 svn commit / git commit。 验收标准：每条结论可追溯到具体文件行号。</p>
-<pre><code>
-## 五、禁止事项与验收口径
-
-- **禁止猜测 ERP 源表字段名**：触碰 ERP 源表前先 `sp_help` 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。
-- **禁止手工调平**：差异进入异常池，由财务签字处置后重跑同步；禁止编造期初余额、三国税率与卡片数据。
-- **不自行提交**：不执行 `svn commit` / `git commit`，完成后列出新增文件清单给负责人。
-
----
-
-入口：[主页](../../../index.html) ｜ [🗺 模块关系总图](../../业账一体化_模块关系总图.html) ｜ [交付验收清单](../../业账一体化_开发需求分析勾选清单.html) ｜ [📚 文档索引](../../业账一体化_需求分析文档索引.html) ｜ [工作计划](../../业账一体化_开发需求分析工作计划.html) ｜ [A1-05 M0 门禁评审记录](A1-05_M0_门禁评审记录.html)</code></pre></div></div></body></html>
+<pre><code>任务：只读核实资产相关模块语义并产出复用边界清单
+工程根：VoionFMS（只读分析）
+先读上下文：
+1. 业账一体化/需求分析产出/序05_C3/C3-01_资产相关模块语义与复用边界表.md
+实现步骤：
+1. 只读打开 PrintFiveReg、FixedAssetsReg、Fixed、EquipmentDepreciation 的入口服务与实体类，逐条记录其写入表与业务动作。
+2. 输出《禁止复用清单》与《可作申购来源字段清单》，不得把 FixedService 误标为固定资产折旧。
+3. 不修改 ERP 任何文件。
+编码约束：源端只读；禁止按模块名判断功能；不自行 svn commit / git commit。
+验收标准：每条结论可追溯到具体文件行号。</code></pre>
+<h2>五、禁止事项与验收口径</h2>
+<ul><li><strong>禁止猜测 ERP 源表字段名</strong>：触碰 ERP 源表前先 <code>sp_help</code> 或读实体类确认；源端只读，禁止 INSERT/UPDATE/DELETE。</li><li><strong>禁止手工调平</strong>：差异进入异常池，由财务签字处置后重跑同步；禁止编造期初余额、三国税率与卡片数据。</li><li><strong>不自行提交</strong>：不执行 <code>svn commit</code> / <code>git commit</code>，完成后列出新增文件清单给负责人。</li></ul>
+<hr>
+<p>入口：<a href="index.html">主页</a> ｜ <a href="业账一体化_模块关系总图.html">🗺 模块关系总图</a> ｜ <a href="业账一体化_开发需求分析勾选清单.html">交付验收清单</a> ｜ <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> ｜ <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> ｜ <a href="A1-05_M0_门禁评审记录.html">A1-05 M0 门禁评审记录</a></p></div></div></body></html>

@@ -34,7 +34,7 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_C2/C2-02_计价方式与成本对象映射表.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C2-01_现有计价与成本接口复核表.html">C2-01_现有计价与成本接口复核表</a><a href="C2-02_计价方式与成本对象映射表.html" class="cur">C2-02_计价方式与成本对象映射表</a><a href="C2-03_计价切换控制规则.html">C2-03_计价切换控制规则</a><a href="C2-04_成本科目映射确认单.html">C2-04_成本科目映射确认单</a></div><h1>C2-02 计价方式与成本对象映射表</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_C2/C2-02_计价方式与成本对象映射表.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C2-01_现有计价与成本接口复核表.html">C2-01_现有计价与成本接口复核表</a><a href="C2-02_计价方式与成本对象映射表.html" class="cur">C2-02_计价方式与成本对象映射表</a><a href="C2-03_计价切换控制规则.html">C2-03_计价切换控制规则</a><a href="C2-04_成本科目映射确认单.html">C2-04_成本科目映射确认单</a></div><h1>C2-02 计价方式与成本对象映射表</h1>
 <blockquote><p>对应清单：序 3 · C2 检查项 2 ｜ 产出：《计价方式与成本对象映射表》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：C2-01 现有计价与成本接口复核表 ｜ C2-02 计价方式与成本对象映射表 ｜ C2-03 计价切换控制规则 ｜ C2-04 成本科目映射确认单</p><p></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
@@ -42,12 +42,26 @@ strong{color:#0f172a}
 <h2>二、映射框架</h2>
 <div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>维度</th><th>设计口径</th><th>数据来源</th><th>待确认</th></tr></thead><tbody><tr><td>计价方式</td><td>按 <code>companyid + 物料分类</code> 配置，支持 MOVING_AVG / FIFO / STD</td><td>ERP <code>InvtPriceSet</code> 只读同步 + VoionFMS 配置表 <code>t_bd_valuationMethod</code></td><td>各公司启用范围、切换时点</td></tr><tr><td>成本对象</td><td>MATERIAL（物料）/ WORK_ORDER（工单）/ SALES_ORDER（订单）</td><td>ERP 存货与生产单据（注意 <code>IMS.WIP</code> 不是财务在制品）</td><td>工单实际成本归集口径</td></tr><tr><td>差异科目</td><td>采购价差、标准成本差异、存货跌价准备</td><td>对齐 A3 <code>t_bd_account</code></td><td>科目编码由财务填写</td></tr><tr><td>关账衔接</td><td><code>CloseAccount</code> 业务/存货关账结果作为财务月结前置检查项</td><td>A1-06 同步</td><td>关账时点与冻结规则</td></tr></tbody></table></div>
 <p><strong>VoionFMS 计价配置表骨架</strong>：</p>
-<p>```sql IF OBJECT_ID(&#x27;dbo.t_bd_valuationMethod&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_valuationMethod (     keyno         INT IDENTITY(1,1) NOT NULL,     companyid     VARCHAR(10) NOT NULL,     itemGroup     VARCHAR(60) NULL,              -- 物料分类，NULL 表示公司级默认     methodCode    VARCHAR(20) NOT NULL,          -- MOVING_AVG / FIFO / STD     effectiveDate DATETIME NOT NULL,     isActive      BIT NOT NULL CONSTRAINT DF_t_bd_valmeth_active DEFAULT(1),     creator       VARCHAR(30) NULL, createTime DATETIME NULL,     modifier      VARCHAR(30) NULL, modifyTime DATETIME NULL,     erpSourceId   VARCHAR(50) NULL, erpSyncTime DATETIME NULL,     CONSTRAINT PK_t_bd_valuationMethod PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_valuationMethod UNIQUE (companyid, itemGroup, effectiveDate) ); END GO</p>
-<pre><code>
-## 三、Codex 任务卡（一次只投喂这一张）
-
-```text
-任务：实现计价方式配置表与成本对象映射查询服务
+<pre><code>IF OBJECT_ID(&#x27;dbo.t_bd_valuationMethod&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+CREATE TABLE dbo.t_bd_valuationMethod
+(
+    keyno         INT IDENTITY(1,1) NOT NULL,
+    companyid     VARCHAR(10) NOT NULL,
+    itemGroup     VARCHAR(60) NULL,              -- 物料分类，NULL 表示公司级默认
+    methodCode    VARCHAR(20) NOT NULL,          -- MOVING_AVG / FIFO / STD
+    effectiveDate DATETIME NOT NULL,
+    isActive      BIT NOT NULL CONSTRAINT DF_t_bd_valmeth_active DEFAULT(1),
+    creator       VARCHAR(30) NULL, createTime DATETIME NULL,
+    modifier      VARCHAR(30) NULL, modifyTime DATETIME NULL,
+    erpSourceId   VARCHAR(50) NULL, erpSyncTime DATETIME NULL,
+    CONSTRAINT PK_t_bd_valuationMethod PRIMARY KEY CLUSTERED (keyno),
+    CONSTRAINT UQ_t_bd_valuationMethod UNIQUE (companyid, itemGroup, effectiveDate)
+);
+END
+GO</code></pre>
+<h2>三、Codex 任务卡（一次只投喂这一张）</h2>
+<pre><code>任务：实现计价方式配置表与成本对象映射查询服务
 工程根：VoionFMS
 先读上下文：
 1. 业账一体化/需求分析产出/序03_C2/C2-02_计价方式与成本对象映射表.md

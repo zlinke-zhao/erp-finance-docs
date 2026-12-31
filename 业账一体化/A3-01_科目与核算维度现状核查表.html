@@ -34,7 +34,7 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_A3/A3-01_科目与核算维度现状核查表.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A3-01_科目与核算维度现状核查表.html" class="cur">A3-01_科目与核算维度现状核查表</a><a href="A3-02_多准则科目体系数据模型.html">A3-02_多准则科目体系数据模型</a><a href="A3-03_科目与核算维度管理流程.html">A3-03_科目与核算维度管理流程</a><a href="A3-04_多准则科目映射表.html">A3-04_多准则科目映射表</a><a href="A3-05_期初试算平衡表_M1_门禁评审记录.html">A3-05_期初试算平衡表_M1_门禁评审记录</a></div><h1>A3-01 科目与核算维度现状核查表</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序05_A3/A3-01_科目与核算维度现状核查表.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A3-01_科目与核算维度现状核查表.html" class="cur">A3-01_科目与核算维度现状核查表</a><a href="A3-02_多准则科目体系数据模型.html">A3-02_多准则科目体系数据模型</a><a href="A3-03_科目与核算维度管理流程.html">A3-03_科目与核算维度管理流程</a><a href="A3-04_多准则科目映射表.html">A3-04_多准则科目映射表</a><a href="A3-05_期初试算平衡表_M1_门禁评审记录.html">A3-05_期初试算平衡表_M1_门禁评审记录</a></div><h1>A3-01 科目与核算维度现状核查表</h1>
 <blockquote><p>对应清单：序 5 · A3 检查项 1 ｜ 产出：《科目与核算维度现状核查表》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：A3-01 科目与核算维度现状核查表 ｜ A3-02 多准则科目体系数据模型 ｜ A3-03 科目与核算维度管理流程 ｜ A3-04 多准则科目映射表 ｜ A3-05 期初试算平衡表</p><p></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
@@ -42,20 +42,19 @@ strong{color:#0f172a}
 <h2>二、源码核实证据（23,903 个 .cs/.sql 文件实测）</h2>
 <div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:240px"><col style="width:150px"></colgroup><thead><tr><th>对象</th><th>命中文件 / 行数</th><th>典型证据文件</th><th>结论</th></tr></thead><tbody><tr><td><code>t_bd_account</code></td><td>13 / 102</td><td><code>Models/VoionERP.Models/FinancialAccountingSubject/t_bd_account.cs</code>（443 行）</td><td>主键 <code>fid</code>；<code>fnumber/fparentid/fhelpercode/fgroupid/fdc/faccttblid/fiscash/fisbank</code> 等，金蝶 <code>f</code> 前缀</td></tr><tr><td><code>t_bd_accountgroup</code></td><td>5 / 31</td><td><code>Models/VoionERP.Models/FinancialAccountingSubject/t_bd_accountgroup.cs</code></td><td>科目类别基础资料</td></tr><tr><td><code>AccountDimension</code></td><td>5 / 59</td><td><code>Models/VoionERP.Models/FinancialAccountingSubject/t_bd_accountDimension.cs</code></td><td>辅助核算维度资料，需核实是否被凭证引用</td></tr><tr><td><code>GlCashflow</code></td><td>6 / 79</td><td><code>Modules/FinancialAccountingSubject/FinancialAccountingSubject.Interface/IAccountService.cs</code></td><td>现金流量项目资料，勾稽规则待核查</td></tr><tr><td><code>ExchangeRateSet</code></td><td>47 / 211</td><td><code>Modules/18汇率设置/18.1汇率设置/ExchangeRateSet.Interface/Class1.cs</code></td><td>汇率资料，A3/A6 折算取数来源</td></tr><tr><td><code>AccountType</code></td><td>33 / 145</td><td><code>Models/VoionERP.Models/v_kingdee_bill_hd_2023.cs</code> 等</td><td>科目类型定义分散，需统一映射</td></tr></tbody></table></div>
 <h2>三、只读核查 SQL 与登记模板</h2>
-<p>```sql -- 全部只读执行，禁止 UPDATE/INSERT EXEC sp_help &#x27;dbo.t_bd_account&#x27;; EXEC sp_help &#x27;dbo.t_bd_accountgroup&#x27;; EXEC sp_help &#x27;dbo.t_bd_accountDimension&#x27;; EXEC sp_help &#x27;dbo.GlCashflow&#x27;;</p>
-<p>-- 科目表分布与余额方向统计（按真实字段核实后调整列名） SELECT faccttblid, fdc, COUNT(*) AS cnt FROM dbo.t_bd_account WITH (NOLOCK) GROUP BY faccttblid, fdc;</p>
-<pre><code>
-| 核查维度 | 待填内容 | 责任人 | 截止 |
-|---|---|---|---|
-| 科目表数量与启用范围 | （按上表取数填写） | 开发员 A + 财务 | 待填 |
-| 辅助核算维度实际使用字段 | （`sp_help` 后逐列登记） | 开发员 A | 待填 |
-| 现金流量项目勾稽关系 | （待财务确认） | 财务 | 待填 |
-| 存量科目多语言名称覆盖率 | （按语种统计） | 开发员 A + 翻译维护员 | 待填 |
+<pre><code>-- 全部只读执行，禁止 UPDATE/INSERT
+EXEC sp_help &#x27;dbo.t_bd_account&#x27;;
+EXEC sp_help &#x27;dbo.t_bd_accountgroup&#x27;;
+EXEC sp_help &#x27;dbo.t_bd_accountDimension&#x27;;
+EXEC sp_help &#x27;dbo.GlCashflow&#x27;;
 
-## 四、Codex 任务卡（一次只投喂这一张）
-
-```text
-任务：只读核查科目与核算维度表结构，产出字段差异表
+-- 科目表分布与余额方向统计（按真实字段核实后调整列名）
+SELECT faccttblid, fdc, COUNT(*) AS cnt
+FROM dbo.t_bd_account WITH (NOLOCK)
+GROUP BY faccttblid, fdc;</code></pre>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>核查维度</th><th>待填内容</th><th>责任人</th><th>截止</th></tr></thead><tbody><tr><td>科目表数量与启用范围</td><td>（按上表取数填写）</td><td>开发员 A + 财务</td><td>待填</td></tr><tr><td>辅助核算维度实际使用字段</td><td>（<code>sp_help</code> 后逐列登记）</td><td>开发员 A</td><td>待填</td></tr><tr><td>现金流量项目勾稽关系</td><td>（待财务确认）</td><td>财务</td><td>待填</td></tr><tr><td>存量科目多语言名称覆盖率</td><td>（按语种统计）</td><td>开发员 A + 翻译维护员</td><td>待填</td></tr></tbody></table></div>
+<h2>四、Codex 任务卡（一次只投喂这一张）</h2>
+<pre><code>任务：只读核查科目与核算维度表结构，产出字段差异表
 工程根：VoionFMS
 先读上下文：
 1. 业账一体化/需求分析产出/序05_A3/A3-01_科目与核算维度现状核查表.md

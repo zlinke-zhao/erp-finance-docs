@@ -34,24 +34,30 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_A2/A2-04_翻译维护与控件绑定方案.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A2-01_现有多语言机制复核报告.html">A2-01_现有多语言机制复核报告</a><a href="A2-02_多语言资源与术语库设计.html">A2-02_多语言资源与术语库设计</a><a href="A2-03_财务全链路语种取数规范.html">A2-03_财务全链路语种取数规范</a><a href="A2-04_翻译维护与控件绑定方案.html" class="cur">A2-04_翻译维护与控件绑定方案</a><a href="A2-05_M1_多语言验收清单.html">A2-05_M1_多语言验收清单</a></div><h1>A2-04 翻译维护与控件绑定方案</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ M0 已通过 · 序 1–7 已交付 · 下一步序 8–16（凭证引擎）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_开发员阅读指引.html">🧭 开发员阅读指引</a> <a href="业账一体化_开发员开发指引.html">🛠 开发员开发指引</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_参考资产改造对照台账.html">📋 改造对照台账</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序03_A2/A2-04_翻译维护与控件绑定方案.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A2-01_现有多语言机制复核报告.html">A2-01_现有多语言机制复核报告</a><a href="A2-02_多语言资源与术语库设计.html">A2-02_多语言资源与术语库设计</a><a href="A2-03_财务全链路语种取数规范.html">A2-03_财务全链路语种取数规范</a><a href="A2-04_翻译维护与控件绑定方案.html" class="cur">A2-04_翻译维护与控件绑定方案</a><a href="A2-05_M1_多语言验收清单.html">A2-05_M1_多语言验收清单</a></div><h1>A2-04 翻译维护与控件绑定方案</h1>
 <blockquote><p>对应清单：序 3 · A2 检查项 4 ｜ 产出：《翻译维护与控件绑定方案》</p><p>技术基线：ASP.NET Core 8 / C# / RESTful Web API + Vue 3 / TypeScript / Vite / Ant Design Vue / Pinia（Web B/S）+ 独立 <code>VoionFMS</code> 数据库（SQL Server 2008 R2+），ERP 数据按 A1-06 单向只读同步</p><p>前置：M0 门禁已通过（66 项代码复核台账为唯一基线、自然年、唯一主账簿且首期不启 IFRS 平行账簿、基线变更四步机制）</p><p>同源文档：A2-01 现有多语言机制复核报告 ｜ A2-02 多语言资源与术语库设计 ｜ A2-03 财务全链路语种取数规范 ｜ A2-04 翻译维护与控件绑定方案 ｜ A2-05 M1 多语言验收清单</p><p></p></blockquote>
 <hr>
 <h2>一、结论先行</h2>
 <p>建立<strong>翻译后台 + 财务审核 + 版本化发布 + 前后端绑定</strong>闭环：前端 <code>fi-web/src/locales/</code> 只管界面静态文案，财务业务术语统一由 <code>t_fi_mlRes</code> / <code>t_fi_fiTerm</code> 提供，经财务审核（<code>approvedBy</code>）后生效，避免开发员直接改库。</p>
 <h2>二、维护流程与权限</h2>
-<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>步骤</th><th>角色</th><th>动作</th><th>控制点</th></tr></thead><tbody><tr><td>1 录入</td><td>翻译维护员</td><td>在翻译后台批量导入/新增五语种词条</td><td>必填 <code>module</code>、<code>resKey</code>、<code>langCode</code>、<code>sourceText</code></td></tr><tr><td>2 审核</td><td>财务负责人</td><td>审核术语库 <code>t_fi_fiTerm</code>，填写 <code>approvedBy</code></td><td><code>isMachineTranslated=1</code> 禁止审核通过</td></tr><tr><td>3 发布</td><td>系统管理员</td><td>生效版本并刷新缓存</td><td>记录版本与变更单号（基线变更机制 v1.0）</td></tr><tr><td>4 绑定</td><td>开发员</td><td>控件通过统一的 <code>useFiI18n(module, key)</code> 或后端返回 <code>{text, langCode}</code> 绑定</td><td>禁止在组件里写死中文标签</td></tr></tbody></table></div>
+<div class="tablewrap"><table><colgroup><col style="width:56px"><col style="width:84px"><col style="width:230px"><col style="width:150px"></colgroup><thead><tr><th>步骤</th><th>角色</th><th>动作</th><th>控制点</th></tr></thead><tbody><tr><td>1 录入</td><td>翻译维护员</td><td>在翻译后台批量导入/新增五语种词条</td><td>必填 <code>module</code>、<code>resKey</code>、<code>langCode</code>、<code>sourceText</code></td></tr><tr><td>2 审核</td><td>财务负责人</td><td>审核术语库 <code>t_fi_fiTerm</code>，填写 <code>approvedBy</code></td><td><code>isMachineTranslated=1</code> 禁止审核通过</td></tr><tr><td>3 发布</td><td>系统管理员</td><td>生效版本并刷新缓存</td><td>记录版本与变更单号（基线变更机制 v1.0）</td></tr><tr><td>4 绑定</td><td>开发员</td><td>控件通过统一的 <code>useFiI18n(module, key)</code> 或后端返回 <code>{text, langCode}</code> 绑定</td><td>禁止在组件里写死中文标签</td></tr></tbody></table></div>
 <p><strong>权限码</strong>：<code>FI_ML_VIEW</code>（查看）、<code>FI_ML_EDIT</code>（录入/导入）、<code>FI_ML_APPROVE</code>（财务审核）、<code>FI_ML_PUBLISH</code>（发布/缓存刷新），接入 A1-04 权限扩展方案，不改写现有 ERP 权限内核。</p>
 <h2>三、前端绑定示例（Vue 3 + Ant Design Vue + Pinia）</h2>
-<p>``<code>ts // fi-web/src/composables/useFiI18n.ts export function useFiI18n(module: string) {   const lang = useLangStore();   const cache = reactive&lt;Record&lt;string, string&gt;&gt;({});   async function t(key: string, fallback = key): Promise&lt;string&gt; {     const k = </code>${lang.code}:${module}:${key}`;     if (cache[k]) return cache[k];     const text = await getRes({ module, key, langCode: lang.code });     return (cache[k] = text || fallback);   }   return { t }; }</p>
-<pre><code>
-- 表格列头、表单标签、按钮文案用 UI i18n；科目名、报表项目、单据类型、税务术语走 `useFiI18n`。
-- 导入导出支持 Excel/CSV 模板，导出列固定为 `module, resKey, fieldName, zh-CN, en-US, vi-VN, th-TH, fil-PH, status, approvedBy`。
-
-## 四、Codex 任务卡（一次只投喂这一张）
-
-```text
-任务：实现翻译维护后台页面与财务审核接口
+<pre><code>// fi-web/src/composables/useFiI18n.ts
+export function useFiI18n(module: string) {
+  const lang = useLangStore();
+  const cache = reactive&lt;Record&lt;string, string&gt;&gt;({});
+  async function t(key: string, fallback = key): Promise&lt;string&gt; {
+    const k = `${lang.code}:${module}:${key}`;
+    if (cache[k]) return cache[k];
+    const text = await getRes({ module, key, langCode: lang.code });
+    return (cache[k] = text || fallback);
+  }
+  return { t };
+}</code></pre>
+<ul><li>表格列头、表单标签、按钮文案用 UI i18n；科目名、报表项目、单据类型、税务术语走 <code>useFiI18n</code>。</li><li>导入导出支持 Excel/CSV 模板，导出列固定为 <code>module, resKey, fieldName, zh-CN, en-US, vi-VN, th-TH, fil-PH, status, approvedBy</code>。</li></ul>
+<h2>四、Codex 任务卡（一次只投喂这一张）</h2>
+<pre><code>任务：实现翻译维护后台页面与财务审核接口
 工程根：VoionFMS + fi-web
 先读上下文：
 1. 业账一体化/需求分析产出/序03_A2/A2-04_翻译维护与控件绑定方案.md
