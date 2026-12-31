@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERP 全模块关系总图 · 业账一体化当前推进</title>
+<style>
+:root{--bg:#f6f8fb;--ink:#1e293b;--muted:#64748b;--line:#dbe3ee;--blue:#2563eb;--green:#16a34a;--orange:#ea580c;--rose:#e11d48;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px;position:sticky;top:0;z-index:20}
+.htop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:20px;letter-spacing:.3px}
+h1 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+nav a{text-decoration:none;font-size:12px;color:#334155;border:1px solid var(--line);background:#f8fafc;padding:5px 10px;border-radius:7px;white-space:nowrap}
+nav a:hover{border-color:#93c5fd;background:#eff6ff;color:var(--blue)}
+nav a.hi{border-color:#fecdd3;background:#fff1f2;color:var(--rose);font-weight:600}
+.subbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.btn{border:1px solid var(--line);background:#fff;color:#334155;padding:5px 11px;border-radius:7px;cursor:pointer;font-size:12px;font-family:inherit}
+.btn:hover{border-color:#93c5fd;color:var(--blue);background:#eff6ff}
+.btn.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto}
+.lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sw{width:14px;height:10px;border-radius:5px;border:1px solid}
+.sw-exist{background:#dcfce7;border-color:#86efac}
+.sw-phase2{background:#ffedd5;border-color:#fdba74}
+.sw-scope{background:#dbeafe;border-color:#60a5fa}
+.sw-now{background:#ffe4e6;border-color:#e11d48}
+.sw-legacy{background:#f1f5f9;border-color:#94a3b8;border-style:dashed}
+.wrap{display:flex;gap:0;height:calc(100vh - 116px);min-height:620px}
+.stage{flex:1;overflow:auto;position:relative;background:
+  radial-gradient(circle at 1px 1px,#e2e8f0 1px,transparent 0);background-size:20px 20px,#f8fafc}
+#map{display:block;width:1720px;height:1030px}
+.g-box{fill:#f8fbff;stroke:#cbd8e8;stroke-width:1.5}
+.g-muted .g-box{fill:#fafafa;stroke:#e2e8f0;stroke-dasharray:5 4}
+.g-focus .g-box{fill:#f0fdf4;stroke:#86efac;stroke-width:2}
+.g-fi .g-box{fill:#f5f9ff;stroke:#2563eb;stroke-width:2.5}
+.g-edge .g-box{fill:#f8fafc;stroke:#cbd5e1;stroke-dasharray:6 4}
+.g-title{font-size:15px;font-weight:700;fill:#1e293b}
+.g-sub{font-size:11px;fill:#64748b}
+.g-fi .g-title{fill:#1d4ed8;font-size:17px}
+.g-fi .g-sub{fill:#2563eb}
+.sbox-now{fill:#fff1f2;stroke:#fb7185;stroke-width:2;stroke-dasharray:6 3}
+.sbox-sub{fill:#ffffff;stroke:#dbeafe;stroke-width:1.5}
+.sbox-t{font-size:12px;font-weight:700}
+.sbox-now-t{fill:#be123c}
+.sbox-sub-t{fill:#475569}
+.lk{fill:none;stroke-width:1.5;transition:opacity .2s}
+.lk-biz{stroke:#8bc98f}
+.lk-fi{stroke:#4f8ef7;stroke-width:2}
+.lk-dep{stroke:#93b4f5;stroke-dasharray:5 4}
+.lk-legacy{stroke:#94a3b8;stroke-dasharray:4 4}
+.hide-links .lk{display:none}
+.dim .lk{opacity:.12}
+.nd{cursor:pointer}
+.nd-bg{stroke-width:1.4;transition:all .16s}
+.nd-t{fill:#1e293b;font-weight:600;pointer-events:none}
+.nd-exist .nd-bg{fill:#dcfce7;stroke:#6ee7b7}
+.nd-phase2 .nd-bg{fill:#ffedd5;stroke:#fdba74}
+.nd-scope .nd-bg{fill:#dbeafe;stroke:#60a5fa}
+.nd-now .nd-bg{fill:#ffe4e6;stroke:#e11d48;stroke-width:2.2}
+.nd-legacy .nd-bg{fill:#f1f5f9;stroke:#94a3b8;stroke-dasharray:4 3}
+.nd:hover .nd-bg{filter:brightness(.96);stroke-width:2.4}
+.nd.sel .nd-bg{stroke:#0f172a;stroke-width:2.6}
+.nd-pulse{fill:none;stroke:#fb7185;stroke-width:1.4;opacity:.55;animation:pl 1.8s ease-in-out infinite}
+@keyframes pl{0%,100%{opacity:.65}50%{opacity:.12}}
+.nd-badge rect{fill:#e11d48}
+.nd-badge text{fill:#fff;font-size:9.5px;font-weight:700}
+.filter-dim{opacity:.16;pointer-events:none}
+#tip{position:fixed;display:none;background:#0f172a;color:#f8fafc;padding:8px 12px;border-radius:8px;font-size:12px;pointer-events:none;z-index:40;max-width:320px;box-shadow:0 8px 24px #0002}
+aside{width:360px;background:#fff;border-left:1px solid var(--line);overflow:auto;flex-shrink:0;padding:18px 20px}
+aside h2{font-size:16px;margin:0 0 4px}
+aside .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#eff6ff;color:#1d4ed8;margin:4px 6px 4px 0}
+.tag-now{background:#ffe4e6;color:#be123c}
+.tag-exist{background:#dcfce7;color:#15803d}
+.tag-phase2{background:#ffedd5;color:#c2410c}
+.tag-legacy{background:#f1f5f9;color:#475569}
+aside .meta{font-size:12px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:10px 0}
+aside .meta b{color:#0f172a}
+aside p{font-size:13px;line-height:1.75;margin:10px 0}
+aside .doc{display:block;padding:9px 11px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;text-decoration:none;border-radius:8px;font-size:12px;margin-top:8px;font-weight:600}
+aside .doc:hover{background:#dbeafe}
+aside .empty{color:var(--muted);font-size:13px;line-height:1.8}
+.prog{display:flex;align-items:center;gap:8px;font-size:12px}
+.pbar{width:180px;height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#e11d48);width:6.7%}
+@media(max-width:1100px){.stage{min-width:0}aside{display:none}}
+</style></head><body>
+<header>
+  <div class="htop">
+    <h1>ERP 全模块关系总图<small>业账一体化 · 替代金蝶 · 当前推进一目了然</small></h1>
+    <nav>
+      <a href="index.html" target="_blank">🏠 主页</a>
+      <a href="财务模块对标金蝶_项目管理甘特图.html" target="_blank">📊 开发顺序路线图</a>
+      <a href="业账一体化_开发需求分析勾选清单.html" target="_blank">☑ 交付验收清单</a>
+      <a href="业账一体化_需求分析文档索引.html" target="_blank">📚 文档索引</a>
+      <a href="业账一体化_开发需求分析工作计划.html" target="_blank">🗓 工作计划</a>
+      <a class="hi" href="A1-05_M0_门禁评审记录.html" target="_blank">★ M0 门禁签字</a>
+    </nav>
+  </div>
+  <div class="subbar">
+    <button class="btn on" data-f="all">全部模块</button>
+    <button class="btn" data-f="now">仅看当前正在做</button>
+    <button class="btn" data-f="scope">仅看本次建设范围</button>
+    <button class="btn" data-f="exist">仅看现有可复用</button>
+    <button class="btn" data-f="links">隐藏连线</button>
+    <span class="legend">
+      <span class="lg"><i class="sw sw-exist"></i>现有已实现</span>
+      <span class="lg"><i class="sw sw-phase2"></i>二期/未实现</span>
+      <span class="lg"><i class="sw sw-scope"></i>本次新建/完善</span>
+      <span class="lg"><i class="sw sw-now"></i>当前正在做</span>
+      <span class="lg"><i class="sw sw-legacy"></i>迁移后下线</span>
+    </span>
+    <span class="prog">进度 <span class="pbar"><i></i></span> 序 1–2 已交付 · 序 3–7 待启动 / 30</span>
+  </div>
+</header>
+<div class="wrap">
+<div class="stage" id="stage">
+<svg id="map" viewBox="0 0 1720 1030" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="ar-biz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8bc98f"/></marker>
+  <marker id="ar-fi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4f8ef7"/></marker>
+  <marker id="ar-dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#93b4f5"/></marker>
+  <marker id="ar-legacy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+</defs>
+
+<g class="g-normal"><rect class="g-box" x="30" y="92" width="430" height="206" rx="16"/><text class="g-title" x="48" y="119">公共支持与基础资料</text><text class="g-sub" x="195" y="119">信息管理 · 主数据</text></g>
+<g class="g-muted"><rect class="g-box" x="480" y="92" width="250" height="206" rx="16"/><text class="g-title" x="498" y="119">人事与行政（二期）</text><text class="g-sub" x="645" y="119">非本次范围</text></g>
+<g class="g-normal"><rect class="g-box" x="750" y="92" width="280" height="206" rx="16"/><text class="g-title" x="768" y="119">外部系统对接</text><text class="g-sub" x="870" y="119">OA / 微信 / MES</text></g>
+<g class="g-normal"><rect class="g-box" x="30" y="322" width="430" height="226" rx="16"/><text class="g-title" x="48" y="349">销售与估价（订单管理）</text><text class="g-sub" x="225" y="349">客户 → 报价 → 订单 → 出货</text></g>
+<g class="g-normal"><rect class="g-box" x="480" y="322" width="260" height="226" rx="16"/><text class="g-title" x="498" y="349">供应链管理</text><text class="g-sub" x="585" y="349">供应商 → 采购</text></g>
+<g class="g-focus"><rect class="g-box" x="760" y="322" width="270" height="226" rx="16"/><text class="g-title" x="778" y="349">费用支出主线</text><text class="g-sub" x="880" y="349">现有已闭环 · 本次完善</text></g>
+<g class="g-normal"><rect class="g-box" x="30" y="572" width="430" height="300" rx="16"/><text class="g-title" x="48" y="599">仓储物流</text><text class="g-sub" x="120" y="599">收料 → 入仓 → 出仓 → 退仓</text></g>
+<g class="g-normal"><rect class="g-box" x="480" y="572" width="300" height="300" rx="16"/><text class="g-title" x="498" y="599">生产制造与成本归集</text><text class="g-sub" x="645" y="599">业务数据在此</text></g>
+<g class="g-normal"><rect class="g-box" x="800" y="572" width="230" height="300" rx="16"/><text class="g-title" x="818" y="599">质量管理</text><text class="g-sub" x="890" y="599">检验与判定</text></g>
+<g class="g-fi"><rect class="g-box" x="1060" y="92" width="650" height="780" rx="16"/><text class="g-title" x="1078" y="119">财务管理 · 业账一体化核心</text><text class="g-sub" x="1286" y="119">替代金蝶 · 仿金蝶自建 · 本次建设范围</text></g>
+<g class="g-edge"><rect class="g-box" x="30" y="896" width="1680" height="108" rx="16"/><text class="g-title" x="48" y="923">集成边界与切换</text><text class="g-sub" x="165" y="923">外部承接全部收口，切换后下线</text></g>
+<g><rect class="sbox-now" x="1080" y="168" width="610" height="190" rx="12"/><text class="sbox-t sbox-now-t" x="1094" y="189">★ 当前正在做：M0 基线冻结 → 序 3–7 地基建设</text></g>
+<g><rect class="sbox-sub" x="1080" y="386" width="610" height="282" rx="12"/><text class="sbox-t sbox-sub-t" x="1094" y="407">序 8–24 · 凭证引擎与业财闭环 / 成本资产 / 法定报表</text></g>
+<g><rect class="sbox-sub" x="1080" y="680" width="610" height="168" rx="12"/><text class="sbox-t sbox-sub-t" x="1094" y="701">序 25–30 · 收口、月结与金蝶替代切换</text></g>
+<g id="links">
+<path class="lk lk-biz" d="M 102.0,170.0 L 206,350 L 160.0,431.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 156.0,153.0 L 320,350 L 470,350 L 470.0,500.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-dep" d="M 156.0,201.0 L 300,350 L 720,350 L 774.0,383.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-biz" d="M 824.0,218.0 L 720,160 L 720,382 L 774.0,383.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 949.0,218.0 L 920,300 L 920,610 L 622.0,633.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-dep" d="M 356.0,249.0 L 1050,249 L 1478.0,235.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-dep" d="M 234.0,249.0 L 1040,249 L 1094.0,235.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-dep" d="M 448.0,249.0 L 1040,300 L 1040.0,256.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-biz" d="M 98.0,400.0 L 98.0,458.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 148.0,479.0 L 160.0,479.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 280.0,479.0 L 292.0,479.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 440.0,479.0 L 440,480 L 1040,480 L 1040,493 L 1094.0,493.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 498.0,527.0 L 600,560 L 98,560 L 98,616 L 152.0,633.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 554.0,496.0 L 554.0,506.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 148.0,633.0 L 148,596 L 148,728 L 818,728 L 814.0,729.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 915.0,746.0 L 915.0,756.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 818.0,777.0 L 915,792 L 915,596 L 214,596 L 214,616 L 268.0,633.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-legacy" d="M 818.0,777.0 L 1045,792 L 1045,594 L 330,594 L 330,616 L 384.0,633.0" marker-end="url(#ar-legacy)"/>
+<path class="lk lk-biz" d="M 164.0,729.0 L 214,740 L 152.0,729.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 148.0,729.0 L 440,729 L 498,729 L 498.0,702.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 618.0,633.0 L 494.0,681.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-dep" d="M 760.0,729.0 L 780,729 L 1040,729 L 1040,543 L 1094.0,543.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-biz" d="M 760.0,681.0 L 780,681 L 1040,681 L 1040,493 L 1482,493 L 1478.0,493.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 380.0,729.0 L 330,750 L 430,750 L 430,633 L 498,633 L 494.0,633.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 834.0,400.0 L 834.0,410.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-biz" d="M 834.0,448.0 L 834.0,458.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-dep" d="M 890.0,479.0 L 834,496 L 834,510 L 774.0,527.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-biz" d="M 890.0,479.0 L 890,480 L 1040,480 L 1040,493 L 1286.0,493.0" marker-end="url(#ar-biz)"/>
+<path class="lk lk-dep" d="M 1010.0,527.0 L 1040,530 L 1040,443 L 1286.0,443.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-dep" d="M 1189.0,252.0 L 1189.0,270.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-dep" d="M 1482.0,235.0 L 1284.0,291.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-dep" d="M 1280.0,291.0 L 1286.0,291.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-dep" d="M 1472.0,291.0 L 1478.0,291.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-dep" d="M 1482.0,291.0 L 1576,310 L 1576,410 L 1189,410 L 1189,426 L 1284.0,443.0" marker-end="url(#ar-dep)"/>
+<path class="lk lk-fi" d="M 1280.0,443.0 L 1286.0,443.0" marker-end="url(#ar-fi)"/>
+<path class="lk lk-fi" d="M 1290.0,443.0 L 1480,460 L 1480,570 L 1279,570 L 1279,576 L 1279.0,614.0" marker-end="url(#ar-fi)"/>
+<path class="lk lk-fi" d="M 1280.0,593.0 L 1450,593 L 1576,593 L 1576,576 L 1478.0,593.0" marker-end="url(#ar-fi)"/>
+<path class="lk lk-fi" d="M 1482.0,593.0 L 1576,610 L 1576,690 L 1189,690 L 1189,724 L 1284.0,741.0" marker-end="url(#ar-fi)"/>
+<path class="lk lk-fi" d="M 1280.0,741.0 L 1286.0,741.0" marker-end="url(#ar-fi)"/>
+<path class="lk lk-fi" d="M 1472.0,741.0 L 1478.0,741.0" marker-end="url(#ar-fi)"/>
+<path class="lk lk-fi" d="M 1482.0,741.0 L 1576,741 L 1576,790 L 1384,790 L 1384,774 L 1674.0,791.0" marker-end="url(#ar-fi)"/>
+<path class="lk lk-legacy" d="M 298.0,947.0 L 173,900 L 173,878 L 1710,878 L 1710,790 L 1670,790 L 1094.0,791.0" marker-end="url(#ar-legacy)"/>
+</g>
+<g class="nd nd-exist" data-id="m-info" transform="translate(48,136)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="108" height="34" rx="17"/>
+<text class="nd-t" x="54.0" y="21.5" font-size="13" text-anchor="middle">物料信息</text>
+</g>
+<g class="nd nd-exist" data-id="m-route" transform="translate(164,136)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="128" height="34" rx="17"/>
+<text class="nd-t" x="64.0" y="21.5" font-size="13" text-anchor="middle">机器/工序设定</text>
+</g>
+<g class="nd nd-exist" data-id="m-price" transform="translate(300,136)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="140" height="34" rx="17"/>
+<text class="nd-t" x="70.0" y="21.5" font-size="13" text-anchor="middle">物料价格设定</text>
+</g>
+<g class="nd nd-exist" data-id="m-role" transform="translate(48,184)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="108" height="34" rx="17"/>
+<text class="nd-t" x="54.0" y="21.5" font-size="13" text-anchor="middle">角色设定</text>
+</g>
+<g class="nd nd-exist" data-id="m-custp" transform="translate(164,184)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="128" height="34" rx="17"/>
+<text class="nd-t" x="64.0" y="21.5" font-size="13" text-anchor="middle">客户产品信息</text>
+</g>
+<g class="nd nd-now" data-id="m-found" transform="translate(48,232)" role="button" tabindex="0">
+<rect class="nd-pulse" x="-3" y="-3" width="192" height="40" rx="19"/>
+<rect class="nd-bg" x="0" y="0" width="186" height="34" rx="17"/>
+<text class="nd-t" x="93.0" y="21.5" font-size="12" text-anchor="middle">组织·账簿·日历·汇率</text>
+<g class="nd-badge" transform="translate(152,-9)"><rect width="30" height="16" rx="8"/><text x="15.0" y="11.5" text-anchor="middle">当前</text></g>
+</g>
+<g class="nd nd-now" data-id="m-ml" transform="translate(244,232)" role="button" tabindex="0">
+<rect class="nd-pulse" x="-3" y="-3" width="118" height="40" rx="19"/>
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">多语言底座</text>
+<g class="nd-badge" transform="translate(78,-9)"><rect width="30" height="16" rx="8"/><text x="15.0" y="11.5" text-anchor="middle">当前</text></g>
+</g>
+<g class="nd nd-scope" data-id="m-right" transform="translate(364,232)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="84" height="34" rx="17"/>
+<text class="nd-t" x="42.0" y="21.5" font-size="13" text-anchor="middle">权限与编码规则</text>
+</g>
+<g class="nd nd-phase2" data-id="hr-1" transform="translate(498,136)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">人事管理</text>
+</g>
+<g class="nd nd-phase2" data-id="hr-2" transform="translate(608,136)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">考勤</text>
+</g>
+<g class="nd nd-phase2" data-id="hr-3" transform="translate(498,184)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">绩效管理</text>
+</g>
+<g class="nd nd-phase2" data-id="hr-4" transform="translate(608,184)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">薪资</text>
+</g>
+<g class="nd nd-phase2" data-id="hr-5" transform="translate(498,232)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">劳动关系</text>
+</g>
+<g class="nd nd-phase2" data-id="hr-6" transform="translate(608,232)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">培训</text>
+</g>
+<g class="nd nd-exist" data-id="ext-oa" transform="translate(768,136)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">OA 工作流</text>
+</g>
+<g class="nd nd-exist" data-id="ext-wx" transform="translate(888,136)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="122" height="34" rx="17"/>
+<text class="nd-t" x="61.0" y="21.5" font-size="13" text-anchor="middle">微信</text>
+</g>
+<g class="nd nd-exist" data-id="ext-flow" transform="translate(768,184)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">流程接入 ERP</text>
+</g>
+<g class="nd nd-exist" data-id="ext-mes" transform="translate(888,184)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="122" height="34" rx="17"/>
+<text class="nd-t" x="61.0" y="21.5" font-size="13" text-anchor="middle">MES 自动采集</text>
+</g>
+<g class="nd nd-exist" data-id="ext-hand" transform="translate(768,232)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">手持机入数</text>
+</g>
+<g class="nd nd-exist" data-id="s-cust" transform="translate(48,366)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">客户处理</text>
+</g>
+<g class="nd nd-exist" data-id="s-audit" transform="translate(48,414)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">客户审查</text>
+</g>
+<g class="nd nd-phase2" data-id="s-estreq" transform="translate(164,366)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">估价请求</text>
+</g>
+<g class="nd nd-phase2" data-id="s-est" transform="translate(164,414)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">估价处理</text>
+</g>
+<g class="nd nd-phase2" data-id="s-quote" transform="translate(280,366)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">报价处理</text>
+</g>
+<g class="nd nd-exist" data-id="s-price" transform="translate(280,414)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">价格资料</text>
+</g>
+<g class="nd nd-exist" data-id="s-order" transform="translate(48,462)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">订单处理</text>
+</g>
+<g class="nd nd-exist" data-id="s-ship" transform="translate(164,462)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="116" height="34" rx="17"/>
+<text class="nd-t" x="58.0" y="21.5" font-size="13" text-anchor="middle">出货通知单</text>
+</g>
+<g class="nd nd-exist" data-id="s-ar" transform="translate(296,462)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="144" height="34" rx="17"/>
+<text class="nd-t" x="72.0" y="21.5" font-size="13" text-anchor="middle">应收单 / 收款单</text>
+</g>
+<g class="nd nd-exist" data-id="p-inq" transform="translate(498,366)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">内部价格咨询</text>
+</g>
+<g class="nd nd-exist" data-id="p-pre" transform="translate(618,366)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="102" height="34" rx="17"/>
+<text class="nd-t" x="51.0" y="21.5" font-size="13" text-anchor="middle">预备供应商</text>
+</g>
+<g class="nd nd-exist" data-id="p-dev" transform="translate(498,414)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">物料开发</text>
+</g>
+<g class="nd nd-exist" data-id="p-sel" transform="translate(618,414)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="102" height="34" rx="17"/>
+<text class="nd-t" x="51.0" y="21.5" font-size="13" text-anchor="middle">供应商筛选</text>
+</g>
+<g class="nd nd-exist" data-id="p-hand" transform="translate(618,462)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="102" height="34" rx="17"/>
+<text class="nd-t" x="51.0" y="21.5" font-size="13" text-anchor="middle">供应商处理</text>
+</g>
+<g class="nd nd-exist" data-id="p-set" transform="translate(498,462)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">价格设定</text>
+</g>
+<g class="nd nd-exist" data-id="p-po" transform="translate(498,510)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">采购处理</text>
+</g>
+<g class="nd nd-exist" data-id="e-cost" transform="translate(778,366)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">费用支出</text>
+</g>
+<g class="nd nd-exist" data-id="e-vap" transform="translate(778,414)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">付款申请单 VAP</text>
+</g>
+<g class="nd nd-exist" data-id="e-slip" transform="translate(778,462)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="112" height="34" rx="17"/>
+<text class="nd-t" x="56.0" y="21.5" font-size="13" text-anchor="middle">付款单草稿</text>
+</g>
+<g class="nd nd-scope" data-id="e-enh" transform="translate(778,510)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="232" height="34" rx="17"/>
+<text class="nd-t" x="116.0" y="21.5" font-size="13" text-anchor="middle">数电票·预算·分摊</text>
+</g>
+<g class="nd nd-exist" data-id="w-recv" transform="translate(48,616)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">收货处理</text>
+</g>
+<g class="nd nd-exist" data-id="w-auto" transform="translate(164,616)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">自动入仓</text>
+</g>
+<g class="nd nd-exist" data-id="w-ret" transform="translate(280,616)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">退货处理</text>
+</g>
+<g class="nd nd-exist" data-id="w-count" transform="translate(48,664)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">盘点处理</text>
+</g>
+<g class="nd nd-exist" data-id="w-adj" transform="translate(164,664)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">库存调整</text>
+</g>
+<g class="nd nd-exist" data-id="w-trans" transform="translate(280,664)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">物料转仓</text>
+</g>
+<g class="nd nd-exist" data-id="w-out" transform="translate(48,712)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">物料出仓</text>
+</g>
+<g class="nd nd-exist" data-id="w-issue" transform="translate(164,712)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">领料申请</text>
+</g>
+<g class="nd nd-exist" data-id="w-fg" transform="translate(280,712)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">成品转仓</text>
+</g>
+<g class="nd nd-exist" data-id="w-note" transform="translate(48,760)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">送货回单</text>
+</g>
+<g class="nd nd-exist" data-id="w-back" transform="translate(164,760)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="100" height="34" rx="17"/>
+<text class="nd-t" x="50.0" y="21.5" font-size="13" text-anchor="middle">物料退仓</text>
+</g>
+<g class="nd nd-exist" data-id="c-wo" transform="translate(498,616)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="120" height="34" rx="17"/>
+<text class="nd-t" x="60.0" y="21.5" font-size="13" text-anchor="middle">生产工单</text>
+</g>
+<g class="nd nd-exist" data-id="c-act" transform="translate(498,664)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="262" height="34" rx="17"/>
+<text class="nd-t" x="131.0" y="21.5" font-size="13" text-anchor="middle">工单实际成本归集</text>
+</g>
+<g class="nd nd-exist" data-id="c-dep" transform="translate(498,712)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="262" height="34" rx="17"/>
+<text class="nd-t" x="131.0" y="21.5" font-size="13" text-anchor="middle">设备折旧入生产成本</text>
+</g>
+<g class="nd nd-phase2" data-id="c-jenk" transform="translate(498,760)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="120" height="34" rx="17"/>
+<text class="nd-t" x="60.0" y="21.5" font-size="12" text-anchor="middle">Jenkins 成本任务</text>
+</g>
+<g class="nd nd-phase2" data-id="c-wms" transform="translate(626,760)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="134" height="34" rx="17"/>
+<text class="nd-t" x="67.0" y="21.5" font-size="12" text-anchor="middle">IMS.WIP 立库</text>
+</g>
+<g class="nd nd-exist" data-id="q-std" transform="translate(818,616)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="194" height="34" rx="17"/>
+<text class="nd-t" x="97.0" y="21.5" font-size="13" text-anchor="middle">安全标准设定</text>
+</g>
+<g class="nd nd-exist" data-id="q-test" transform="translate(818,664)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="194" height="34" rx="17"/>
+<text class="nd-t" x="97.0" y="21.5" font-size="13" text-anchor="middle">安全测试</text>
+</g>
+<g class="nd nd-exist" data-id="q-iqc" transform="translate(818,712)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="194" height="34" rx="17"/>
+<text class="nd-t" x="97.0" y="21.5" font-size="13" text-anchor="middle">IQC 验货</text>
+</g>
+<g class="nd nd-exist" data-id="q-pass" transform="translate(818,760)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="194" height="34" rx="17"/>
+<text class="nd-t" x="97.0" y="21.5" font-size="13" text-anchor="middle">通过验货</text>
+</g>
+<g class="nd nd-now" data-id="f-a1" transform="translate(1098,218)" role="button" tabindex="0">
+<rect class="nd-pulse" x="-3" y="-3" width="188" height="40" rx="19"/>
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="13" text-anchor="middle">公共支持底座 A1</text>
+<g class="nd-badge" transform="translate(148,-9)"><rect width="30" height="16" rx="8"/><text x="15.0" y="11.5" text-anchor="middle">当前</text></g>
+</g>
+<g class="nd nd-now" data-id="f-b1" transform="translate(1290,218)" role="button" tabindex="0">
+<rect class="nd-pulse" x="-3" y="-3" width="188" height="40" rx="19"/>
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="12" text-anchor="middle">期初盘点台账 B1/C1</text>
+<g class="nd-badge" transform="translate(148,-9)"><rect width="30" height="16" rx="8"/><text x="15.0" y="11.5" text-anchor="middle">当前</text></g>
+</g>
+<g class="nd nd-now" data-id="f-a2" transform="translate(1482,218)" role="button" tabindex="0">
+<rect class="nd-pulse" x="-3" y="-3" width="194" height="40" rx="19"/>
+<rect class="nd-bg" x="0" y="0" width="188" height="34" rx="17"/>
+<text class="nd-t" x="94.0" y="21.5" font-size="13" text-anchor="middle">多语言国际化底座</text>
+<g class="nd-badge" transform="translate(154,-9)"><rect width="30" height="16" rx="8"/><text x="15.0" y="11.5" text-anchor="middle">当前</text></g>
+</g>
+<g class="nd nd-now" data-id="f-a3" transform="translate(1098,274)" role="button" tabindex="0">
+<rect class="nd-pulse" x="-3" y="-3" width="188" height="40" rx="19"/>
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="13" text-anchor="middle">会计科目设定</text>
+<g class="nd-badge" transform="translate(148,-9)"><rect width="30" height="16" rx="8"/><text x="15.0" y="11.5" text-anchor="middle">当前</text></g>
+</g>
+<g class="nd nd-now" data-id="f-ifrs" transform="translate(1290,274)" role="button" tabindex="0">
+<rect class="nd-pulse" x="-3" y="-3" width="188" height="40" rx="19"/>
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="12" text-anchor="middle">CAS/IFRS 准则映射</text>
+<g class="nd-badge" transform="translate(148,-9)"><rect width="30" height="16" rx="8"/><text x="15.0" y="11.5" text-anchor="middle">当前</text></g>
+</g>
+<g class="nd nd-now" data-id="f-open" transform="translate(1482,274)" role="button" tabindex="0">
+<rect class="nd-pulse" x="-3" y="-3" width="194" height="40" rx="19"/>
+<rect class="nd-bg" x="0" y="0" width="188" height="34" rx="17"/>
+<text class="nd-t" x="94.0" y="21.5" font-size="13" text-anchor="middle">期初试算平衡</text>
+<g class="nd-badge" transform="translate(154,-9)"><rect width="30" height="16" rx="8"/><text x="15.0" y="11.5" text-anchor="middle">当前</text></g>
+</g>
+<g class="nd nd-scope" data-id="f-vch" transform="translate(1098,426)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="13" text-anchor="middle">凭证主表与凭证管理</text>
+</g>
+<g class="nd nd-scope" data-id="f-tpl" transform="translate(1290,426)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="380" height="34" rx="17"/>
+<text class="nd-t" x="190.0" y="21.5" font-size="12" text-anchor="middle">凭证模板引擎（智能会计平台）</text>
+</g>
+<g class="nd nd-scope" data-id="f-ar" transform="translate(1098,476)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="12" text-anchor="middle">应收核销 / 账龄坏账</text>
+</g>
+<g class="nd nd-scope" data-id="f-ap" transform="translate(1290,476)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="12" text-anchor="middle">应付三单匹配 / 暂估冲回</text>
+</g>
+<g class="nd nd-scope" data-id="f-cost" transform="translate(1482,476)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="188" height="34" rx="17"/>
+<text class="nd-t" x="94.0" y="21.5" font-size="13" text-anchor="middle">存货与产品成本核算</text>
+</g>
+<g class="nd nd-scope" data-id="f-fa" transform="translate(1098,526)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="12" text-anchor="middle">固定资产卡片与折旧凭证</text>
+</g>
+<g class="nd nd-scope" data-id="f-cash" transform="translate(1290,526)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="12" text-anchor="middle">出纳现金银行 / 资金</text>
+</g>
+<g class="nd nd-scope" data-id="f-tax" transform="translate(1482,526)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="188" height="34" rx="17"/>
+<text class="nd-t" x="94.0" y="21.5" font-size="12" text-anchor="middle">税务主数据 / 申报</text>
+</g>
+<g class="nd nd-scope" data-id="f-book" transform="translate(1098,576)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="12" text-anchor="middle">总账 / 明细账 / 余额表</text>
+</g>
+<g class="nd nd-scope" data-id="f-bud" transform="translate(1290,576)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="13" text-anchor="middle">全面预算与利润中心</text>
+</g>
+<g class="nd nd-scope" data-id="f-rpt" transform="translate(1482,576)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="188" height="34" rx="17"/>
+<text class="nd-t" x="94.0" y="21.5" font-size="12" text-anchor="middle">CAS / IFRS 法定报表</text>
+</g>
+<g class="nd nd-scope" data-id="f-vn" transform="translate(1098,626)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="572" height="34" rx="17"/>
+<text class="nd-t" x="286.0" y="21.5" font-size="12" text-anchor="middle">VNVO / THVO / FLVO 本地化包</text>
+</g>
+<g class="nd nd-scope" data-id="f-cons" transform="translate(1098,724)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="13" text-anchor="middle">内部抵销与合并报表</text>
+</g>
+<g class="nd nd-scope" data-id="f-close" transform="translate(1290,724)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="182" height="34" rx="17"/>
+<text class="nd-t" x="91.0" y="21.5" font-size="13" text-anchor="middle">一键月结编排器</text>
+</g>
+<g class="nd nd-scope" data-id="f-trace" transform="translate(1482,724)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="188" height="34" rx="17"/>
+<text class="nd-t" x="94.0" y="21.5" font-size="12" text-anchor="middle">全链路追溯与业财对账</text>
+</g>
+<g class="nd nd-scope" data-id="f-cut" transform="translate(1098,774)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="572" height="34" rx="17"/>
+<text class="nd-t" x="286.0" y="21.5" font-size="13" text-anchor="middle">金蝶替代切换与验收</text>
+</g>
+<g class="nd nd-legacy" data-id="e-kd" transform="translate(48,930)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="250" height="34" rx="17"/>
+<text class="nd-t" x="125.0" y="21.5" font-size="12" text-anchor="middle">金蝶 K3Cloud 对接层</text>
+</g>
+<g class="nd nd-exist" data-id="e-report" transform="translate(318,930)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="230" height="34" rx="17"/>
+<text class="nd-t" x="115.0" y="21.5" font-size="12" text-anchor="middle">帆软报表（分析展示层）</text>
+</g>
+<g class="nd nd-scope" data-id="e-flow" transform="translate(568,930)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="420" height="34" rx="17"/>
+<text class="nd-t" x="210.0" y="21.5" font-size="12" text-anchor="middle">业务单据流 → 凭证模板引擎 → 总账 → 法定报表</text>
+</g>
+<g class="nd nd-legacy" data-id="e-king" transform="translate(1008,930)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="340" height="34" rx="17"/>
+<text class="nd-t" x="170.0" y="21.5" font-size="12" text-anchor="middle">Kingdee / ErExpReimbursementConvertTo</text>
+</g>
+<g class="nd nd-scope" data-id="e-page" transform="translate(1368,930)" role="button" tabindex="0">
+<rect class="nd-bg" x="0" y="0" width="320" height="34" rx="17"/>
+<text class="nd-t" x="160.0" y="21.5" font-size="12" text-anchor="middle">GitHub Pages · 需求分析交付验收清单</text>
+</g>
+</svg></div>
+<aside id="panel">
+  <h2 id="p-title">点击任一模块查看细节</h2>
+  <div id="p-tags"></div>
+  <div class="meta" id="p-meta"><b>当前位置：</b>M0 基线冻结已完成需求分析产出，准备签字；下一步启动序 3–7（多语言底座 + 会计科目设定 + CAS/IFRS 映射 + 期初试算平衡）。</div>
+  <div id="p-body"><p class="empty">
+    本图按现有 ERP 业务全貌绘制：<br><br>
+    · <b>绿色</b>为现有 ERP 已实现并可复用的业务模块；<br>
+    · <b>橙色</b>为二期或仅外壳/语义陷阱模块；<br>
+    · <b>蓝色</b>为本次「业账一体化 · 替代金蝶」新建或完善范围；<br>
+    · <b>玫红脉冲 + 当前角标</b>为当前正在推进的部分。<br><br>
+    左侧是业务发生与单据流转，右侧是财务收口：所有业务单据经<b>凭证模板引擎</b>统一生成凭证，总账收口，支撑 CAS / IFRS / 本地三套报表与一键月结。<br><br>
+    点击任意胶囊节点，可查看代码复核结论、顺序位、关联任务与已交付文档直链。
+  </p></div>
+</aside></div>
+<div id="tip"></div>
+<script>
+const D = {"m-info": {"label": "物料信息", "group": "公共支持与基础资料", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "基础资料完整，可复用；需补多语言描述字段。", "ref": "A1-03"}, "m-route": {"label": "机器/工序设定", "group": "公共支持与基础资料", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "工艺路线与工序设定，生产主数据。", "ref": ""}, "m-price": {"label": "物料价格设定", "group": "公共支持与基础资料", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "InvtPriceSet 计价成熟，财务核算口径需映射。", "ref": ""}, "m-role": {"label": "角色设定", "group": "公共支持与基础资料", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "RoleRight/RoleRightNew 权限基础，不改写内核。", "ref": "A1-04"}, "m-custp": {"label": "客户产品信息", "group": "公共支持与基础资料", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "客户与产品对应资料。", "ref": ""}, "m-found": {"label": "组织·账簿·日历·汇率", "group": "公共支持与基础资料", "status": "now", "tag": "当前 · 已交付文档", "task": "A1", "slot": "序 1–2", "note": "公共支持底座。已产出 A1-01~A1-05 共 5 份需求分析文档，含 7 张新表 DDL、t_bd_accountBook 实体类与 IFiFoundationService 接口签名，可直接交给 Codex + VS2022 开工。", "ref": "A1-03"}, "m-ml": {"label": "多语言底座", "group": "公共支持与基础资料", "status": "now", "tag": "当前 · 下一步", "task": "A2", "slot": "序 3–4", "note": "复用 f_ml_get_language_res / sys_dict_multi / @languageCode，扩展 zh-CN / en-US / vi-VN / th-TH / fil-PH 五语种与财务术语库；必须在科目与凭证建模前定。", "ref": "A2-01"}, "m-right": {"label": "权限与编码规则", "group": "公共支持与基础资料", "status": "scope", "tag": "本次扩展", "task": "A1", "slot": "序 1–2", "note": "在现有权限内核上扩展凭证级权限与财务编码规则，不改写现有 RoleRight 内核。", "ref": "A1-04"}, "hr-1": {"label": "人事管理", "group": "人事与行政（二期）", "status": "phase2", "tag": "二期", "task": "", "slot": "", "note": "人事系统二期，不在本次业账一体化范围。", "ref": ""}, "hr-2": {"label": "考勤", "group": "人事与行政（二期）", "status": "phase2", "tag": "二期", "task": "", "slot": "", "note": "考勤，非本次范围；薪资核算口径后续与成本归集衔接。", "ref": ""}, "hr-3": {"label": "绩效管理", "group": "人事与行政（二期）", "status": "phase2", "tag": "二期", "task": "", "slot": "", "note": "非本次范围。", "ref": ""}, "hr-4": {"label": "薪资", "group": "人事与行政（二期）", "status": "phase2", "tag": "二期", "task": "", "slot": "", "note": "非本次范围。", "ref": ""}, "hr-5": {"label": "劳动关系", "group": "人事与行政（二期）", "status": "phase2", "tag": "二期", "task": "", "slot": "", "note": "非本次范围。", "ref": ""}, "hr-6": {"label": "培训", "group": "人事与行政（二期）", "status": "phase2", "tag": "二期", "task": "", "slot": "", "note": "非本次范围。", "ref": ""}, "ext-oa": {"label": "OA 工作流", "group": "外部系统对接", "status": "exist", "tag": "已有对接", "task": "", "slot": "", "note": "费用支出 OA 批核后自动下推付款申请单。", "ref": ""}, "ext-wx": {"label": "微信", "group": "外部系统对接", "status": "exist", "tag": "已有对接", "task": "", "slot": "", "note": "消息与审批入口。", "ref": ""}, "ext-flow": {"label": "流程接入 ERP", "group": "外部系统对接", "status": "exist", "tag": "已有对接", "task": "", "slot": "", "note": "流程 202 对应付款申请单（VAP）下推。", "ref": ""}, "ext-mes": {"label": "MES 自动采集", "group": "外部系统对接", "status": "exist", "tag": "已有对接", "task": "", "slot": "", "note": "生产现场数据自动采集。", "ref": ""}, "ext-hand": {"label": "手持机入数", "group": "外部系统对接", "status": "exist", "tag": "已有对接", "task": "", "slot": "", "note": "仓储/生产终端数据采集。", "ref": ""}, "s-cust": {"label": "客户处理", "group": "销售与估价（订单管理）", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "客户主数据，B2 任务统一客商资料并补多语言名称。", "ref": "B2-01"}, "s-audit": {"label": "客户审查", "group": "销售与估价（订单管理）", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "客户审核流程。", "ref": ""}, "s-estreq": {"label": "估价请求", "group": "销售与估价（订单管理）", "status": "phase2", "tag": "二期", "task": "", "slot": "", "note": "估价处理（二期），非本次财务建设范围。", "ref": ""}, "s-est": {"label": "估价处理", "group": "销售与估价（订单管理）", "status": "phase2", "tag": "二期", "task": "", "slot": "", "note": "估价处理（二期）。", "ref": ""}, "s-quote": {"label": "报价处理", "group": "销售与估价（订单管理）", "status": "phase2", "tag": "二期", "task": "", "slot": "", "note": "报价处理（二期）。", "ref": ""}, "s-price": {"label": "价格资料", "group": "销售与估价（订单管理）", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "销售价格资料。", "ref": ""}, "s-order": {"label": "订单处理", "group": "销售与估价（订单管理）", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "销售订单，后续需通过凭证模板引擎自动制单。", "ref": ""}, "s-ship": {"label": "出货通知单", "group": "销售与估价（订单管理）", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "出货通知，衔接应收单与出仓。", "ref": ""}, "s-ar": {"label": "应收单 / 收款单", "group": "销售与估价（订单管理）", "status": "exist", "tag": "已有业务单据", "task": "B5/B6", "slot": "序 11–14", "note": "AccountReceivableService / OutReceiptService 已有业务闭环；缺财务核销引擎、预收冲应收与坏账计提。", "ref": ""}, "p-inq": {"label": "内部价格咨询", "group": "供应链管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "供应链价格咨询。", "ref": ""}, "p-pre": {"label": "预备供应商", "group": "供应链管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "供应商准入前置。", "ref": ""}, "p-dev": {"label": "物料开发", "group": "供应链管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "物料开发与供应商筛选联动。", "ref": ""}, "p-sel": {"label": "供应商筛选", "group": "供应链管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "供应商评估筛选。", "ref": ""}, "p-hand": {"label": "供应商处理", "group": "供应链管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "Suppliers / SuppliersNew 新旧并存，B2 需定主线。", "ref": "B1-03"}, "p-set": {"label": "价格设定", "group": "供应链管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "采购价格设定。", "ref": ""}, "p-po": {"label": "采购处理", "group": "供应链管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "采购订单，三单匹配起点。", "ref": ""}, "e-cost": {"label": "费用支出", "group": "费用支出主线", "status": "exist", "tag": "已有 · 主线起点", "task": "B4", "slot": "序 8–10", "note": "CostExpenditureServices.cs 已实现 OA 批核后自动下推。", "ref": ""}, "e-vap": {"label": "付款申请单 VAP", "group": "费用支出主线", "status": "exist", "tag": "已有 · 流程202", "task": "B4", "slot": "", "note": "自动下推付款申请单，幂等校验 + CostPaymentRequestLog 下推日志。", "ref": ""}, "e-slip": {"label": "付款单草稿", "group": "费用支出主线", "status": "exist", "tag": "已有 · BatchGenerate", "task": "B4", "slot": "", "note": "PaymentSlip.BatchGeneratePaymentSlip 生成；THVO 走 AP 发票池特例，须配置化保留。", "ref": ""}, "e-enh": {"label": "数电票·预算·分摊", "group": "费用支出主线", "status": "scope", "tag": "本次完善", "task": "B4/B12", "slot": "序 8–10 / 25–28", "note": "沿用费用支出主线，补数电票 OCR/验真、预算事前校验、费用分摊、多语言单据打印与自动制单；不另起报销系统，不采用金蝶费用报销流程。", "ref": ""}, "w-recv": {"label": "收货处理", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "采购收货，衔接 IQC 验货与自动入仓。", "ref": ""}, "w-auto": {"label": "自动入仓", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "验货通过后自动入仓。", "ref": ""}, "w-ret": {"label": "退货处理", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "红字退货，冲减应付/库存。", "ref": ""}, "w-count": {"label": "盘点处理", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "C9", "slot": "", "note": "库存盘点，盘盈盘亏财务凭证需补。", "ref": ""}, "w-adj": {"label": "库存调整", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "C9", "slot": "", "note": "库存调整，需禁止手工调平负库存。", "ref": ""}, "w-trans": {"label": "物料转仓", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "组织/仓库间转仓。", "ref": ""}, "w-out": {"label": "物料出仓", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "StoreOut 业务与销售报价计价成熟。", "ref": ""}, "w-issue": {"label": "领料申请", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "生产领料起点。", "ref": ""}, "w-fg": {"label": "成品转仓", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "完工入库。", "ref": ""}, "w-note": {"label": "送货回单", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "送货签收凭证。", "ref": ""}, "w-back": {"label": "物料退仓", "group": "仓储物流", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "生产退料回仓。", "ref": ""}, "c-wo": {"label": "生产工单", "group": "生产制造与成本归集", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "生产工单与完工数据。", "ref": ""}, "c-act": {"label": "工单实际成本归集", "group": "生产制造与成本归集", "status": "exist", "tag": "已有业务数据", "task": "C5/C7", "slot": "", "note": "CostExpenditure / ProActualCost / 19.工单实际成本核算 归集了大量业务数据，可作为财务成本计算输入。", "ref": ""}, "c-dep": {"label": "设备折旧入生产成本", "group": "生产制造与成本归集", "status": "exist", "tag": "已有规则可复用", "task": "C4", "slot": "", "note": "EquipmentDepreciation 设备折旧入生产成本，规则可复用，但需与固定资产卡片口径对齐。", "ref": ""}, "c-jenk": {"label": "Jenkins 成本任务", "group": "生产制造与成本归集", "status": "phase2", "tag": "仅调度壳", "task": "", "slot": "", "note": "CostCalculation 只是 Jenkins 任务触发 + 锁 + 状态查询外壳，无财务成本计算。", "ref": ""}, "c-wms": {"label": "IMS.WIP 立库", "group": "生产制造与成本归集", "status": "phase2", "tag": "语义陷阱", "task": "", "slot": "", "note": "IMS.WIP 是 WCS/WMS 立库物流，不是财务在产品成本与约当分摊，严禁按名复用。", "ref": ""}, "q-std": {"label": "安全标准设定", "group": "质量管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "质量安全标准。", "ref": ""}, "q-test": {"label": "安全测试", "group": "质量管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "安全测试。", "ref": ""}, "q-iqc": {"label": "IQC 验货", "group": "质量管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "来料检验，关联通过验货判定。", "ref": ""}, "q-pass": {"label": "通过验货", "group": "质量管理", "status": "exist", "tag": "已有", "task": "", "slot": "", "note": "判定合格后放行入仓，不合格走退货处理。", "ref": ""}, "f-a1": {"label": "公共支持底座 A1", "group": "财务管理 · 业账一体化核心", "status": "now", "tag": "已交付文档 · 序1–2", "task": "A1", "slot": "序 1–2", "note": "已产出 A1-01~A1-05：代码复核基线、组织与账簿映射蓝图、公共支持底座数据模型、权限与编码规则、M0 门禁评审记录。含完整 DDL 与接口签名。", "ref": "A1-03"}, "f-b1": {"label": "期初盘点台账 B1/C1", "group": "财务管理 · 业账一体化核心", "status": "now", "tag": "已交付文档 · 序1–2", "task": "B1/C1", "slot": "序 1–2", "note": "已产出 8 份盘点与调研文档：往来/存货/成本/资产期初差异台账、三国账套政策与本地化需求确认、客商主数据治理、CAS/IFRS 准则差异清单、期初清洗计划。", "ref": "B1-01"}, "f-a2": {"label": "多语言国际化底座", "group": "财务管理 · 业账一体化核心", "status": "now", "tag": "下一步 · 序3–4", "task": "A2", "slot": "序 3–4", "note": "五语种资源与财务术语库，科目/凭证/报表/单据打印统一取语种规范。与科目建模同步，禁止事后补。", "ref": ""}, "f-a3": {"label": "会计科目设定", "group": "财务管理 · 业账一体化核心", "status": "now", "tag": "下一步 · 序5–7", "task": "A3", "slot": "序 5–7", "note": "沿用 t_bd_account* 扩展准则维度、辅助核算组合、现金流量项目与多语言描述；参考历史《会计科目设定模块规格书》业务规则层。", "ref": "spec:会计科目设定模块规格书"}, "f-ifrs": {"label": "CAS/IFRS 准则映射", "group": "财务管理 · 业账一体化核心", "status": "now", "tag": "下一步 · 序5–7", "task": "A3/C11", "slot": "序 5–7", "note": "账簿 × 会计政策 × 会计准则三元组，多准则科目映射与平行记账；全库 IFRS 零命中，属战略新建。", "ref": "C1-02"}, "f-open": {"label": "期初试算平衡", "group": "财务管理 · 业账一体化核心", "status": "now", "tag": "下一步 · 序5–7", "task": "A3", "slot": "序 5–7", "note": "期初余额导入与借贷平衡校验，禁止手工调平；依赖 B1/C1 差异台账清洗完成。", "ref": "C1-04"}, "f-vch": {"label": "凭证主表与凭证管理", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序8–10", "task": "A4", "slot": "序 8–10", "note": "t_fi_voucherHd/Entry，手工凭证、审核/反审核、红字冲销、多语言打印、附件与凭证级权限；全库现无凭证表。", "ref": ""}, "f-tpl": {"label": "凭证模板引擎（智能会计平台）", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序11–16", "task": "A5", "slot": "序 11–16", "note": "业务单据事件 → 分录规则 → t_fi_docVoucherRel 唯一键幂等；先 8 类高频单据试点。可复用《总账凭证引擎规格书》约 64 套模板规则层。", "ref": "spec:总账凭证引擎规格书"}, "f-ar": {"label": "应收核销 / 账龄坏账", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序13–14", "task": "B6", "slot": "序 13–14", "note": "财务收款核销、预收冲应收、应收转应付、坏账计提；账龄口径由帆软收口回 ERP。", "ref": ""}, "f-ap": {"label": "应付三单匹配 / 暂估冲回", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序15–16", "task": "B7", "slot": "序 15–16", "note": "采购订单+入库单+发票三单匹配、进项发票核销、付款核销、预付冲应付与暂估冲回（模式须一次选定）。", "ref": "spec:AP进项发票管理规格书"}, "f-cost": {"label": "存货与产品成本核算", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序10–14", "task": "C5/C6", "slot": "序 10–14", "note": "移动平均/FIFO/标准成本多轨、约当产量 WIP 分摊、废品成本与双轨差异；复用现有工单归集数据。", "ref": "spec:成本核算规格书"}, "f-fa": {"label": "固定资产卡片与折旧凭证", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序5–9", "task": "C3/C4", "slot": "序 5–9", "note": "从零建卡片全生命周期、多折旧方法、折旧凭证、转固与减值；设备折旧规则可复用。", "ref": ""}, "f-cash": {"label": "出纳现金银行 / 资金", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序17–18", "task": "B8", "slot": "序 17–18", "note": "现金/银行收支、资金调拨、资金日报与计划；CapitalList 是资产资本台账不是出纳，勿混淆。", "ref": ""}, "f-tax": {"label": "税务主数据 / 申报", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "完善 · 序19–20", "task": "B9", "slot": "序 19–20", "note": "在 TaxDeclareApply 基础上补独立税种、出口退税联动、进销项自动抓取与税负预警。", "ref": ""}, "f-book": {"label": "总账 / 明细账 / 余额表", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序19–20", "task": "A7", "slot": "序 19–20", "note": "多语言总账、明细账、多栏账、科目余额表与凭证→业务单据联查。", "ref": ""}, "f-bud": {"label": "全面预算与利润中心", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "完善 · 序17–23", "task": "C8/C10", "slot": "序 17–23", "note": "补全面预算编制、下达、执行实时拦截与预算分析；利润中心与内部转移定价。", "ref": ""}, "f-rpt": {"label": "CAS / IFRS 法定报表", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序21–22", "task": "A8", "slot": "序 21–22", "note": "资产负债表、利润表、现金流量表、权益变动表；按账簿准则与语种切换取数与打印。", "ref": ""}, "f-vn": {"label": "VNVO / THVO / FLVO 本地化包", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "完善 · 序21–22", "task": "B10", "slot": "序 21–22", "note": "三国语言/币别/税务发票/法定报表模板与付款下推策略配置包，把散落硬编码收拢为 t_fi_localizationRule；越南/泰国/菲律宾税务细则须当地财务确认。", "ref": "spec:海外发票管理规格书"}, "f-cons": {"label": "内部抵销与合并报表", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序23–24", "task": "A9", "slot": "序 23–24", "note": "内部往来标识、自动抵销分录、多层组织合并，兼顾 CAS 与 IFRS 10 口径。", "ref": ""}, "f-close": {"label": "一键月结编排器", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序25–26", "task": "A10", "slot": "序 25–26", "note": "按金蝶瀑布顺序编排月结、前置检查与异常阻断，接入现有业务/存货关账 CloseAccount。", "ref": ""}, "f-trace": {"label": "全链路追溯与业财对账", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "新建 · 序23–28", "task": "A11/B11", "slot": "序 23–28", "note": "基于 t_fi_docVoucherRel 的订单→出入库→发票→收付款→凭证→报表联查与审计追溯。", "ref": ""}, "f-cut": {"label": "金蝶替代切换与验收", "group": "财务管理 · 业账一体化核心", "status": "scope", "tag": "收口 · 序29–30", "task": "A12", "slot": "序 29–30", "note": "端到端集成测试、两轮期初迁移演练、金蝶历史数据迁移与并行期对账、正式切换、首个完整月结与验收；切换后下线 K3Cloud 对接层。", "ref": "A1-05"}, "e-kd": {"label": "金蝶 K3Cloud 对接层", "group": "集成边界与切换", "status": "legacy", "tag": "仅历史迁移与并行对账 · 切换后下线", "task": "", "slot": "", "note": "Kingdee 模块（K3Cloud WebAPI + ConverTo 系列）降级为历史在途迁移与并行期对账；连接配置明文须迁至加密配置中心。", "ref": ""}, "e-report": {"label": "帆软报表（分析展示层）", "group": "集成边界与切换", "status": "exist", "tag": "保留 · 口径收口回 ERP", "task": "", "slot": "", "note": "账龄与多维分析由帆软承担展示，口径须与 ERP 统一，避免双口径。", "ref": ""}, "e-flow": {"label": "业务单据流 → 凭证模板引擎 → 总账 → 法定报表", "group": "集成边界与切换", "status": "scope", "tag": "业财一体化主干", "task": "", "slot": "", "note": "所有业务单据通过凭证模板引擎统一生成凭证，总账收口，一张账支撑 CAS/IFRS/本地三套报表。", "ref": ""}, "e-king": {"label": "Kingdee / ErExpReimbursementConvertTo", "group": "集成边界与切换", "status": "legacy", "tag": "不采用其报销流程", "task": "", "slot": "", "note": "仅用于将 ERP 付款申请转金蝶费用报销单的历史承接；费用报销沿用现有费用支出主线，不另起炉灶。", "ref": ""}, "e-page": {"label": "GitHub Pages · 需求分析交付验收清单", "group": "集成边界与切换", "status": "scope", "tag": "协作与验收入口", "task": "", "slot": "", "note": "13 份 M0 之前文档已交付，清单自动勾选 13/148 检查项、3/36 任务，用户只做验收签字。", "ref": ""}};
+const REFS = {
+  'A1-01':'A1-01_代码复核基线签字确认单.html','A1-03':'A1-03_公共支持底座数据模型.html',
+  'A1-04':'A1-04_权限与编码规则扩展方案.html','A1-05':'A1-05_M0_门禁评审记录.html',
+  'B1-01':'B1-01_往来与费用期初差异台账.html','B1-03':'B1-03_客商主数据治理清单.html',
+  'C1-02':'C1-02_CAS_IFRS_准则差异清单.html','C1-04':'C1-04_期初清洗计划与确认单.html',
+  'A2-01':'业账一体化_需求分析文档索引.html'
+};
+const SPECS = {
+  'spec:总账凭证引擎规格书':'参考资产/specs-html/总账凭证引擎规格书.html',
+  'spec:会计科目设定模块规格书':'参考资产/specs-html/会计科目设定模块规格书.html',
+  'spec:AP进项发票管理规格书':'参考资产/specs-html/AP进项发票管理模块规格书.html',
+  'spec:成本核算规格书':'参考资产/specs-html/成本核算模块规格书.html',
+  'spec:海外发票管理规格书':'参考资产/specs-html/海外发票管理规格书.html'
+};
+const stage = document.getElementById('stage'), tip = document.getElementById('tip');
+const nodes = [...document.querySelectorAll('.nd')];
+const CLS = {exist:'tag-exist',phase2:'tag-phase2',scope:'',now:'tag-now',legacy:'tag-legacy'};
+const ST = {exist:'现有已实现 / 可复用',phase2:'二期或仅外壳 / 语义陷阱',scope:'本次新建或完善',now:'当前正在做',legacy:'迁移后下线'};
+
+function show(id){
+  const d = D[id]; if(!d) return;
+  nodes.forEach(n=>n.classList.toggle('sel', n.dataset.id===id));
+  document.getElementById('p-title').textContent = d.label;
+  let tags = '<span class="tag '+CLS[d.status]+'">'+ST[d.status]+'</span>';
+  if(d.tag) tags += '<span class="tag">'+d.tag+'</span>';
+  document.getElementById('p-tags').innerHTML = tags;
+  let meta = '<b>所属域：</b>'+d.group+'<br>';
+  if(d.task) meta += '<b>关联任务：</b>'+d.task+'　';
+  if(d.slot) meta += '<b>顺序位：</b>'+d.slot;
+  if(!d.task) meta += '<b>说明：</b>沿用现有 ERP 能力，不改写内核';
+  document.getElementById('p-meta').innerHTML = meta;
+  let body = '<p>'+d.note+'</p>';
+  if(d.ref){
+    const href = REFS[d.ref] || SPECS[d.ref] || '';
+    if(href) body += '<a class="doc" href="'+href+'" target="_blank">📄 打开 '+d.ref+' 对应文档 ↗</a>';
+    else body += '<a class="doc" href="业账一体化_需求分析文档索引.html" target="_blank">📚 在文档索引中查找 '+d.ref+' ↗</a>';
+  }
+  document.getElementById('p-body').innerHTML = body;
+}
+nodes.forEach(n=>{
+  n.addEventListener('click',()=>show(n.dataset.id));
+  n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(n.dataset.id);}});
+  n.addEventListener('mousemove',e=>{
+    const d = D[n.dataset.id];
+    tip.innerHTML = '<b>'+d.label+'</b> · '+ST[d.status]+(d.slot?' · '+d.slot:'')+'<br><span style="color:#cbd5e1">点击查看代码复核结论与文档</span>';
+    tip.style.display='block'; tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY+14)+'px';
+  });
+  n.addEventListener('mouseleave',()=>tip.style.display='none');
+});
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{
+  const f=b.dataset.f;
+  if(f==='links'){b.classList.toggle('on');stage.classList.toggle('hide-links',b.classList.contains('on'));return;}
+  document.querySelectorAll('[data-f]').forEach(x=>{if(x.dataset.f!=='links')x.classList.remove('on')});
+  b.classList.add('on');
+  nodes.forEach(n=>{
+    const s=D[n.dataset.id].status;
+    let dim = true;
+    if(f==='all') dim=false;
+    else if(f==='now') dim = s!=='now';
+    else if(f==='scope') dim = !(s==='scope'||s==='now');
+    else if(f==='exist') dim = s!=='exist';
+    n.classList.toggle('filter-dim',dim);
+  });
+  document.getElementById('links').classList.toggle('dim', f!=='all');
+}));
+</script></body></html>

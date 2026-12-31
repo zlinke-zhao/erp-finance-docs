@@ -34,7 +34,7 @@ strong{color:#0f172a}
 .siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
 .siblings a:hover{background:#dbeafe}
 .siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
-</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>业账一体化_参考资产复用与适配说明.md</code>（供 Codex 读取）</span></div><div class="doc"><h1>业账一体化：参考资产复用与适配说明</h1>
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="业账一体化_模块关系总图.html">🗺 模块总图</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>业账一体化_参考资产复用与适配说明.md</code>（供 Codex 读取）</span></div><div class="doc"><h1>业账一体化：参考资产复用与适配说明</h1>
 <blockquote><p>来源：<code>https://github.com/zlinke-zhao/erp-finance-docs</code>（对标金蝶云·星空 V8.x，16 份模块规格书 + 流程图/UI 原型，2026-05 定稿）</p><p>基线：<code>A1-01_代码复核基线签字确认单.md</code>（66 项需求、28/60 与原表冲突、完整实现仅 7 项）与 <code>A1-03_公共支持底座数据模型.md</code>（7 张新表 + <code>IFiFoundationService</code>）。</p></blockquote>
 <h2>结论先行</h2>
 <p><strong>业务规则层高度可复用，DDL 与 API 层必须按现有 ERP 重写。</strong> 仓库的凭证模板矩阵（约 64 套）、科目设定 7 张设计表、四国发票制度、三单匹配、CT01–CT08 成本核算凭证可直接作为设计底稿；表名、字段、接口、流程引擎一律以源码复核基线为准。</p>
