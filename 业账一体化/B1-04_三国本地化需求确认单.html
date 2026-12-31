@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B1-04_三国本地化需求确认单</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_B1/B1-04_三国本地化需求确认单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B1-01_往来与费用期初差异台账.html">B1-01_往来与费用期初差异台账</a><a href="B1-02_三国账套政策调研表.html">B1-02_三国账套政策调研表</a><a href="B1-03_客商主数据治理清单.html">B1-03_客商主数据治理清单</a><a href="B1-04_三国本地化需求确认单.html" class="cur">B1-04_三国本地化需求确认单</a></div><h1>B1-04 三国本地化需求确认单</h1>
+<blockquote><p>对应清单：序 1–2 · B1 检查项 4</p><p>产出：《三国本地化需求确认单》｜ 输入：B1-02 政策调研表｜ 下游：A2 多语言底座、B10 本地化规则包</p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>目标是让 VNVO / THVO / FLVO 三个账套在<strong>界面、单据、账簿、凭证、报表打印</strong>全链路支持本国语言、本币、本地税务与法定报表，且把散落在代码中的账套硬编码收拢为 <code>t_fi_localizationRule</code> 可配置规则包。本单列出确认项，待当地财务签字后进入配置，不预设税率与报表字段。</p>
+<h2>二、需求确认矩阵</h2>
+<div class="tablewrap"><table class="wide" style="min-width:924px"><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:324px"><col style="width:150px"></colgroup><thead><tr><th>维度</th><th>通用要求</th><th>VNVO（越南）</th><th>THVO（泰国）</th><th>FLVO（菲律宾）</th></tr></thead><tbody><tr><td>语种</td><td>五语种 zh-CN/en-US/vi-VN/th-TH/fil-PH，缺翻译回退 zh-CN 或 en-US</td><td>越南语（待确认是否有英文并行）</td><td>泰语（待确认英文并行）</td><td>英语 / 菲律宾语（待确认主语种）</td></tr><tr><td>币别</td><td>本位币按账簿配置，多币种金额格式与本地日期格式</td><td>VND（待确认）</td><td>THB（待确认）</td><td>PHP（待确认，已有 SalaryPriceSetHper 处理）</td></tr><tr><td>税务</td><td>税种主数据 + 计税规则 + 申报联动</td><td>VAT 等（待确认）</td><td>VAT / WHT 预提税（待确认）</td><td>VAT 等（待确认）</td></tr><tr><td>发票</td><td>本地发票模板与电子发票归档</td><td>待确认</td><td>AP 发票池下推付款单策略保留并配置化</td><td>待确认</td></tr><tr><td>报表</td><td>法定报表模板 + CAS/IFRS 口径</td><td>待当地财务提供</td><td>待当地财务提供</td><td>待当地财务提供</td></tr><tr><td>硬编码</td><td>散落账套判断收拢为配置</td><td>554 处待梳理</td><td>167 处待梳理</td><td>160 处待梳理</td></tr></tbody></table></div>
+<h2>三、与现有实现的边界</h2>
+<ol><li><strong>费用支出主线</strong>：<code>CostExpenditureServices.cs</code> 的 VNVO 默认会签、<code>PaymentSlipCompanyPolicy.IsThailand</code> 的付款来源限制、<code>APInvoiceRecord</code> 泰国专用按钮，均须转为 <code>t_fi_localizationRule</code> 可配置策略，且<strong>不得破坏现有自动下推幂等</strong>。</li><li><strong>多语言底座</strong>：复用 <code>f_ml_get_language_res</code>、<code>sys_dict_multi</code>、<code>@languageCode</code>、<code>LanguageId</code> 与 BOM 服务已有的越/泰/菲翻译经验，财务侧新增 <code>t_fi_mlRes</code> 与五语种术语库（A2 实现）。</li><li><strong>对账同步</strong>：FLVO 的 <code>AccountReceivableService.Sync.cs</code> 同步对账纳入标准接口清单，明确 ERP 为唯一账务口径。</li></ol>
+<h2>四、确认签字</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>角色</th><th>姓名</th><th>签字</th><th>日期</th></tr></thead><tbody><tr><td>财务负责人（集团）</td><td>（待填）</td><td></td><td></td></tr><tr><td>越南当地财务/顾问</td><td>（待填）</td><td></td><td></td></tr><tr><td>泰国当地财务/顾问</td><td>（待填）</td><td></td><td></td></tr><tr><td>菲律宾当地财务/顾问</td><td>（待填）</td><td></td><td></td></tr><tr><td>开发员 B</td><td>（待填）</td><td></td><td></td></tr></tbody></table></div>
+<blockquote><p>未确认项在 B10 阶段不得硬编码进程序，须以配置项形式留空并由当地财务在上线前填实。</p></blockquote></div></div></body></html>

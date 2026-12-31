@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B1-01_往来与费用期初差异台账</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_B1/B1-01_往来与费用期初差异台账.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="B1-01_往来与费用期初差异台账.html" class="cur">B1-01_往来与费用期初差异台账</a><a href="B1-02_三国账套政策调研表.html">B1-02_三国账套政策调研表</a><a href="B1-03_客商主数据治理清单.html">B1-03_客商主数据治理清单</a><a href="B1-04_三国本地化需求确认单.html">B1-04_三国本地化需求确认单</a></div><h1>B1-01 往来与费用期初差异台账</h1>
+<blockquote><p>对应清单：序 1–2 · B1 检查项 1</p><p>产出：《往来与费用期初差异台账》｜ 用途：M0 期初盘点、序 29–30 期初迁移演练基线</p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>期初盘点的目标是<strong>查清「业务余额」与「金蝶财务余额」的差异</strong>，不是直接搬数。由于真实余额在生产库与金蝶账套中，本文件提供<strong>可执行取数口径、差异调节模板与 Codex 取数脚本任务卡</strong>，数值由财务/开发执行脚本后填实，<strong>不编造任何余额数字</strong>。</p>
+<h2>二、盘点范围与数据源</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:240px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>盘点项</th><th>ERP 现有表/模块（源码证据）</th><th>需核对的外部口径</th><th>差异关注点</th></tr></thead><tbody><tr><td>客商未核销明细</td><td><code>Customer</code>、<code>Suppliers</code>、<code>SuppliersNew</code></td><td>金蝶往来余额</td><td>新旧客商并存、重复编码</td></tr><tr><td>应收业务余额</td><td><code>AccountReceivableService.cs</code>(337+312)、<code>OutReceiptService.cs</code>(198)、<code>FReceipt</code>、<code>coRcvBacklst</code></td><td>金蝶应收科目余额</td><td>业务冲回 vs 财务核销未区分</td></tr><tr><td>应付业务余额</td><td><code>PaymentSlip</code>(37 文件)、<code>AcPayRequest</code>(29)、<code>APInvoiceRecord</code>(18)</td><td>金蝶应付科目余额</td><td>暂估未冲回、THVO AP 发票池特例</td></tr><tr><td>费用支出在途</td><td><code>cost_expenditureHD</code> / <code>_dl</code>、<code>CostPaymentRequestLog</code>、<code>PaymentSlip.BatchGeneratePaymentSlip</code></td><td>金蝶费用报销在途单</td><td>OA 已批核未下推、已下推未付款</td></tr><tr><td>税务申报在途</td><td><code>TaxDeclareApply</code>(15 文件)</td><td>海外进销项系统</td><td>已申报未入账、预提税挂账</td></tr></tbody></table></div>
+<h2>三、取数 SQL 模板（执行前先验证字段）</h2>
+<blockquote><p><strong>重要</strong>：按 <code>AGENTS.md</code> 与 <code>docs/架构分层与约束.md</code>「不要 YOLO 探测数据形状」，以下脚本先输出表结构，确认列名后再生成正式取数 SQL；不得凭猜测字段名写业务逻辑。</p></blockquote>
+<p>```sql -- 步骤 1：确认实际表结构与主键 EXEC sp_help &#x27;dbo.company&#x27;; EXEC sp_help &#x27;dbo.customer&#x27;; EXEC sp_help &#x27;dbo.Suppliers&#x27;; EXEC sp_help &#x27;dbo.cost_expenditureHD&#x27;; EXEC sp_help &#x27;dbo.PaymentSlip&#x27;; EXEC sp_help &#x27;dbo.AcPayRequest&#x27;; EXEC sp_help &#x27;dbo.APInvoiceRecord&#x27;; -- 若表名或字段名与上述不符，以数据库实际对象为准并回填本文件</p>
+<p>-- 步骤 2：按公司取业务余额（示例骨架，列名待步骤 1 核实后补全） DECLARE @companyid VARCHAR(10) = &#x27;VNVO&#x27;;   -- 依次替换为 VNVO / THVO / FLVO / 国内公司 SELECT * FROM dbo.company WHERE companyid = @companyid; -- 应收未核销、应付未核销、费用支出在途按实际状态字段与金额字段补全 SELECT 列表</p>
+<pre><code>
+## 四、差异调节模板（待填）
+
+| 公司 | 项目 | ERP 业务余额 | 金蝶财务余额 | 差异额 | 差异原因分类 | 处理结论 | 责任人 |
+|---|---|---|---|---|---|---|---|
+| VNVO | 应收未核销 | 待填 | 待填 | 待填 | 在途/核销口径/历史挂账 | 待填 | 待填 |
+| VNVO | 应付未核销 | 待填 | 待填 | 待填 | 暂估/三单未匹配/THVO 特例 | 待填 | 待填 |
+| VNVO | 费用支出在途 | 待填 | 待填 | 待填 | OA 批核未下推/已下推未付款 | 待填 | 待填 |
+| THVO | … | 待填 | 待填 | 待填 | … | 待填 | 待填 |
+| FLVO | … | 待填 | 待填 | 待填 | … | 待填 | 待填 |
+
+**差异原因标准分类**：① 在途单据时间差；② 业务冲回与财务核销口径差；③ 暂估未冲回；④ 历史无主挂账；⑤ 多币种折算差；⑥ 三国本地税务口径差。
+
+## 五、Codex 任务卡（可直接复制投喂）
+
+```text
+任务：生成往来与费用期初盘点取数脚本（只读，不改写业务数据）
+工程根：D:/Develop/VoionCode/VoionCode
+
+上下文：
+1. AGENTS.md
+2. docs/数据库访问方式规范.md
+3. 业账一体化/需求分析产出/序01_B1/B1-01_往来与费用期初差异台账.md
+
+实现步骤：
+1. 在 SQL/ 下新建只读盘点脚本 20261231_fi_opening_ar_ap_expense_query.sql，参数 @companyid。
+2. 脚本第一部分用 sp_help 输出涉及表结构；第二部分按 companyid 汇总应收、应付、费用支出在途单据的笔数与金额。
+3. 所有列名必须先从 Models/VoionERP.Models/ 对应实体类或 sp_help 结果确认，禁止猜测字段名；若表名不确定先列出候选并标注待确认。
+4. 输出列需含 companyid、单据类型、未核销/在途标识、金额、币别、业务日期、源单号，便于财务填差异调节表。
+5. 禁止 UPDATE/DELETE/INSERT，禁止改任何业务表。
+
+验收：脚本可在测试库只读执行；输出可直接粘入差异调节模板；0 条硬编码公司名。</code></pre>
+<h2>六、签字栏</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>角色</th><th>姓名</th><th>签字</th><th>日期</th></tr></thead><tbody><tr><td>财务负责人</td><td>（待填）</td><td></td><td></td></tr><tr><td>开发员 B</td><td>（待填）</td><td></td><td></td></tr></tbody></table></div></div></div></body></html>

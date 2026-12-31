@@ -1,0 +1,347 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A1-03_公共支持底座数据模型</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_A1/A1-03_公共支持底座数据模型.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="A1-01_代码复核基线签字确认单.html">A1-01_代码复核基线签字确认单</a><a href="A1-02_组织与账簿映射蓝图.html">A1-02_组织与账簿映射蓝图</a><a href="A1-03_公共支持底座数据模型.html" class="cur">A1-03_公共支持底座数据模型</a><a href="A1-04_权限与编码规则扩展方案.html">A1-04_权限与编码规则扩展方案</a><a href="A1-05_M0_门禁评审记录.html">A1-05_M0_门禁评审记录</a></div><h1>A1-03 公共支持底座数据模型（可直接开工）</h1>
+<blockquote><p>对应清单：序 1–2 · A1「代码基线冻结 + 公共支持底座」检查项 3</p><p>产出：《公共支持底座数据模型》｜ 适用：Codex + VS2022 / .NET Framework 4.0 + DevExpress 15.1 + WCF</p><p>前置：A1-01 基线签字冻结、A1-02 组织与账簿映射蓝图确认；<strong>M0 签字后方可编码</strong></p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>公共支持底座是全部财务功能的地基，包含 <strong>7 张新表 + 1 组服务契约</strong>，不改现有核心业务表（<code>company</code>、<code>t_bd_account*</code>、<code>ExchangeRateSet</code>、<code>RoleRight*</code>），只在账簿/政策/期间/多语言/编码层面做增量扩展。本文件给出可直接执行的建表 DDL、实体类契约、服务接口签名与 Codex 任务卡，开发员可据此着手编码。</p>
+<p><strong>设计约束</strong>：</p>
+<ul><li>现有系统以 <code>companyid</code>（<code>company.companyid</code>，<code>varchar(10)</code>）为唯一业务隔离维度；新模型引入 <code>accountBookId</code>，形成「<code>companyid</code> → 核算体系 → 会计政策 → 账簿」四级结构，<strong>不废弃 <code>companyid</code></strong>，所有现有业务单据继续按 <code>companyid</code> 流转，账簿仅在财务侧启用。</li><li>全部新增表带 <code>companyid</code> 字段，沿用现有跨公司事务 <code>DataRepository.CreateTransactionWithCompanyId()</code>。</li><li>SQL 语法兼容 SQL Server 2008 R2 及以上，不使用 <code>CREATE SEQUENCE</code> / <code>OFFSET FETCH</code> 等新特性。</li></ul>
+<hr>
+<h2>二、表结构清单与 DDL</h2>
+<p>脚本落点：<code>VoionCode/SQL/20261231_fi_foundation_create.sql</code>（先建表、再建索引、最后插入默认会计政策种子数据；种子数据中的三国账套参数须待 A1-02 / B1-02 确认后再执行）。</p>
+<h3>2.1 核算体系 <code>t_bd_accountingSystem</code></h3>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_bd_accountingSystem&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_accountingSystem (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,          -- 公司代号，对齐 company.companyid     systemCode      VARCHAR(30) NOT NULL,          -- 核算体系编码     systemName      NVARCHAR(120) NOT NULL,        -- 核算体系名称（默认语种）     parentSystemId  INT NULL,                      -- 上级核算体系（集团层级）     baseCurrency    VARCHAR(10) NOT NULL,          -- 本位币，对齐 t_bd_currency     calendarId      INT NULL,                      -- 关联会计日历     isActive        BIT NOT NULL CONSTRAINT DF_t_bd_accountingSystem_active DEFAULT(1),     creator         VARCHAR(30) NULL,     createTime      DATETIME NULL,     modifier        VARCHAR(30) NULL,     modifyTime      DATETIME NULL,     CONSTRAINT PK_t_bd_accountingSystem PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_accountingSystem_code UNIQUE (companyid, systemCode) ); END GO</p>
+<pre><code>
+### 2.2 会计政策 `t_bd_accountPolicy`
+
+```sql
+IF OBJECT_ID(&#x27;dbo.t_bd_accountPolicy&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+CREATE TABLE dbo.t_bd_accountPolicy
+(
+    keyno           INT IDENTITY(1,1) NOT NULL,
+    companyid       VARCHAR(10) NOT NULL,
+    policyCode      VARCHAR(30) NOT NULL,
+    policyName      NVARCHAR(120) NOT NULL,
+    accountingStd   VARCHAR(20) NOT NULL,          -- CAS / IFRS / LOCAL_GAAP
+    localGaapCode   VARCHAR(20) NULL,              -- 本地准则代码（VN_GAAP / TFRS / PFRS 等）
+    functionalCurr  VARCHAR(10) NOT NULL,          -- 记账本位币
+    fiscalStartMonth TINYINT NOT NULL CONSTRAINT DF_t_bd_accountPolicy_fsm DEFAULT(1),
+    depreciationRule NVARCHAR(200) NULL,           -- 折旧政策引用（供 C4 使用）
+    isActive        BIT NOT NULL CONSTRAINT DF_t_bd_accountPolicy_active DEFAULT(1),
+    creator         VARCHAR(30) NULL,
+    createTime      DATETIME NULL,
+    modifier        VARCHAR(30) NULL,
+    modifyTime      DATETIME NULL,
+    CONSTRAINT PK_t_bd_accountPolicy PRIMARY KEY CLUSTERED (keyno),
+    CONSTRAINT UQ_t_bd_accountPolicy_code UNIQUE (companyid, policyCode)
+);
+END
+GO</code></pre>
+<h3>2.3 账簿主表 <code>t_bd_accountBook</code></h3>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_bd_accountBook&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_bd_accountBook (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,          -- 公司代号（沿用现有隔离维度）     bookCode        VARCHAR(30) NOT NULL,          -- 账簿编码     bookName        NVARCHAR(120) NOT NULL,        -- 账簿名称（默认语种）     accountingSysId INT NOT NULL,                  -- t_bd_accountingSystem.keyno     policyId        INT NOT NULL,                  -- t_bd_accountPolicy.keyno     accountingStd   VARCHAR(20) NOT NULL,          -- 冗余准则，便于凭证/报表快速取数     baseCurrency    VARCHAR(10) NOT NULL,          -- 本位币     calendarId      INT NOT NULL,                  -- 会计日历 t_fi_calendar.keyno     defaultLang     VARCHAR(12) NOT NULL CONSTRAINT DF_t_bd_accountBook_lang DEFAULT(&#x27;zh-CN&#x27;),                                                    -- zh-CN / en-US / vi-VN / th-TH / fil-PH     countryCode     VARCHAR(10) NULL,              -- VNVO / THVO / FLVO / CNVO     isPrimary       BIT NOT NULL CONSTRAINT DF_t_bd_accountBook_primary DEFAULT(0),     isActive        BIT NOT NULL CONSTRAINT DF_t_bd_accountBook_active DEFAULT(1),     creator         VARCHAR(30) NULL,     createTime      DATETIME NULL,     modifier        VARCHAR(30) NULL,     modifyTime      DATETIME NULL,     CONSTRAINT PK_t_bd_accountBook PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_bd_accountBook_code UNIQUE (companyid, bookCode) ); CREATE NONCLUSTERED INDEX IX_t_bd_accountBook_company_std     ON dbo.t_bd_accountBook (companyid, accountingStd, isActive); END GO</p>
+<pre><code>
+### 2.4 会计日历 `t_fi_calendar`
+
+```sql
+IF OBJECT_ID(&#x27;dbo.t_fi_calendar&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_calendar
+(
+    keyno           INT IDENTITY(1,1) NOT NULL,
+    companyid       VARCHAR(10) NOT NULL,
+    calendarCode    VARCHAR(30) NOT NULL,
+    calendarName    NVARCHAR(120) NOT NULL,
+    fiscalYear      INT NOT NULL,                  -- 会计年度
+    periodNo        TINYINT NOT NULL,              -- 1..12 常规期；13 调整期
+    periodType      VARCHAR(10) NOT NULL CONSTRAINT DF_t_fi_calendar_ptype DEFAULT(&#x27;NORMAL&#x27;),
+                                                   -- NORMAL / ADJUST
+    startDate       DATETIME NOT NULL,
+    endDate         DATETIME NOT NULL,
+    isActive        BIT NOT NULL CONSTRAINT DF_t_fi_calendar_active DEFAULT(1),
+    CONSTRAINT PK_t_fi_calendar PRIMARY KEY CLUSTERED (keyno),
+    CONSTRAINT UQ_t_fi_calendar_yp UNIQUE (companyid, calendarCode, fiscalYear, periodNo),
+    CONSTRAINT CK_t_fi_calendar_range CHECK (endDate &gt;= startDate)
+);
+CREATE NONCLUSTERED INDEX IX_t_fi_calendar_date
+    ON dbo.t_fi_calendar (companyid, calendarCode, startDate, endDate);
+END
+GO</code></pre>
+<h3>2.5 会计期间状态机 <code>t_fi_period</code></h3>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_period&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_period (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,     accountBookId   INT NOT NULL,                  -- t_bd_accountBook.keyno     fiscalYear      INT NOT NULL,     periodNo        TINYINT NOT NULL,              -- 1..13     periodStatus    VARCHAR(16) NOT NULL CONSTRAINT DF_t_fi_period_status DEFAULT(&#x27;NOT_OPEN&#x27;),                                                    -- NOT_OPEN / OPEN / CLOSED / LEDGER_CLOSED / REOPENED     closeTime       DATETIME NULL,     closer          VARCHAR(30) NULL,     reopenTime      DATETIME NULL,     reopener        VARCHAR(30) NULL,     rowVersion      TIMESTAMP NOT NULL,            -- 并发控制     CONSTRAINT PK_t_fi_period PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_fi_period_bp UNIQUE (companyid, accountBookId, fiscalYear, periodNo) ); CREATE NONCLUSTERED INDEX IX_t_fi_period_status     ON dbo.t_fi_period (companyid, accountBookId, periodStatus); END GO</p>
+<pre><code>
+&gt; **状态机规则（M2 凭证模块上线后强制执行）**：`NOT_OPEN → OPEN → CLOSED → LEDGER_CLOSED`；反结账必须逆序 `LEDGER_CLOSED → CLOSED → OPEN`，已结账期间禁止写入任何凭证/核销/期末分录。本阶段只建表与状态校验服务，不启用阻断。
+
+### 2.6 财务多语言资源 `t_fi_mlRes`（复用扩展）
+
+```sql
+IF OBJECT_ID(&#x27;dbo.t_fi_mlRes&#x27;, &#x27;U&#x27;) IS NULL
+BEGIN
+CREATE TABLE dbo.t_fi_mlRes
+(
+    keyno           INT IDENTITY(1,1) NOT NULL,
+    moduleCode      VARCHAR(40) NOT NULL,          -- 如 FI.ACCOUNT / FI.VOUCHER / FI.REPORT
+    resKey          VARCHAR(100) NOT NULL,         -- 资源键，如 Account.Name.1001
+    fieldName       VARCHAR(40) NULL,              -- 字段标识（可选）
+    languageCode    VARCHAR(12) NOT NULL,          -- zh-CN / en-US / vi-VN / th-TH / fil-PH
+    resText         NVARCHAR(400) NOT NULL,
+    creator         VARCHAR(30) NULL,
+    createTime      DATETIME NULL,
+    CONSTRAINT PK_t_fi_mlRes PRIMARY KEY CLUSTERED (keyno),
+    CONSTRAINT UQ_t_fi_mlRes_key UNIQUE (moduleCode, resKey, fieldName, languageCode)
+);
+END
+GO</code></pre>
+<blockquote><p>与现有 <code>f_ml_get_language_res</code>、<code>sys_dict_multi</code>、<code>@languageCode</code> 的衔接：A2 阶段扩展该函数或新增 <code>f_fi_get_ml_res(@moduleCode,@resKey,@fieldName,@languageCode)</code>，默认语种回退 <code>zh-CN</code>；本阶段先定表结构，A2 实现服务。</p></blockquote>
+<h3>2.7 编码规则扩展 <code>t_fi_codeRule</code></h3>
+<p>```sql IF OBJECT_ID(&#x27;dbo.t_fi_codeRule&#x27;, &#x27;U&#x27;) IS NULL BEGIN CREATE TABLE dbo.t_fi_codeRule (     keyno           INT IDENTITY(1,1) NOT NULL,     companyid       VARCHAR(10) NOT NULL,     docType         VARCHAR(30) NOT NULL,          -- 单据/资料类型：ACCOUNT_BOOK / VOUCHER 等     prefix          VARCHAR(20) NOT NULL,     serialLength    TINYINT NOT NULL CONSTRAINT DF_t_fi_codeRule_len DEFAULT(4),     resetCycle      VARCHAR(10) NOT NULL CONSTRAINT DF_t_fi_codeRule_cycle DEFAULT(&#x27;YEAR&#x27;),                                                    -- NONE / MONTH / YEAR     currentSerial   INT NOT NULL CONSTRAINT DF_t_fi_codeRule_ser DEFAULT(0),     lastGenDate     DATETIME NULL,     isActive        BIT NOT NULL CONSTRAINT DF_t_fi_codeRule_active DEFAULT(1),     CONSTRAINT PK_t_fi_codeRule PRIMARY KEY CLUSTERED (keyno),     CONSTRAINT UQ_t_fi_codeRule_type UNIQUE (companyid, docType) ); END GO</p>
+<pre><code>
+---
+
+## 三、实体类契约（C#，遵循 `EntityBase&lt;T&gt;`）
+
+新增实体放 `Models/VoionERP.Models/FinancialAccountingSubject/`（与 `t_bd_currency.cs` 同目录），命名空间 `VoionERP.Models`，文件名与表名一致。以下给出 `t_bd_accountBook.cs` 的完整契约，其余 6 张表按同一范式使用 `CodeBuilder/Voion.GenerateCode/` 生成后逐字段核对：
+
+```csharp
+using System;
+using System.Runtime.Serialization;
+using System.Data;
+using Voion.DataMapping;
+using Voion.Common;
+
+namespace VoionERP.Models
+{
+    [DataContract]
+    [Serializable]
+    [DbTable(DefaultAsDbColumn = false, TableName = &quot;t_bd_accountBook&quot;)]
+    public class t_bd_accountBook : EntityBase&lt;t_bd_accountBook&gt;
+    {
+        #region 序号
+        /// &lt;summary&gt;
+        /// 序号
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;keyno&quot;, DbType.Int32, IsPrimaryKey = true, IsIdentity = true,
+            Description = &quot;序号&quot;, AllowDbNull = false)]
+        public int keyno { get; set; }
+        #endregion
+
+        #region 公司代号
+        /// &lt;summary&gt;
+        /// 公司代号，对齐 company.companyid
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;companyid&quot;, DbType.String, Description = &quot;公司代号&quot;,
+            Length = 10, AllowDbNull = false)]
+        public string companyid { get; set; }
+        #endregion
+
+        #region 账簿编码
+        /// &lt;summary&gt;
+        /// 账簿编码
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;bookCode&quot;, DbType.String, Description = &quot;账簿编码&quot;,
+            Length = 30, AllowDbNull = false)]
+        public string bookCode { get; set; }
+        #endregion
+
+        #region 账簿名称
+        /// &lt;summary&gt;
+        /// 账簿名称（默认语种）
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;bookName&quot;, DbType.String, Description = &quot;账簿名称&quot;,
+            Length = 120, AllowDbNull = false)]
+        public string bookName { get; set; }
+        #endregion
+
+        #region 核算体系
+        /// &lt;summary&gt;
+        /// 核算体系 t_bd_accountingSystem.keyno
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;accountingSysId&quot;, DbType.Int32, Description = &quot;核算体系&quot;, AllowDbNull = false)]
+        public int accountingSysId { get; set; }
+        #endregion
+
+        #region 会计政策
+        /// &lt;summary&gt;
+        /// 会计政策 t_bd_accountPolicy.keyno
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;policyId&quot;, DbType.Int32, Description = &quot;会计政策&quot;, AllowDbNull = false)]
+        public int policyId { get; set; }
+        #endregion
+
+        #region 会计准则
+        /// &lt;summary&gt;
+        /// 会计准则：CAS / IFRS / LOCAL_GAAP
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;accountingStd&quot;, DbType.String, Description = &quot;会计准则&quot;,
+            Length = 20, AllowDbNull = false)]
+        public string accountingStd { get; set; }
+        #endregion
+
+        #region 本位币
+        /// &lt;summary&gt;
+        /// 本位币，对齐 t_bd_currency
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;baseCurrency&quot;, DbType.String, Description = &quot;本位币&quot;,
+            Length = 10, AllowDbNull = false)]
+        public string baseCurrency { get; set; }
+        #endregion
+
+        #region 会计日历
+        /// &lt;summary&gt;
+        /// 会计日历 t_fi_calendar.keyno
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;calendarId&quot;, DbType.Int32, Description = &quot;会计日历&quot;, AllowDbNull = false)]
+        public int calendarId { get; set; }
+        #endregion
+
+        #region 默认语言
+        /// &lt;summary&gt;
+        /// 默认语言：zh-CN / en-US / vi-VN / th-TH / fil-PH
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;defaultLang&quot;, DbType.String, Description = &quot;默认语言&quot;,
+            Length = 12, AllowDbNull = false)]
+        public string defaultLang { get; set; }
+        #endregion
+
+        #region 国家账套
+        /// &lt;summary&gt;
+        /// 国家账套：VNVO / THVO / FLVO / CNVO
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;countryCode&quot;, DbType.String, Description = &quot;国家账套&quot;,
+            Length = 10, AllowDbNull = true)]
+        public string countryCode { get; set; }
+        #endregion
+
+        #region 是否主账簿
+        /// &lt;summary&gt;
+        /// 是否主账簿
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;isPrimary&quot;, DbType.Boolean, Description = &quot;是否主账簿&quot;, AllowDbNull = false)]
+        public bool isPrimary { get; set; }
+        #endregion
+
+        #region 是否有效
+        /// &lt;summary&gt;
+        /// 是否有效
+        /// &lt;/summary&gt;
+        [DataMember]
+        [DbColumn(&quot;isActive&quot;, DbType.Boolean, Description = &quot;是否有效&quot;, AllowDbNull = false)]
+        public bool isActive { get; set; }
+        #endregion
+    }
+}</code></pre>
+<hr>
+<h2>四、服务接口契约</h2>
+<p>新增模块 <code>Modules/FiFoundation/</code>，按五层拆分为 <code>VoionERP.Modules.FiFoundation.Interface</code> / <code>.Services</code> / <code>.Biz</code> / <code>.UI</code>。</p>
+<p>接口落点：<code>Modules/FiFoundation/VoionERP.Modules.FiFoundation.Interface/IFiFoundationService.cs</code></p>
+<p>```csharp using System; using System.Collections.Generic; using VoionERP.Models;</p>
+<p>namespace VoionERP.Modules.FiFoundation {     /// &lt;summary&gt;     /// 财务公共支持底座服务接口     /// &lt;/summary&gt;     public interface IFiFoundationService     {         /// &lt;summary&gt;保存账簿（新增或更新，校验公司/体系/政策/日历/本位币有效性）&lt;/summary&gt;         int SaveAccountBook(t_bd_accountBook book);</p>
+<p>        /// &lt;summary&gt;按公司与账簿编码获取账簿&lt;/summary&gt;         t_bd_accountBook GetAccountBook(string companyid, string bookCode);</p>
+<p>        /// &lt;summary&gt;按公司、准则获取有效账簿列表&lt;/summary&gt;         List&lt;t_bd_accountBook&gt; GetAccountBooks(string companyid, string accountingStd);</p>
+<p>        /// &lt;summary&gt;生成指定会计年度的会计日历（1..12 常规期 + 13 调整期）&lt;/summary&gt;         bool GenerateCalendar(string companyid, string calendarCode, int fiscalYear);</p>
+<p>        /// &lt;summary&gt;开启会计期间（按账套独立）&lt;/summary&gt;         bool OpenPeriod(string companyid, int accountBookId, int fiscalYear, int periodNo);</p>
+<p>        /// &lt;summary&gt;关闭业务期间（凭证可继续录入前的前置状态）&lt;/summary&gt;         bool ClosePeriod(string companyid, int accountBookId, int fiscalYear, int periodNo);</p>
+<p>        /// &lt;summary&gt;财务结账（总账收口，逆序反结账前不可再次打开）&lt;/summary&gt;         bool CloseLedger(string companyid, int accountBookId, int fiscalYear, int periodNo);</p>
+<p>        /// &lt;summary&gt;校验期间是否允许写入财务数据；返回不允许的原因&lt;/summary&gt;         string CheckPeriodWritable(string companyid, int accountBookId, int fiscalYear, int periodNo);</p>
+<p>        /// &lt;summary&gt;按规则生成下一个编码（并发安全，带重置周期）&lt;/summary&gt;         string GetNextCode(string companyid, string docType);     } }</p>
+<pre><code>
+**实现要点**：
+- 数据访问按 `docs/数据库访问方式规范.md`：`EntityDataFactory&lt;T&gt;` 做 CRUD，`Save` 前正确设置 `entity.EntityState`；`GetNextCode` 用 `DataRepository.CreateTransaction()` 加事务锁更新 `currentSerial`，禁止读后写造成重号。
+- `CheckPeriodWritable` 只做状态读取与原因返回，**本阶段不强制阻断**（凭证模块 A4 上线后接入阻断）。
+- 服务实现放 `.Services/FiFoundationService.cs`，期间状态机与日历生成规则放 `.Biz/PeriodStateMachine.cs`、`.Biz/CalendarGenerator.cs`，保持单一职责。
+
+---
+
+## 五、代码落点清单
+
+| 类型 | 路径 | 说明 |
+|---|---|---|
+| SQL | `VoionCode/SQL/20261231_fi_foundation_create.sql` | 7 张表 DDL + 索引；种子数据另附注释 |
+| 实体 | `Models/VoionERP.Models/FinancialAccountingSubject/t_bd_*.cs`、`t_fi_*.cs` | 7 个实体类，可用 CodeBuilder 生成后核对 |
+| 接口 | `Modules/FiFoundation/VoionERP.Modules.FiFoundation.Interface/IFiFoundationService.cs` | 服务契约 |
+| 实现 | `Modules/FiFoundation/VoionERP.Modules.FiFoundation.Services/FiFoundationService.cs` | WCF 服务实现 |
+| 业务 | `Modules/FiFoundation/VoionERP.Modules.FiFoundation.Biz/PeriodStateMachine.cs`、`CalendarGenerator.cs`、`CodeRuleGenerator.cs` | 状态机、日历、编码 |
+| 测试 | `Modules/FiFoundation/VoionERP.Modules.FiFoundation.Tests/FiFoundationTests.cs` | MSTest，happy path + 边界路径 |
+| 工程 | 对应 `.csproj` 的 `&lt;Compile Include&gt;` | **本地编译必须手动加；提交时只提交 `.cs`，不提交 `.csproj`** |
+
+---
+
+## 六、Codex 任务卡（可直接复制投喂）
+
+```text
+任务：实现业账一体化公共支持底座（FiFoundation）的表、实体与服务契约
+工程根：D:/Develop/VoionCode/VoionCode（SVN 工作副本，主解决方案 VoionERP.Net.Publish.sln）
+
+先读上下文（不超过 5 个文件）：
+1. AGENTS.md
+2. docs/架构分层与约束.md
+3. docs/数据库访问方式规范.md
+4. docs/编码提交安全规范.md
+5. 业账一体化/需求分析产出/序01_A1/A1-03_公共支持底座数据模型.md
+
+实现步骤：
+1. 按 A1-03 第二节 DDL 新建 SQL/20261231_fi_foundation_create.sql，建 7 张表与索引，不插入未经财务确认的三国种子数据。
+2. 按第三节契约在 Models/VoionERP.Models/FinancialAccountingSubject/ 新增 7 个实体类，继承 EntityBase&lt;T&gt;，使用 [DataContract]/[Serializable]/[DbTable]/[DbColumn]，字段与 DDL 一一对应；先读同目录 t_bd_currency.cs 对齐风格。
+3. 按第四节契约新建 Modules/FiFoundation/ 的 Interface/Services/Biz 三层文件；Service CRUD 一律用 EntityDataFactory&lt;T&gt;，Save 前设置 EntityState；GetNextCode 用 DataRepository.CreateTransaction() 保证并发不重号。
+4. 期间状态机严格实现 NOT_OPEN→OPEN→CLOSED→LEDGER_CLOSED 及逆序反结账；CheckPeriodWritable 本阶段只返回状态原因，不做强制阻断。
+5. 新增 MSTest 测试：① 生成日历 12+1 期并校验唯一性；② 期间状态正序流转与逆序反结账；③ 非法跳级流转返回失败；④ GetNextCode 并发取号不重复。
+6. 本地手动把新增 .cs 加入对应 .csproj 的 &lt;Compile Include&gt;，然后用 MSBuild.exe &quot;VoionERP.Net.Publish.sln&quot; /p:Configuration=Release 编译通过。
+
+编码约束：
+- 4 空格缩进、左大括号另起一行、中文注释；优先复用 Framework/ 与 Biz/ 现有 helper。
+- 触碰既有表前先 sp_help 或读实体类确认字段，禁止猜测字段名。
+- 不要修改现有核心业务表，不要修改 company 表结构。
+- 不要执行 svn commit；完成后列出新增/修改的 .cs 与 .sql 清单给负责人。
+- 本地 .csproj 改动只用于编译验证，不列入提交范围。
+
+验收标准：Release 编译 0 错误；4 组测试全通过；t_fi_period 状态机拒绝跳级与逆序非法操作；GetNextCode 无重号。</code></pre>
+<hr>
+<h2>七、待确认事项（不编造，M0 前由财务/项目负责人拍板）</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>项</th><th>待确认内容</th><th>责任人</th></tr></thead><tbody><tr><td>默认会计年度</td><td>自然年 1–12 月还是跨年财政年度（各国是否不同）</td><td>财务负责人</td></tr><tr><td>主账簿规则</td><td>每公司是否只设一个主账簿、平行账簿启用哪些准则</td><td>财务负责人</td></tr><tr><td>三国账套清单</td><td>VNVO / THVO / FLVO 对应的 <code>companyid</code> 与本地 GAAP 代码</td><td>B1 调研 + 当地财务</td></tr><tr><td>默认语种</td><td>各公司账簿默认语言取值</td><td>B1 调研 + 当地财务</td></tr><tr><td>种子数据</td><td>核算体系、会计政策、账簿初始记录</td><td>M0 签字后由 A1-02 蓝图定稿</td></tr></tbody></table></div></div></div></body></html>

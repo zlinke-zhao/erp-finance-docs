@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>业账一体化 · 替代金蝶需求分析与开发顺序路线图</title>
+<style>
+:root{
+  --bg:#f6f8fb; --panel:#ffffff; --line:#e2e8f0; --line2:#eef2f7;
+  --text:#0f172a; --muted:#64748b; --sub:#94a3b8;
+  --blue:#2563eb; --cyan:#0891b2; --violet:#7c3aed; --amber:#d97706; --green:#059669; --red:#dc2626;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.04);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:1520px;margin:0 auto;padding:24px 28px 60px}
+header{background:linear-gradient(115deg,#0f172a 0%,#1e3a8a 55%,#1d4ed8 100%);color:#fff;border-radius:16px;padding:28px 32px;box-shadow:var(--shadow)}
+header h1{margin:0 0 8px;font-size:25px;letter-spacing:.3px}
+header p{margin:0;color:#cbd5e1;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:22px}
+.kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:11px;padding:12px 14px}
+.kpi .v{font-size:22px;font-weight:700;line-height:1.2}
+.kpi .l{font-size:11px;color:#cbd5e1;margin-top:4px}
+nav{display:flex;gap:6px;margin:20px 0 16px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 16px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
+nav button:hover{border-color:#93c5fd;color:var(--blue)}
+nav button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+nav a.navlink{display:inline-flex;align-items:center;gap:6px;border:1px solid #a7f3d0;background:#ecfdf5;color:#047857;padding:9px 16px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;text-decoration:none;transition:.15s}
+nav a.navlink:hover{border-color:#059669;background:#d1fae5;color:#065f46}
+section{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--shadow)}
+section.on{display:block}
+h2{font-size:18px;margin:0 0 6px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:4px;height:18px;background:var(--blue);border-radius:3px;display:inline-block}
+h3{font-size:15px;margin:24px 0 10px;color:#1e293b}
+.lead{color:var(--muted);font-size:13px;margin:0 0 16px}
+.conclusion{background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid var(--blue);border-radius:9px;padding:14px 18px;margin-bottom:18px}
+.warn{background:#fff7ed;border:1px solid #fed7aa;border-left:4px solid var(--amber);border-radius:9px;padding:14px 18px;margin-bottom:18px}
+.conclusion b{color:#1d4ed8}.warn b{color:#b45309}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{border:1px solid var(--line);border-radius:11px;padding:16px 18px;background:#fcfdff}
+.card h4{margin:0 0 8px;font-size:14px;color:#1e293b}
+.card ul{margin:0;padding-left:18px;color:#475569;font-size:13px}
+.card li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;color:#334155;font-weight:700;position:sticky;top:0;z-index:2}
+tr:hover td{background:#f8fafc}
+tr.conflict td{background:#fffbeb}
+tr.strategic td{background:#f0f9ff}
+.scroll{max-height:620px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:700;white-space:nowrap}
+.t-P0{background:#fee2e2;color:#b91c1c} .t-P1{background:#fef3c7;color:#b45309} .t-P2{background:#e0e7ff;color:#4338ca}
+.t-已实现{background:#dcfce7;color:#15803d} .t-部分实现{background:#fef9c3;color:#a16207}
+.t-未实现{background:#fee2e2;color:#b91c1c} .t-外部承接{background:#e0e7ff;color:#4338ca} .t-无法复核{background:#f1f5f9;color:#475569}
+.t-复用{background:#dcfce7;color:#15803d} .t-新建{background:#dbeafe;color:#1d4ed8} .t-完善{background:#fae8ff;color:#a21caf} .t-外部收回{background:#ffedd5;color:#c2410c} .t-清理{background:#f1f5f9;color:#475569}
+.t-high{background:#fee2e2;color:#b91c1c} .t-mid{background:#fef3c7;color:#b45309} .t-low{background:#dcfce7;color:#15803d}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding:12px 14px;background:#f8fafc;border:1px solid var(--line);border-radius:10px}
+.controls label{font-size:12px;color:var(--muted);font-weight:700}
+select,input[type=text]{border:1px solid #cbd5e1;border-radius:7px;padding:6px 10px;font-size:12.5px;background:#fff;color:var(--text)}
+.controls .chk{display:flex;align-items:center;gap:5px;font-weight:600;cursor:pointer}
+.gantt-shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:1100px){.gantt-shell{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+.gantt-box{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+.gantt-scroll{overflow-x:auto}
+.gantt{min-width:1120px;position:relative}
+.g-head{display:flex;background:#f1f5f9;border-bottom:1px solid var(--line);height:40px;position:sticky;top:0;z-index:5}
+.g-label{width:190px;flex:0 0 190px;border-right:1px solid var(--line);padding:10px 12px;font-weight:700;font-size:12px;color:#334155;display:flex;align-items:center}
+.g-timeline{flex:1;position:relative;display:flex}
+.g-w{flex:1;border-right:1px solid #e2e8f0;font-size:10.5px;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.g-w.alt{background:rgba(148,163,184,.07)}
+.g-phase-band{display:flex;height:48px;border-bottom:1px solid var(--line)}
+.g-phase{display:flex;align-items:center;justify-content:center;text-align:center;font-size:11.5px;line-height:1.35;font-weight:700;padding:4px 7px;border-right:1px solid var(--line);overflow-wrap:anywhere}
+.g-lane{display:flex;min-height:76px;border-bottom:1px solid var(--line2);position:relative}
+.g-lane:last-child{border-bottom:none}
+.g-lane .g-label{background:#fafbfd;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.g-lane .g-label .nm{font-weight:700;font-size:13px}
+.g-lane .g-label .rl{font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.3}
+.g-track{flex:1;position:relative;background-image:linear-gradient(to right,rgba(226,232,240,.65) 1px,transparent 1px);background-size:calc(100% / 30) 100%}
+.g-track .alt-bg{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to right,rgba(148,163,184,.055) 0,rgba(148,163,184,.055) calc(100% / 30),transparent calc(100% / 30),transparent calc(100% / 15))}
+.bar{position:absolute;height:22px;border-radius:6px;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 8px;cursor:pointer;overflow:hidden;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.12);transition:transform .12s,box-shadow .12s;z-index:2}
+.bar:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.2);z-index:4}
+.bar.sel{outline:2px solid #0f172a;outline-offset:1px;z-index:5}
+.bar .tid{opacity:.85;margin-right:5px;font-size:10px}
+.m-line{position:absolute;top:0;bottom:0;width:1px;border-left:1px dashed #94a3b8;z-index:1;pointer-events:none}
+.m-dia{position:absolute;top:88px;width:11px;height:11px;background:var(--amber);transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 0 1px var(--amber);z-index:6;cursor:pointer}
+.m-dia:hover{background:var(--red);box-shadow:0 0 0 1px var(--red)}
+.detail{position:sticky;top:16px;border:1px solid var(--line);border-radius:11px;padding:16px;background:#fcfdff}
+.detail h3{margin:0 0 4px;font-size:15px}
+.detail .meta{font-size:12px;color:var(--muted);margin-bottom:12px}
+.detail .kv{margin:10px 0;font-size:12.5px}
+.detail .kv b{display:block;color:#334155;margin-bottom:3px;font-size:11.5px}
+.detail .reqs{display:flex;flex-wrap:wrap;gap:4px;max-height:150px;overflow:auto}
+.detail .reqs span{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:4px;padding:1px 5px;font-size:10.5px;cursor:pointer}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.hint{font-size:11.5px;color:var(--sub);margin-top:6px}
+.badge{display:inline-block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.flow span{background:#f1f5f9;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12px;font-weight:600;color:#334155}
+.flow em{color:var(--sub);font-style:normal}
+footer{text-align:center;color:var(--sub);font-size:11.5px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>业账一体化 · 替代金蝶需求分析与开发顺序路线图</h1>
+  <p>23,247 个 ERP 源码文件全量复核 · 仿金蝶云·星空自建 · 多语言 / IFRS / 越泰菲本地化 · 费用支出主线沿用完善</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">66 项</div><div class="l">60 原表复核 + 6 战略新增</div></div>
+    <div class="kpi"><div class="v">28 / 60</div><div class="l">与原表状态冲突（46.7%）</div></div>
+    <div class="kpi"><div class="v">仅 7 项</div><div class="l">源码印证完整实现（11.7%）</div></div>
+    <div class="kpi"><div class="v">5 语种 / 3 准则</div><div class="l">zh·en·vi·th·fil / CAS·IFRS·本地</div></div>
+    <div class="kpi"><div class="v">顺序位 1–30</div><div class="l">仅定先后，非承诺工期</div></div>
+    <div class="kpi"><div class="v">6 个门禁</div><div class="l">M0 基线 ~ M5 金蝶替代切换</div></div>
+  </div>
+</header>
+<nav id="nav">
+  <button class="on" data-t="overview">结论与四项决策</button>
+  <button data-t="review">66 项代码复核台账</button>
+  <button data-t="bench">仿金蝶替代矩阵</button>
+  <button data-t="i18n">多语言·IFRS·三国本地化</button>
+  <button data-t="plan">技术实现方案</button>
+  <button data-t="gantt">开发顺序路线图</button>
+  <button data-t="risk">里程碑与风险</button>
+  <a class="navlink" href="业账一体化_开发需求分析勾选清单.html" target="_blank" rel="noopener">☑ 开发需求分析交付验收清单 ↗</a>
+  <a class="navlink" href="业账一体化_需求分析文档索引.html" target="_blank" rel="noopener">📚 需求分析文档索引 ↗</a>
+  <a class="navlink" href="业账一体化_参考资产复用与适配说明.html" target="_blank" rel="noopener" style="border-color:#ddd6fe;background:#f5f3ff;color:#6d28d9">📚 参考资产适配 ↗</a>
+  <a class="navlink" href="index.html" target="_blank" rel="noopener">🏠 主页 ↗</a>
+</nav>
+
+<section id="overview" class="on">
+  <h2>结论先行：四项决策已落地</h2>
+  <div class="conclusion">
+    <b>① 目标是替代金蝶，不是对接金蝶。</b> 全部账务能力在 ERP 内仿金蝶云·星空自建（多核算体系底座 + 智能会计平台 + 总账收口），外部承接项（费用报销、账龄、进销项）全部收口回 ERP；<code>Kingdee</code> 模块降级为历史数据迁移与并行期对账，切换后下线。
+  </div>
+  <div class="conclusion">
+    <b>② 费用报销沿用「费用支出」主线完善。</b> <code>CostExpenditureServices.cs</code> 已闭环「费用支出 OA 批核 → 自动下推付款申请单（流程202/VAP）→ 付款单草稿」，幂等且有下推日志；在其上补数电票、预算校验、费用分摊、多语言单据与自动制单，不另起系统。
+  </div>
+  <div class="conclusion">
+    <b>③ 多语言 + IFRS + 三国本地化作为横切底座先行。</b> 复用 <code>f_ml_get_language_res</code> / <code>sys_dict_multi</code> 扩展财务全链路；建 CAS/IFRS/本地 GAAP 平行账簿与科目映射；按 VNVO / THVO / FLVO 建可配置本地化规则包。
+  </div>
+  <div class="warn">
+    <b>④ 只定先后次序，不承诺工期。</b> 横轴 1–30 为<b>顺序位</b>，仅表达依赖与开发先后；实际工期按开发员资源另行调度。<b>公共支持底座与会计科目设定绝对优先（序 1–7）</b>。原表「实施状态」不可信：60 项中 <b>28 项冲突（46.7%）</b>，源码印证完整实现仅 <b>7 项（11.7%）</b>。
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>复核方法与判定标准</h4><ul>
+      <li>扫描 VoionCode 下 <b>23,247 个 .cs/.sql</b> 文件（排除 bin/obj/设计器），逐项匹配中文业务词、类名/方法名、数据表名，并人工抽验关键模块源码。</li>
+      <li><b>已实现</b>：完整 UI + Service/Biz + 表读写闭环；<b>部分实现</b>：仅基础资料/单据/外部调度壳；<b>外部承接</b>：由金蝶/帆软/海外系统承担（v3 全部收口）；<b>未实现</b>：零实质代码。</li>
+      <li>原表《实施进度汇总》分组统计各组合计均为 1，因 B 列分组名仅填在每组首行导致 COUNTIFS 只命中首行；修正后 FI 40 / CO 12 / 平台 4 / 基础支撑 4。</li>
+    </ul></div>
+    <div class="card"><h4>同名模块语义陷阱（严禁按名复用）</h4><ul>
+      <li><code>Fixed</code> 是「结报服务端」同步 OA 资产；<code>FixedAssetsReg</code> 是申购登记，均无资产卡片与折旧凭证。</li>
+      <li><code>InvoiceSystem</code> 是销项开票系统；进项发票与应付开票核销未实现。</li>
+      <li><code>CostCalculation</code> 仅 Jenkins 任务触发+锁+状态查询；<code>IMS.WIP</code> 是 WCS/WMS 立库物流，非财务约当分摊。</li>
+      <li><code>CapitalList</code> 是资产资本台账，非出纳；<code>CloseAccount</code> 是业务/存货关账，非财务总账结账。</li>
+      <li><code>CostExpenditure</code> 确实有费用支出下推付款主线；<code>Kingdee/ErExpReimbursementConvertTo</code> 只是对外转换层。</li>
+    </ul></div>
+  </div>
+  <h3>66 项复核结论分布</h3>
+  <div id="tbl-status"></div>
+  <h3>开发先后次序总览（顺序位 1–30，非工期）</h3>
+  <div class="flow">
+    <span>① 公共支持与基线冻结</span><em>→</em><span>② 多语言 + 科目设定 + 多准则映射（最优先）</span><em>→</em>
+    <span>③ 凭证引擎与费用支出主线</span><em>→</em><span>④ 成本资产、预算、三国本地化与法定报表</span><em>→</em>
+    <span>⑤ 一键月结与全链路追溯</span><em>→</em><span>⑥ 金蝶替代切换与验收</span>
+  </div>
+</section>
+
+<section id="review">
+  <h2>66 项代码复核台账（原表 60 项 + 战略新增 6 项）</h2>
+  <p class="lead">⚠ 表示与原表实施状态冲突；蓝色行为本次「替代金蝶 / 国际化」战略新增。点击「#」可跳到开发顺序路线图对应任务。</p>
+  <div class="controls">
+    <label>只看冲突</label><select id="r-conf"><option value="">全部</option><option value="1">仅冲突项</option><option value="0">仅一致项</option></select>
+    <label>来源</label><select id="r-src"><option value="">全部</option><option>原表</option><option>战略新增</option></select>
+    <label>复核结论</label><select id="r-ver"><option value="">全部</option><option>已实现</option><option>部分实现</option><option>外部承接</option><option>未实现</option><option>无法复核</option></select>
+    <label>优先级</label><select id="r-pri"><option value="">全部</option><option>P0</option><option>P1</option><option>P2</option></select>
+    <input type="text" id="r-kw" placeholder="搜索功能项 / 证据 / 模块…" style="min-width:200px">
+    <span class="badge" id="r-count"></span>
+  </div>
+  <div class="scroll"><table id="tbl-review"></table></div>
+</section>
+
+<section id="bench">
+  <h2>仿金蝶替代建设矩阵（23 个模块域）</h2>
+  <p class="lead">「公司 ERP 源码真实基线」按源码复核修正；费用报销改为沿用费用支出主线完善，外部承接项全部收口回 ERP，Kingdee 仅保留迁移/并行对账。</p>
+  <div class="scroll"><table id="tbl-bench"></table></div>
+</section>
+
+<section id="i18n">
+  <h2>多语言 · 国际财务标准 · 三国本地化</h2>
+  <div class="grid2">
+    <div class="card"><h4>多语言：复用框架机制，扩展到财务全链路</h4><ul>
+      <li>已有 <code>f_ml_get_language_res(表,主键,字段,@languageCode)</code>、<code>sys_dict_multi</code>、控件 <code>LanguageId</code>，BOM 服务已有越/泰/菲翻译。</li>
+      <li>统一财务多语言资源表与术语库，覆盖科目/凭证/账簿/报表/费用支出与付款单据打印。</li>
+      <li>支持 zh-CN / en-US / vi-VN / th-TH / fil-PH，金额与日期格式随账套本地化；<b>建模阶段内置，不做事后补丁</b>。</li>
+    </ul></div>
+    <div class="card"><h4>国际财务标准：CAS / IFRS / 本地 GAAP</h4><ul>
+      <li>「账簿 × 会计政策 × 准则」三元组 + <code>t_bd_accountStdMap</code> 科目准则映射，支持平行账簿与差异调账。</li>
+      <li>覆盖 IAS 21 外币折算、IFRS 15 收入、IFRS 16 租赁、IFRS 9 金融工具、IFRS 10 合并、IAS 12 所得税。</li>
+      <li>同一凭证数据按准则切换输出 CAS / IFRS 法定报表，并叠加三国本地报表模板；IFRS 目前全库零命中。</li>
+    </ul></div>
+  </div>
+  <h3>本地化差异矩阵</h3>
+  <table id="tbl-loc"></table>
+  <h3>费用支出主线完善（不另起报销系统）</h3>
+  <div class="flow">
+    <span>费用支出单 cost_expenditureHD</span><em>→</em><span>OA 批核（幂等）</span><em>→</em>
+    <span>付款申请单 VAP / 流程202</span><em>→</em><span>付款单 PaymentSlip</span><em>→</em>
+    <span>凭证模板引擎自动制单</span>
+  </div>
+  <div class="card"><ul>
+    <li>补数电票 OCR/验真/电子附件归档、预算事前校验、费用分摊到部门/订单、多语言单据打印与 <code>t_fi_docVoucherRel</code> 防重关联。</li>
+    <li>泰国 THVO 走 AP 发票池下推付款单的既有特例保留，升级为 <code>t_fi_localizationRule</code> 可配置策略，不破坏现有幂等。</li>
+    <li><code>Kingdee/ErExpReimbursementConvertTo</code> 仅作历史在途单据迁移与并行对账，切换后下线。</li>
+  </ul></div>
+  <p class="hint">三国具体税种、税率、发票与法定报表字段，须由当地财务/税务顾问确认后录入配置包，不在代码硬编码。</p>
+</section>
+
+<section id="plan">
+  <h2>技术实现方案</h2>
+  <h3>6.1 总体架构：沿用现有五层，新增三个模块群 + 两个横切底座</h3>
+  <div class="grid2">
+    <div class="card"><h4>横切底座 FiI18n / FiLocalization（最优先）</h4><ul><li>五语种资源表与术语库、打印本地化</li><li>国别规则包（VNVO/THVO/FLVO）、准则映射</li><li>取代散落在业务代码中的账套硬编码</li></ul></div>
+    <div class="card"><h4>Modules/FiFoundation · 核算底座</h4><ul><li>账簿与核算体系、会计期间状态机</li><li>期初余额与试算平衡、结束初始化</li><li>复用 RoleRight 平台权限，补凭证级审计</li></ul></div>
+    <div class="card"><h4>Modules/VoucherEngine · 智能会计平台（从零建）</h4><ul><li>分录类型与凭证模板配置引擎</li><li>费用支出/出入库/收付款单据自动制单</li><li>唯一键幂等去重与业财单据对账</li></ul></div>
+    <div class="card"><h4>Modules/MonthClose · 月结编排器</h4><ul><li>前置检查清单与异常阻断预警</li><li>瀑布式结账顺序控制</li><li>逆序反结账与留痕；接入现有业务关账</li></ul></div>
+  </div>
+  <h3>6.2 核心数据模型（建议新增 / 扩展表）</h3>
+  <table id="tbl-model"></table>
+  <h3>6.3 关键技术方案</h3>
+  <div class="grid2">
+    <div class="card"><h4>凭证模板引擎（仿金蝶智能会计平台）</h4><ul>
+      <li>模板键：业务单据类型 + 组织 + 账簿 + 事件（审核/入库/出库/计提）。</li>
+      <li>配置借贷分录规则：科目取数、核算维度映射、金额来源、币别与汇率、现金流量项目。</li>
+      <li>生成前预览分录；<code>t_fi_docVoucherRel</code> 唯一键（单据类型+单据ID+分录类型）保证幂等防重。</li>
+    </ul></div>
+    <div class="card"><h4>多账簿、多准则与追溯</h4><ul>
+      <li>以现有 <code>t_bd_account*</code> 扩展「账簿 × 会计政策 × 准则」三元组，IFRS 与 CAS 平行。</li>
+      <li><code>t_fi_reconcile</code> 统一应收应付、收付款、预收预付核销；暂估冲回模式实施期一次性选定。</li>
+      <li><code>t_fi_period</code> 集中管控期间状态，所有财务写入口统一校验。</li>
+    </ul></div>
+  </div>
+  <h3>6.4 月结瀑布顺序（仿金蝶云·星空）</h3>
+  <div class="flow">
+    <span>业务端清理待审核单据</span><em>→</em><span>库存关账 / 负库存清理</span><em>→</em><span>存货核算</span><em>→</em>
+    <span>应付</span><em>→</em><span>应收</span><em>→</em><span>固定资产（折旧）</span><em>→</em><span>出纳</span><em>→</em>
+    <span>自动制单与业财对账</span><em>→</em><span>期末调汇</span><em>→</em><span>结转损益</span><em>→</em><span>总账结账</span><em>→</em><span>CAS/IFRS/本地报表</span>
+  </div>
+  <p class="hint">每步前置检查：待审核单据、负库存、异常余额、未生成凭证、借贷不平、存货收发存与总账余额对账；异常阻断并输出清单，严禁手工调平。反结账必须逆序退回。</p>
+</section>
+
+<section id="gantt">
+  <h2>三人开发顺序路线图（顺序位 1–30，非工期承诺）</h2>
+  <div class="warn"><b>重要说明：</b>横轴仅为<b>先后次序与依赖</b>的逻辑位置，不表示周数或日历工期；实际工期与公司人力调度另行确定。公共支持底座与会计科目设定在序 1–7 最优先完成。</div>
+  <p class="lead">点击任务条查看前置依赖、覆盖需求编号、交付物与风险；点击橙色菱形查看里程碑。上方「66 项代码复核台账」可点需求编号反查任务。</p>
+  <div class="controls">
+    <label>开发员</label><select id="g-dev"><option value="">全部</option><option value="A">开发员 A</option><option value="B">开发员 B</option><option value="C">开发员 C</option></select>
+    <label>阶段</label><select id="g-phase"><option value="">全部</option></select>
+    <label class="chk"><input type="checkbox" id="g-mile" checked> 显示里程碑</label>
+    <span class="badge" id="g-count"></span>
+  </div>
+  <div class="gantt-shell">
+    <div class="gantt-box"><div class="gantt-scroll"><div class="gantt" id="gantt"></div></div>
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>开发员 A · 公共底座/科目/凭证/国际准则报表/月结</span>
+        <span><i style="background:#0891b2"></i>开发员 B · 费用支出主线/往来资金/税务/三国本地化</span>
+        <span><i style="background:#7c3aed"></i>开发员 C · 成本资产/预算利润中心/准则差异适配</span>
+        <span><i style="background:#d97706;transform:rotate(45deg)"></i>里程碑门禁</span>
+      </div>
+    </div>
+    <aside class="detail" id="detail"><h3>任务详情</h3><p class="meta">点击左侧任务条查看详细信息</p></aside>
+  </div>
+  <h3>任务明细表（含覆盖需求与交付物）</h3>
+  <div class="scroll"><table id="tbl-tasks"></table></div>
+</section>
+
+<section id="risk">
+  <h2>里程碑门禁（按先后次序）</h2>
+  <table id="tbl-mile"></table>
+  <h3>风险清单与对策</h3>
+  <table id="tbl-risk"></table>
+  <h3>项目管理机制</h3>
+  <div class="grid2">
+    <div class="card"><h4>基线与最优先门禁</h4><ul>
+      <li><b>M0 基线门禁</b>：以 66 项代码复核台账为唯一需求基线，禁止再引用原表「实施状态」排期，财务负责人 + 项目负责人签字冻结。</li>
+      <li><b>M1 最优先门禁</b>：多语言底座、会计科目设定与 CAS/IFRS/本地准则映射必须先通过，再启动凭证引擎。</li>
+      <li>每周例会：交付物验收、阻塞与变更评审。</li>
+    </ul></div>
+    <div class="card"><h4>调度分离与验收</h4><ul>
+      <li>本路线图只定义<b>先后次序与依赖</b>；具体工期、人力投入与并行批次按公司开发员资源另行调度。</li>
+      <li>验收口径建议：自动制单率 ≥ 70%、业财余额零差异、首个完整月结一次通过、P0 全部关闭、金蝶口径差异清零。</li>
+    </ul></div>
+  </div>
+</section>
+<footer>v3 替代金蝶 · 国际化版 · 依据 ERP 源码证据重算 · 顺序位 1–30 仅表达开发先后，不代表工期承诺</footer>
+</div>
+<script>
+const D = {"devs": [{"key": "A", "name": "开发员 A", "role": "公共底座 / 科目 / 凭证 / 国际准则报表 / 月结", "suggest": "建议人选：江国国", "color": "#2563eb"}, {"key": "B", "name": "开发员 B", "role": "费用支出主线 / 往来资金 / 税务 / 三国本地化", "suggest": "建议人选：陈鸿飞", "color": "#0891b2"}, {"key": "C", "name": "开发员 C", "role": "成本资产 / 预算利润中心 / 准则差异适配", "suggest": "建议人选：王杰", "color": "#7c3aed"}], "phases": [{"id": "S0", "name": "① 公共支持与基线冻结", "w1": 1, "w2": 2, "color": "#64748b"}, {"id": "S1", "name": "② 多语言、科目设定与多准则映射（最优先）", "w1": 3, "w2": 7, "color": "#2563eb"}, {"id": "S2", "name": "③ 凭证引擎与业财闭环（含费用支出主线）", "w1": 8, "w2": 16, "color": "#0891b2"}, {"id": "S3", "name": "④ 成本资产、预算、三国本地化与法定报表", "w1": 17, "w2": 24, "color": "#7c3aed"}, {"id": "S4", "name": "⑤ CAS/IFRS 报表与一键月结", "w1": 25, "w2": 28, "color": "#d97706"}, {"id": "S5", "name": "⑥ 金蝶替代切换与验收", "w1": 29, "w2": 30, "color": "#059669"}], "reqs": [{"no": 1, "grp": "一、财务会计FI", "mod": "总账GL", "item": "科目体系、多账簿、中国准则+IFRS多准则并行", "status": "待实施", "prog": 0.0, "owner": "曾绳华", "dev": "江国国", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "无 AccountingBook / IFRS / 多准则 / 会计政策代码；命中696行多为'账套'业务泛词", "gap": "按替代金蝶目标从零建多组织/多账簿/多准则核算底座；现有仅单 companyid 维度", "confidence": "高", "conflict": false}, {"no": 2, "grp": "一、财务会计FI", "mod": "总账GL", "item": "多维度辅助核算：客户、供应商、部门、项目、产品、班组", "status": "已完成", "prog": 1.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "FinancialAccountingSubject.UI/AccountDimensionView.cs(48)、IAccountService.DoSaveforAccountDimension", "gap": "仅基础资料维护，无凭证/分录使用核算维度", "confidence": "高", "conflict": true}, {"no": 3, "grp": "一、财务会计FI", "mod": "总账GL", "item": "会计科目、科目类别、会计要素、科目表", "status": "已完成", "prog": 1.0, "owner": "", "dev": "", "priority": "P0", "strategy": "复用", "source": "原表", "verified": "已实现", "evidence": "AccountGroupView.cs / AccountTypeView.cs / AccountMainView.cs、IAccountService.DoSaveforAccountGroup/Type", "gap": "科目基础资料完整，需补账簿与准则维度关联", "confidence": "高", "conflict": false}, {"no": 4, "grp": "一、财务会计FI", "mod": "总账GL", "item": "币别、计量单位组列表", "status": "已完成", "prog": 1.0, "owner": "", "dev": "", "priority": "P0", "strategy": "复用", "source": "原表", "verified": "已实现", "evidence": "Modules/UnitSet(115文件)、18汇率设置、Models/t_bd_currency、t_bd_unit", "gap": "币别与计量单位维护成熟", "confidence": "高", "conflict": false}, {"no": 5, "grp": "一、财务会计FI", "mod": "总账GL", "item": "现金流量项目", "status": "进行中", "prog": 0.6, "owner": "", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "GlCashflowView.cs(61)、GlCashflowGroupDialog.cs(36)", "gap": "现金流量项目基础资料已建，缺现金流量表取数勾稽；原表60%基本属实", "confidence": "高", "conflict": false}, {"no": 6, "grp": "一、财务会计FI", "mod": "总账GL", "item": "汇率体系、会计政策、会计核算体系、结算方式", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "ExchangeRateSet(22文件)、18汇率设置(21文件)、t_bd_currencyConversionRecord", "gap": "仅汇率维护；会计政策、核算体系、结算方式无代码", "confidence": "高", "conflict": true}, {"no": 7, "grp": "一、财务会计FI", "mod": "总账GL", "item": "凭证管理：手工凭证、业务单据自动生成凭证（业财自动制单）", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "全库无 voucher/凭证/制单 源文件；77行命中为订单/报价'凭据'语义", "gap": "手工凭证录入与业务自动制单均需从零建，属最大缺口", "confidence": "高", "conflict": false}, {"no": 8, "grp": "一、财务会计FI", "mod": "总账GL", "item": "凭证管理：凭证审核、反审核、红字冲销、电子附件归档", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "StoreInService.RedReversal.cs / StockOutReversalRules.cs 属业务入库红冲", "gap": "凭证审核/反审核/红冲/电子附件归档全缺", "confidence": "高", "conflict": false}, {"no": 9, "grp": "一、财务会计FI", "mod": "总账GL", "item": "期末处理：自动损益结转、期末调汇、待摊预提、自动月结关账", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "CloseAccount(18文件)、CloseAccountService.Get_Close_Account、框架 CloseAccountHelp(37)", "gap": "仅有业务/存货月末关账；无期末调汇、损益结转、待摊预提", "confidence": "高", "conflict": true}, {"no": 10, "grp": "一、财务会计FI", "mod": "总账GL", "item": "期末处理：跨年账务、调整期凭证", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "仅4行库存报表SQL命中'跨年'", "gap": "跨年账务、调整期凭证无实现", "confidence": "高", "conflict": false}, {"no": 11, "grp": "一、财务会计FI", "mod": "总账GL", "item": "账簿查询：总账、明细账、多栏账、科目余额表、全链路联查追溯", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "仅差异对账SQL(陈鸿飞)命中，无总账/明细账/多栏账/余额表界面", "gap": "账簿查询体系需随凭证模块从零建", "confidence": "高", "conflict": false}, {"no": 12, "grp": "一、财务会计FI", "mod": "应收管理AR", "item": "客户信息管理", "status": "已完成", "prog": 1.0, "owner": "赵志勇", "dev": "", "priority": "P0", "strategy": "复用", "source": "原表", "verified": "已实现", "evidence": "Modules/Customer(19文件)、CustomerServicesNew.cs(132)、frmCustomerNew.cs", "gap": "客户主数据与业务流程成熟", "confidence": "高", "conflict": false}, {"no": 13, "grp": "一、财务会计FI", "mod": "应收管理AR", "item": "应收账款管理、收款单管理", "status": "已完成", "prog": 1.0, "owner": "", "dev": "", "priority": "P0", "strategy": "复用", "source": "原表", "verified": "已实现", "evidence": "AccountReceivableService.cs(337)/Sync.cs(312)、OutReceiptService.cs(198)、FReceipt", "gap": "业务应收单与收款单已闭环；财务核销/账龄另计(#16/#17)", "confidence": "高", "conflict": false}, {"no": 14, "grp": "一、财务会计FI", "mod": "应收管理AR", "item": "", "status": "已完成", "prog": 1.0, "owner": "", "dev": "", "priority": "P2", "strategy": "清理", "source": "原表", "verified": "无法复核", "evidence": "原表功能项为空，无任何可比对需求描述", "gap": "建议补录具体功能项或删除该行，避免统计虚高", "confidence": "高", "conflict": true}, {"no": 15, "grp": "一、财务会计FI", "mod": "应收管理AR", "item": "银行流水外部数据导入→认领客户→自动生成收款单", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "仅 PaymentSlipDL.cs 1行注释提及'流水'", "gap": "银行流水文件导入、认领规则、自动生成收款单全缺", "confidence": "高", "conflict": false}, {"no": 16, "grp": "一、财务会计FI", "mod": "应收管理AR", "item": "应收收款核销、预收冲应收、应收转应付", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "AccountReceivable 中 coRcvBacklst 冲回明细表、CheckCobackCorcvnum", "gap": "有业务退货/冲回处理，无财务收款核销、预收冲应收、应收转应付", "confidence": "高", "conflict": true}, {"no": 17, "grp": "一、财务会计FI", "mod": "应收管理AR", "item": "应收账龄、逾期预警、坏账计提、坏账核销处理", "status": "待实施", "prog": 0.35, "owner": "", "dev": "应收账龄目前在帆软已经实行", "priority": "P1", "strategy": "外部收回", "source": "原表", "verified": "外部承接", "evidence": "表注'应收账龄目前在帆软已经实行'；ERP内无账龄/坏账代码", "gap": "帆软承担账龄展示，ERP需补核销与坏账计提口径并对齐", "confidence": "高", "conflict": true}, {"no": 18, "grp": "一、财务会计FI", "mod": "应付管理AP", "item": "供应商信息管理", "status": "已完成", "prog": 1.0, "owner": "赵志勇", "dev": "", "priority": "P0", "strategy": "复用", "source": "原表", "verified": "已实现", "evidence": "Modules/Suppliers(27文件)、SuppliersNew(27文件)、SupplierService", "gap": "供应商主数据成熟，注意新旧并存需确认主线", "confidence": "高", "conflict": false}, {"no": 19, "grp": "一、财务会计FI", "mod": "应付管理AP", "item": "应付账款管理、付款单管理、付款申请单", "status": "已完成", "prog": 1.0, "owner": "", "dev": "", "priority": "P0", "strategy": "复用", "source": "原表", "verified": "已实现", "evidence": "PaymentSlip(37文件)、AcPayRequest(29)、APInvoiceRecord(18)、PaymentSlipFromAP.Tests.cs", "gap": "应付单/付款单/付款申请业务单据已闭环", "confidence": "高", "conflict": false}, {"no": 20, "grp": "一、财务会计FI", "mod": "应付管理AP", "item": "进项发票、应付开票核销", "status": "已完成", "prog": 1.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "InvoiceSystem = '开票系统'(2345行) 为销项开票", "gap": "销项开票已建；进项发票抓取与应付开票核销未实现，原表'已完成'高估", "confidence": "高", "conflict": true}, {"no": 21, "grp": "一、财务会计FI", "mod": "应付管理AP", "item": "采购订单+入库单+发票三单自动校验匹配", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "全库'三单匹配/三单校验'零命中", "gap": "采购订单+入库单+发票自动校验需从零建", "confidence": "高", "conflict": false}, {"no": 22, "grp": "一、财务会计FI", "mod": "应付管理AP", "item": "应付付款核销、预付冲应付、应付转应收", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "'应付核销/预付冲应付/应付转应收'零命中", "gap": "应付核销引擎需从零建", "confidence": "高", "conflict": false}, {"no": 23, "grp": "一、财务会计FI", "mod": "应付管理AP", "item": "应付账龄、到期付款计划、暂估入库与暂估自动冲回", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "仅 Kingdee 对接层注释提及暂估，无业务实现", "gap": "应付账龄、到期付款计划、暂估入库与自动冲回全缺", "confidence": "高", "conflict": false}, {"no": 24, "grp": "一、财务会计FI", "mod": "资金&出纳管理", "item": "票据全生命周期管理", "status": "待实施", "prog": 0.0, "owner": "曾绳华", "dev": "", "priority": "P1", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "'应收票据/应付票据/票据管理'零命中", "gap": "票据全生命周期需从零建", "confidence": "高", "conflict": false}, {"no": 25, "grp": "一、财务会计FI", "mod": "资金&出纳管理", "item": "现金管理、银行存款管理、资金调拨、现金收支管理、出纳报表", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "CapitalList(796行)实为资产/资本台账(CapitalState/oldlotno)，非出纳现金银行", "gap": "现金/银行存款/资金调拨/出纳报表全缺，原命中属语义误判", "confidence": "高", "conflict": false}, {"no": 26, "grp": "一、财务会计FI", "mod": "资金&出纳管理", "item": "银行账户管理、对账单管理", "status": "进行中", "prog": 0.6, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "UnitSet/UI/BankAccountSet/BankAccountSetView.cs(23)、BankAccountService.imethod.cs(14)", "gap": "银行账户设置已建；银行对账单管理缺失，原表60%需拆分口径", "confidence": "高", "conflict": false}, {"no": 27, "grp": "一、财务会计FI", "mod": "资金&出纳管理", "item": "资金日报、周资金预测、月度资金收支计划", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "Modules/CapitalMonthValue(14文件)、CapitalMonthValue.Biz/MyBiz.cs", "gap": "有月度资金/资产值台账，需核实业务口径；资金日报、周预测缺", "confidence": "中", "conflict": true}, {"no": 28, "grp": "一、财务会计FI", "mod": "固定资产AM", "item": "资产新增、调拨、变更、维修、拆分、清理报废", "status": "待实施", "prog": 0.0, "owner": "曾绳华", "dev": "李凯奇", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "PrintFiveReg/FixedAssetsReg/FixedassetsRegMain.cs(622行)'生成申购单'；Fixed=结报同步OA", "gap": "仅申购登记与结报，无资产卡片调拨/变更/维修/拆分/报废", "confidence": "高", "conflict": true}, {"no": 29, "grp": "一、财务会计FI", "mod": "固定资产AM", "item": "多折旧方法、按月自动计提折旧、自动生成折旧凭证", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "19.工单实际成本核算/EquipmentDepreciation(42文件)为生产设备折旧入成本", "gap": "无固定资产折旧方法/按月自动计提/折旧凭证；设备折旧可复用规则", "confidence": "高", "conflict": true}, {"no": 30, "grp": "一、财务会计FI", "mod": "固定资产AM", "item": "在建工程归集、完工自动转固、资产减值核算", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "在建工程/转固/资产减值零命中", "gap": "需从零建", "confidence": "高", "conflict": false}, {"no": 31, "grp": "一、财务会计FI", "mod": "固定资产AM", "item": "定期盘点、盘盈盘亏账务处理、资产台账报表", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "AdjustStock/StockTake 命中均为存货盘点", "gap": "固定资产盘点与盘盈盘亏账务处理未实现", "confidence": "高", "conflict": false}, {"no": 32, "grp": "一、财务会计FI", "mod": "费用报销管理", "item": "费用报销、预付申请", "status": "已完成", "prog": 1.0, "owner": "曾绳华", "dev": "飞鸽", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "CostExpenditureServices.cs(1457行)：费用支出OA批核后自动下推付款申请单(流程202/VAP)→付款单草稿；ICostExpenditureServices.GeneratePaymentSlipByPaymentRequest、CostPaymentRequestAutoApprovalHelper、PaymentSlip.BatchGeneratePaymentSlip 已闭环", "gap": "沿用'费用支出→付款申请单→付款单'现有主线完善，补数电票、预算校验、费用分摊、多语言单据与凭证接入；Kingdee/ErExpReimbursementConvertTo 仅作历史迁移/并行对账", "confidence": "高", "conflict": true}, {"no": 33, "grp": "一、财务会计FI", "mod": "费用报销管理", "item": "数电票识别、电子发票验真、电子附件上传归档", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "Modules内仅报关单'EcusDraftField(SO_TN_HDTM)电子发票接收号'字段", "gap": "数电票识别、验真、附件归档全缺", "confidence": "高", "conflict": false}, {"no": 34, "grp": "一、财务会计FI", "mod": "费用报销管理", "item": "费用事前预算拦截、超预算管控、费用分摊到部门/订单", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "Models/VoionERP.Models/overBudgetaLog.cs、budgetData 含超预算申请人/批核人字段", "gap": "有超预算申请审批雏形，无事前实时拦截与费用分摊", "confidence": "高", "conflict": true}, {"no": 35, "grp": "一、财务会计FI", "mod": "税务管理", "item": "税种设置", "status": "待实施", "prog": 0.0, "owner": "赵志勇", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "TaxDeclareApply(15文件)、TaxDeclareApplyFromAPItem.cs(58)含税项明细", "gap": "有申报单税项，无独立税种/税率主数据维护", "confidence": "中", "conflict": true}, {"no": 36, "grp": "一、财务会计FI", "mod": "税务管理", "item": "纳税申报、出口退税", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "TaxDeclareApplyServices.cs(70)、TaxDeclareApply.sql(42)", "gap": "纳税申报审批申请已建；正式申报与出口退税未实现", "confidence": "高", "conflict": true}, {"no": 37, "grp": "一、财务会计FI", "mod": "税务管理", "item": "进项发票自动抓取、销项开票、进销项税负分析、税务风险预警", "status": "待实施", "prog": 0.5, "owner": "", "dev": "进项/销项发票海外已经推行", "priority": "P1", "strategy": "外部收回", "source": "原表", "verified": "外部承接", "evidence": "表注'进项/销项发票海外已经推行'；ERP内无进销项税负分析代码", "gap": "需将海外现行规则收口回ERP并与税务模块集成，原表50%非ERP内进度", "confidence": "高", "conflict": true}, {"no": 38, "grp": "一、财务会计FI", "mod": "财务报表&合并报表", "item": "利润表、资产负债表、现金流量表", "status": "待实施", "prog": 0.0, "owner": "赵志勇", "dev": "", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "Modules/**/*.cs 搜'资产负债表/利润表/现金流量表'零命中；仅零散SQL报表", "gap": "三大法定财务报表需从零建（依赖凭证与科目余额）", "confidence": "高", "conflict": false}, {"no": 39, "grp": "一、财务会计FI", "mod": "财务报表&合并报表", "item": "多维度利润表（产品/车间/客户/生产订单）", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "仅报价/订单毛利SQL零星命中，无多维利润表功能", "gap": "按产品/车间/客户/订单多维利润表需从零建", "confidence": "高", "conflict": false}, {"no": 40, "grp": "一、财务会计FI", "mod": "财务报表&合并报表", "item": "内部往来抵消、多层组织合并报表、自动生成抵消分录", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P2", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "'合并报表/抵消分录'全库零命中", "gap": "内部往来抵消、多层组织合并从零建", "confidence": "高", "conflict": false}, {"no": 41, "grp": "二、管理会计CO", "mod": "生产成本核算", "item": "成本计算、成本分析", "status": "已完成", "prog": 1.0, "owner": "赵志勇", "dev": "王杰", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "CostCalculationServices.cs 仅 TriggerAndMonitorJob(Jenkins)、锁、状态查询", "gap": "成本算法在外部Jenkins任务，ERP内无完整成本计算与分析；原表'已完成'高估", "confidence": "高", "conflict": true}, {"no": 42, "grp": "二、管理会计CO", "mod": "生产成本核算", "item": "原材料/半成品/产成品成本核算（移动平均/先进先出/标准成本）", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "InvtPriceSet(274)、CustInvtPriceSet(78)、PaperCostPriceSet 偏销售/报价计价", "gap": "缺原材料/半成品/产成品的移动平均/FIFO/标准成本核算引擎", "confidence": "中", "conflict": true}, {"no": 43, "grp": "二、管理会计CO", "mod": "生产成本核算", "item": "生产订单自动归集领料、人工、制造费用", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "CostExpenditure(24文件)、19.工单实际成本核算(20文件)", "gap": "有费用支出单与工单实际成本数据，缺生产订单自动归集规则", "confidence": "高", "conflict": true}, {"no": 44, "grp": "二、管理会计CO", "mod": "生产成本核算", "item": "WIP在产品成本分摊、完工产品成本计算、废品成本核算", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "IMS.WIP(210文件/WIPBiz 4839行)为WCS/WMS立库物流匹配，非财务约当产量分摊", "gap": "在产品成本分摊、完工/废品成本核算需从零建，勿误判为已实现", "confidence": "高", "conflict": false}, {"no": 45, "grp": "二、管理会计CO", "mod": "生产成本核算", "item": "标准成本+实际成本双轨核算、量差价差差异分析", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "est_cost_process/est_cost_pono 等属报价估算模型", "gap": "无标准成本+实际成本双轨与量差价差分析", "confidence": "高", "conflict": true}, {"no": 46, "grp": "二、管理会计CO", "mod": "生产成本核算", "item": "生产订单成本追溯、单品单位成本、生产成本月结", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "ProActualCost/ProductActualCostServices.cs、MachineDepreciation", "gap": "有工单实际成本数据，缺订单级追溯、单品成本与生产成本财务月结", "confidence": "高", "conflict": true}, {"no": 47, "grp": "二、管理会计CO", "mod": "利润中心&项目核算", "item": "车间、产品线、事业部独立利润核算", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P2", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "命中多为Production_HD_View/DeptEditView部门字段", "gap": "车间/产品线/事业部独立利润核算未实现", "confidence": "高", "conflict": false}, {"no": 48, "grp": "二、管理会计CO", "mod": "利润中心&项目核算", "item": "内部交易、内部转移定价、内部往来结算", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P2", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "仅3行订单/Kingdee泛词命中", "gap": "内部交易、转移定价、内部往来结算未实现", "confidence": "高", "conflict": false}, {"no": 49, "grp": "二、管理会计CO", "mod": "利润中心&项目核算", "item": "生产订单、研发项目、维修项目独立盈亏核算", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P2", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "仅 cost_expenditure_dl.cs 2行命中", "gap": "订单/研发/维修项目独立盈亏未实现", "confidence": "高", "conflict": false}, {"no": 50, "grp": "二、管理会计CO", "mod": "全面预算管理", "item": "预算编制", "status": "已完成", "prog": 1.0, "owner": "曾绳华（最后实施）", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "AccountBudget(14文件)、budgetHd/budget_dl、IAccountBudgetService 仅查询与明细修改", "gap": "偏预算数据录入与人力预算，非全面预算编制闭环；原表'已完成'高估", "confidence": "高", "conflict": true}, {"no": 51, "grp": "二、管理会计CO", "mod": "全面预算管理", "item": "预算下达、业务执行实时控制、超预算拦截", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "overBudgetaLog.cs、budgetData 超预算申请/批核字段", "gap": "有超预算审批流，无预算下达与业务执行实时拦截", "confidence": "高", "conflict": true}, {"no": 52, "grp": "二、管理会计CO", "mod": "全面预算管理", "item": "预算vs实际对比、预算调整、预算执行分析报表", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "GetBudgetDetail.cs '直接人力预算执行情况'、AccountBudgetService.cs(40)", "gap": "有执行查询，缺全面预算vs实际对比、调整与多维护分析", "confidence": "中", "conflict": true}, {"no": 53, "grp": "三、业财一体化平台", "mod": "自动制单", "item": "采购入库、销售出库、生产领料、完工入库自动生成财务凭证", "status": "待实施", "prog": 0.2, "owner": "赵志勇", "dev": "肖志强", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "全库'凭证模板/自动生成凭证/自动制单'零命中", "gap": "采购入库/销售出库/生产领料/完工入库自动制单全缺，原表20%无代码支撑", "confidence": "高", "conflict": false}, {"no": 54, "grp": "三、业财一体化平台", "mod": "流水认领", "item": "外部银行流水自动匹配业务、自动生成收付款单据", "status": "待实施", "prog": 0.0, "owner": "", "dev": "陈鸿飞", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "仅 PaymentSlipDL.cs 1行注释", "gap": "银行流水自动匹配业务与生成收付款单据全缺", "confidence": "高", "conflict": false}, {"no": 55, "grp": "三、业财一体化平台", "mod": "单据核销", "item": "收付款单自动核销往来，业务财务一键对账", "status": "待实施", "prog": 0.0, "owner": "", "dev": "陈鸿飞", "priority": "P0", "strategy": "新建", "source": "原表", "verified": "未实现", "evidence": "'自动核销/一键对账/业财对账'零命中", "gap": "收付款自动核销与业务财务一键对账需从零建", "confidence": "高", "conflict": false}, {"no": 56, "grp": "三、业财一体化平台", "mod": "全链路追溯", "item": "订单→出入库→发票→收付款→凭证联查审计追溯", "status": "待实施", "prog": 0.2, "owner": "", "dev": "肖志强", "priority": "P1", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "命中829行主要为MRP/APS/Orders业务单据追溯，无订单→凭证链路", "gap": "业务单据联查有基础，但财务凭证环节缺失，全链路无法贯通", "confidence": "高", "conflict": true}, {"no": 57, "grp": "四、系统基础支撑功能", "mod": "公共支撑", "item": "多账套、多工厂独立核算+集团统一合并", "status": "待实施", "prog": 0.0, "owner": "赵志勇", "dev": "江国国", "priority": "P2", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "系统按 companyid 支持多公司业务，无独立账套与集团合并", "gap": "多账套多工厂独立核算与集团合并需从零建", "confidence": "高", "conflict": true}, {"no": 58, "grp": "四、系统基础支撑功能", "mod": "公共支撑", "item": "多币种业务、外币折算、期末自动调汇", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "ExchangeRateSet、InvoiceSystemAbroadMainView(18)外贸报价汇率", "gap": "有汇率与外币报价，无外币折算与期末自动调汇", "confidence": "高", "conflict": true}, {"no": 59, "grp": "四、系统基础支撑功能", "mod": "公共支撑", "item": "分级权限、操作日志、完整审计痕迹", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "复用", "source": "原表", "verified": "已实现", "evidence": "RoleRightNew(40文件)、RoleRight(31)、d_my_menu、sys_module_dict、Framework日志", "gap": "平台级分级权限与操作日志成熟，需补凭证级审计痕迹", "confidence": "高", "conflict": true}, {"no": 60, "grp": "四、系统基础支撑功能", "mod": "公共支撑", "item": "一键自动月结、关账校验、结账异常预警", "status": "待实施", "prog": 0.0, "owner": "", "dev": "", "priority": "P0", "strategy": "完善", "source": "原表", "verified": "部分实现", "evidence": "CloseAccount(18文件)、CloseAccountView.cs(169)、CloseAccountHelp(37)", "gap": "仅业务/存货月结关账；一键财务月结、关账校验、异常预警缺", "confidence": "高", "conflict": true}, {"no": 61, "group": "战略新增", "mod": "多语言与国际化底座", "item": "多语言与国际化底座", "status": "—", "owner": "项目组", "source": "战略新增", "verified": "部分实现", "evidence": "SQL/20250704_p_rpt_KZPurchaseOrder_规格改成采购单尺寸_陈勇.sql（f_ml_get_language_res、@languageCode）、sys_dict_multi、BomDesign/Services/VBomModelService.cs(3047行)", "gap": "框架机制仅覆盖生产报表与BOM，财务全链路未覆盖；扩展五语种与术语库", "confidence": "高", "priority": "P0", "strategy": "完善", "conflict": false}, {"no": 62, "group": "战略新增", "mod": "国际财务标准（IFRS）与准则映射", "item": "国际财务标准（IFRS）与准则映射", "status": "—", "owner": "项目组", "source": "战略新增", "verified": "未实现", "evidence": "全库精确检索 IFRS / 国际财务标准 / 准则映射零命中", "gap": "新建 CAS/IFRS/本地GAAP 平行账簿、科目映射、外币折算与 IFRS 报表包", "confidence": "高", "priority": "P0", "strategy": "新建", "conflict": false}, {"no": 63, "group": "战略新增", "mod": "越南账套本地化（VNVO）", "item": "越南账套本地化（VNVO）", "status": "—", "owner": "项目组", "source": "战略新增", "verified": "部分实现", "evidence": "VNVO 命中 554 处；CostExpenditureServices.cs(VNVO 默认会签)；BOM 越南语翻译", "gap": "越南语界面/单据/报表、VND、本地税务发票与报表包；硬编码规则配置化", "confidence": "高", "priority": "P1", "strategy": "完善", "conflict": false}, {"no": 64, "group": "战略新增", "mod": "泰国账套本地化（THVO）", "item": "泰国账套本地化（THVO）", "status": "—", "owner": "项目组", "source": "战略新增", "verified": "部分实现", "evidence": "THVO 命中 167 处；PaymentSlipCompanyPolicy.IsThailand；APInvoiceRecord 泰国专用按钮", "gap": "泰语界面/单据/报表、THB、本地税务与预提税；AP 发票池下推策略配置化", "confidence": "高", "priority": "P1", "strategy": "完善", "conflict": false}, {"no": 65, "group": "战略新增", "mod": "菲律宾账套本地化（FLVO）", "item": "菲律宾账套本地化（FLVO）", "status": "—", "owner": "项目组", "source": "战略新增", "verified": "部分实现", "evidence": "FLVO 命中 160 处；SalaryPriceSetHper.cs(PHP)；AccountReceivableService.Sync.cs 同步对账", "gap": "英语/菲律宾语界面与单据、PHP、本地税务与报表；同步规则纳入标准接口", "confidence": "高", "priority": "P1", "strategy": "完善", "conflict": false}, {"no": 66, "group": "战略新增", "mod": "金蝶替代切换与历史数据迁移", "item": "金蝶替代切换与历史数据迁移", "status": "—", "owner": "项目组", "source": "战略新增", "verified": "部分实现", "evidence": "Kingdee 模块(K3Cloud WebAPI + ConverTo 系列)承担对外单据转换", "gap": "目标替代金蝶：对接层降级为历史迁移与并行对账，切换后下线；补迁移演练与差异清零", "confidence": "高", "priority": "P0", "strategy": "完善", "conflict": false}], "benchmark": [["零、公共横切", "多语言与国际化（战略新增）", "多语言界面/单据/报表/打印、多语言基础资料、多币种金额格式与本地日期格式", "框架已有 f_ml_get_language_res、sys_dict_multi、@languageCode、LanguageId；BOM 有越/泰/菲翻译；财务模块零覆盖", "复用并扩展统一多语言资源表与术语库，覆盖 zh-CN/en-US/vi-VN/th-TH/fil-PH；与科目/凭证/报表同步设计，不事后补", "P0"], ["零、公共横切", "国际财务标准与准则映射（战略新增）", "CAS / IFRS / 本地 GAAP 平行账簿、科目映射表、外币折算、准则报表包与披露", "全库 IFRS / 国际财务标准 / 准则映射零命中；仅有币别与汇率维护", "账簿×会计政策×会计准则三元组；科目映射与平行记账；IFRS 报表包与 IAS 21 折算差异；与公共底座一并先行", "P0"], ["一、财务会计", "总账管理（40）", "会计日历→币别汇率→科目/核算维度→凭证字→会计政策→核算体系→多账簿；凭证审核过账、期末调汇、自动转账、结转损益、结账/反结账、账簿报表", "已有基础资料：FinancialAccountingSubject（t_bd_accountgroup/AccountType/AccountDimension）、UnitSet 币别、ExchangeRateSet 汇率；无凭证主表、无总账/明细账/多栏账/余额表、无期末调汇与结转损益", "以现有 t_bd_* 为起点从零建 fiVoucher/fiAccountBook/fiPeriod 与多语言账簿报表；CloseAccount 仅为业务/存货关账需区分", "P0"], ["一、财务会计", "智能会计平台（7）", "分录类型+凭证模板+业务系统凭证参数；业务单据自动生成凭证、业务凭证/总账凭证查询", "全库无 voucher/凭证模板源文件；Kingdee 模块仅有对外 K3Cloud 单据转换", "从零新建配置化凭证模板引擎（单据事件→分录规则→唯一键幂等），作为业财一体化统一桥梁", "P0"], ["一、财务会计", "应收款管理（27）", "应收确认、收款、应收/开票核销、预收冲应收、坏账计提、账龄分析、期末结账", "业务单据已闭环：AccountReceivableService.cs(337+312)、OutReceiptService.cs(198)、FReceipt；coRcvBacklst 为业务冲回明细；账龄由帆软承担", "补财务核销引擎、预收冲应收、应收转应付、坏账计提；账龄分析按替代金蝶目标收口回 ERP，帆软仅作展示", "P0"], ["一、财务会计", "应付款管理（21）", "应付确认、付款、暂估应付三种模式、采购入库与发票勾稽、付款核销、到期债务", "业务单据已闭环：PaymentSlip(37)、AcPayRequest(29)、APInvoiceRecord(18)；InvoiceSystem(2345行)实为销项开票系统", "补三单自动匹配、进项发票核销、付款核销、预付冲应付与暂估自动冲回（模式须一次选定）", "P0"], ["一、财务会计", "出纳管理（10）", "现金/银行/票据/有价证券收付、现金盘点、银行对账、出纳报表", "UnitSet/BankAccountSet 已建银行账户设置；CapitalList(796行)实为资产资本台账，非出纳；票据管理零命中", "从零建现金/银行存款、资金调拨、票据全生命周期、银行对账与出纳报表", "P0/P1"], ["一、财务会计", "存货核算（12）", "入库核算、出库成本核算、采购费用分配、跌价准备、异常余额、存货期末关账", "InvtCommon(130)、InvtPriceSet(369)、StoreOut(73)、StockIn(37) 业务与销售报价计价成熟；CloseAccount 有存货月结", "补制造成本口径的存货核算、异常余额校验与财务凭证衔接，关账接入月结编排器", "P0"], ["一、财务会计", "产品成本核算（14）", "标准成本/实际成本、约当产量法费用分摊、成本计算与成本分析", "CostCalculation 仅为 Jenkins 任务触发+锁+状态查询外壳；CostExpenditure/ProActualCost/19.工单实际成本核算 有业务归集数据；IMS.WIP 为 WCS/WMS 立库物流非财务 WIP", "从零补移动平均/FIFO/标准成本多轨、约当产量 WIP 分摊、废品成本与双轨差异；复用现有工单归集数据", "P0"], ["一、财务会计", "固定资产（16）", "资产卡片、变动/调拨/拆分/清理报废、多折旧方法与自动折旧凭证、在建工程转固、减值、盘点", "PrintFiveReg/FixedAssetsReg 为固定资产申购登记；Fixed 服务为'结报服务端'同步 OA 资产；19.工单实际成本核算/EquipmentDepreciation 为设备折旧入生产成本", "从零建卡片全生命周期、固定资产折旧与折旧凭证、在建工程转固、减值、盘点；设备折旧规则可复用", "P1"], ["一、财务会计", "发票管理（7）", "进项/销项发票、发票匹配、智能收票", "InvoiceSystem 已实现销项开票；报关单有'电子发票接收号'字段；数电票识别/验真零命中", "补进项发票抓取、三单匹配、数电票 OCR 识别验真与电子附件归档", "P1"], ["二、管理会计", "预算管理（6）", "预算编制、调整、执行控制（事前拦截）、预算分析", "AccountBudget(14文件) 仅预算数据查询与明细修改，偏人力/费用预算；overBudgetaLog 有超预算申请审批字段", "补全面预算编制闭环、预算下达、业务执行实时拦截与预算vs实际分析", "P1"], ["二、管理会计", "经营会计（3）", "最小经营组织单元、自定义经营规则、经营报表", "无", "二期：车间/产品线/事业部利润中心、内部交易与转移定价", "P2"], ["二、管理会计", "管理报表/数据中心（2）", "报表平台、数据中心", "Report(57)、帆软报表；资产负债表/利润表/现金流量表在 Modules 内零命中", "从零建 ERP 内法定财务报表（CAS/IFRS/本地三套），帆软保留为分析展示层，统一口径", "P0/P1"], ["三、资金管理", "资金管理（7）", "资金计划、资金归集、融资管理、票据管理、结算管理", "CapitalMonthValue 有月度资金/资产值台账（口径待核实）；资金日报与周预测缺", "先做资金日报/周预测/月度收支计划与票据台账，资金池放二期", "P1"], ["三、资金管理", "银企直联（4）", "多银行直连、电子回单下载、付款直传", "银行流水认领零代码实现", "一期用银行流水文件导入+自动认领，二期再评估银企直联", "P2"], ["四、税务管理", "税务管理（5）", "税种设置、计税、纳税申报、出口退税、税务风险", "TaxDeclareApply(15文件) 有申报审批申请与税项明细；无独立税种主数据、无计税/出口退税/税负分析", "补税种主数据、申报与出口退税联动；海外进销项现行规则收口回 ERP，按三国本地化包配置", "P1"], ["五、费用报销", "费用支出主线（7）· 沿用完善", "费用支出申请→付款申请单→付款单，审批、数电票、预算拦截、费用分摊、报表分析", "CostExpenditureServices.cs(1457行) + ICostExpenditureServices + CostPaymentRequestAutoApprovalHelper + PaymentSlip.BatchGeneratePaymentSlip：OA 批核后自动下推付款申请单(VAP/流程202)→付款单草稿，幂等且有下推日志；THVO 走 AP 发票池特例", "**不另起炉灶、不依赖金蝶承接**：在现有费用支出主线上补数电票 OCR/验真、预算事前校验、费用分摊、多语言单据与自动制单；Kingdee/ErExpReimbursementConvertTo 仅作历史迁移与并行期对账", "P0"], ["五、费用报销", "财务共享（3）", "任务管理、稽核管理、绩效管理", "流程引擎基础 Voion.Framework.FlowControl", "可选模块，路线图后期评估", "P2"], ["六、集团管控", "合并报表（7）", "个别报表、外币折算、调整分录、内部事项核对、抵销分录、合并报表分析", "全库'合并报表/抵消分录'零命中；系统按 companyid 支持多公司业务", "统一科目与内部往来标识后建自动抵销与多层合并，兼顾 CAS 与 IFRS 10 口径", "P2"], ["六、集团管控", "组织间结算（4）", "内部交易、结算处理、组织间价格策略", "仅多公司业务架构", "二期：规范内部交易单据类型与对账清账", "P2"], ["七、电子档案", "电子会计档案（4）", "归档设置、归档处理、利用管理、销毁审计", "电子附件零散存储", "三期：统一凭证+单据+发票+附件归档", "P2"], ["七、财务平台", "财务基础平台（6）", "组织与账簿、权限控制、日志审计、编码规则、初始化、集成开放", "d_my_menu、sys_module_dict、RoleRight/RoleRightNew(71文件)、SystemConfig、WebApi 成熟", "复用平台权限与菜单，扩展账簿维度、凭证级权限、财务审计日志与期初/open API；作为最优先公共支持", "P0"]], "localization": [["公共底座", "zh-CN / en-US / vi-VN / th-TH / fil-PH", "统一多语言资源表 + 术语库 + 控件 LanguageId 扩展；科目/凭证/账簿/报表/单据打印全链路取语种", "复用 f_ml_get_language_res、sys_dict_multi、@languageCode；财务侧从零扩展", "P0"], ["公共底座", "CAS / IFRS / 本地 GAAP", "账簿×会计政策×准则三元组；科目映射表；平行记账与折算差异；CAS/IFRS 两套法定报表包", "IFRS 全库零命中", "P0"], ["越南 VNVO", "越南语 / VND / 本地税务与报表", "越南语界面与单据打印、VND 本位币、本地发票与法定报表包；会签规则由硬编码转配置", "VNVO 命中 554 处；CostExpenditureServices 内置 VNVO 默认会签；BOM 有越南语翻译", "P1"], ["泰国 THVO", "泰语 / THB / 本地税务与预提税", "泰语界面与单据打印、THB、本地税务与预提税；保留 AP 发票池下推付款单主线，策略配置化", "THVO 命中 167 处；PaymentSlipCompanyPolicy.IsThailand 限制付款申请来源；APInvoiceRecord 泰国专用按钮", "P1"], ["菲律宾 FLVO", "英语·菲律宾语 / PHP / 本地税务与报表", "英语/菲律宾语界面与单据、PHP、本地税务与法定报表；跨账套对账同步纳入标准接口", "FLVO=菲律宾旺盈，命中 160 处；SalaryPriceSetHper 处理 PHP；AccountReceivableService.Sync 同步对账", "P1"]], "dataModel": [["t_fi_mlRes / sys_ml_res（扩展）", "复用扩展", "统一多语言资源（module+key+field+languageCode+text），覆盖 zh-CN/en-US/vi-VN/th-TH/fil-PH；复用 f_ml_get_language_res"], ["t_bd_accountBook", "新增", "账簿主表：公司/工厂、账簿编码、会计政策、会计准则（CAS/IFRS/本地GAAP）、本位币、会计日历、默认语言"], ["t_bd_accountStdMap", "新增", "多准则科目映射：科目 × 准则 × 报表项目，支持平行账簿与 CAS/IFRS 报表自动取数"], ["t_bd_accountingSystem / t_bd_accountPolicy", "新增", "核算体系与会计政策：核算组织、下级组织、政策映射（现有仅 companyid 单维）"], ["t_fi_period", "新增", "会计期间状态机：未开账/已开账/已关账/已结账/已反结账，所有财务写入统一校验"], ["t_fi_voucherHd / t_fi_voucherEntry", "新增", "凭证头与分录：账簿、准则、期间、凭证字、科目、核算维度、原币/本位币、汇率、现金流量项目、业务来源（全库现无凭证表）"], ["t_fi_voucherTemplate / ...Entry", "新增", "凭证模板：业务单据类型+组织+账簿+事件 → 借贷分录规则、取数表达式"], ["t_fi_docVoucherRel", "新增", "业务单据与凭证关联索引（单据类型+单据ID+分录类型唯一键），幂等防重并支撑全链路追溯"], ["t_fi_reconcile", "新增", "核销明细：应收/应付、收付款单、预收预付、核销金额、反核销状态"], ["t_fi_localizationRule / t_fi_taxRule", "新增", "本地化规则包：国家/账套（VNVO/THVO/FLVO）→ 语言、币别、税种、发票模板、法定报表模板、付款下推策略；取代代码硬编码"], ["t_fi_closeCheck / t_fi_auditLog", "新增", "月结检查项与异常预警清单、凭证级操作审计日志"], ["t_bd_account* 现有系列", "复用扩展", "复用现有会计要素、科目类别、科目表、核算维度、币别汇率换算表，补账簿/准则/多语言描述字段"], ["cost_expenditureHD / _dl / CostPaymentRequestLog / PaymentSlip", "复用扩展", "沿用现有费用支出→付款申请单(VAP)→付款单主线，补数电票字段、预算校验结果、分摊维度、多语言单据模板与凭证关联键"], ["coRcv* / APInvoiceRecord", "复用扩展", "复用现有业务单据表，增加核销关联、暂估标识、三单匹配状态字段"], ["CloseAccount 现有表", "复用区分", "现有为业务/存货月末关账（Get_Close_Account），与财务总账结账分离、由月结编排器串联"]], "milestones": [["M0", 2, "公共支持蓝图与代码基线冻结", "公共底座方案与 66 项代码复核台账签字冻结；禁止再按原表实施状态排期"], ["M1", 7, "多语言底座 + 科目设定 + 多准则映射门禁", "五语种资源与术语库、科目体系与 CAS/IFRS/本地准则映射、期初试算平衡通过（最优先完成）"], ["M2", 16, "凭证引擎与费用支出主线闭环", "凭证审核过账、凭证模板引擎试点、费用支出→付款申请单→付款单→凭证全链路、应收应付核销"], ["M3", 24, "成本资产、预算与三国本地化收口", "多轨成本核算、WIP分摊、折旧凭证、预算实时控制、VNVO/THVO/FLVO 本地化包与业财对账规则"], ["M4", 28, "CAS/IFRS 报表与一键月结联调就绪", "CAS/IFRS 法定报表、合并抵销、多维利润、全链路追溯、一键月结演练通过"], ["M5", 30, "金蝶替代切换与验收", "两轮迁移演练完成、金蝶口径差异清零、业财余额零差异、首个完整月结一次通过、P0 全部关闭"]], "risks": [["高", "原表实施状态不可信（28/60 项冲突）", "以源代码复核台账为唯一基线，M0 由财务负责人与开发共同签字冻结，后续变更走变更单", "PM + 财务负责人"], ["高", "目标是替代金蝶而非局部对接，外部承接项须全部收口", "费用报销沿用费用支出主线完善；账龄、进销项收口回 ERP；Kingdee 对接层降级为迁移/并行对账，切换后下线", "PM + 财务负责人"], ["高", "多语言与 IFRS 若事后补，会导致科目/凭证/报表大规模返工", "列为最优先公共支持（序3-7），与多账簿和科目设定同步建模，五语种与三准则在设计门禁 M1 冻结", "A + 财务负责人"], ["高", "越南/泰国/菲律宾本地化存在硬编码与税务口径差异", "建 t_fi_localizationRule 配置包取代散落账套判断；三国税务与法定报表口径由当地财务/顾问确认后配置", "B + 当地财务"], ["高", "总账凭证与法定财务报表从零建（原表严重低估）", "路线图已为凭证管理/模板引擎/账簿报表/法定报表留出完整阶段；按先后次序执行，实际工期按开发资源另行调度", "A + PM"], ["高", "期初数据质量（负库存、未结工单、历史挂账、金蝶在途单据）", "序1-2 盘点建差异台账，序29-30 两轮迁移演练，切换前财务签字确认", "B + C + 财务"], ["中", ".NET 4.0 + DevExpress 15.1 技术债与新旧模块并存", "新增模块群独立分层，不改核心表结构；Suppliers/SuppliersNew 等新旧并存先定主线", "A + B"], ["中", "同名模块语义陷阱（Fixed=结报、IMS.WIP=立库、CapitalList=资产台账、CostCalculation=Jenkins调度）", "代码复核台账逐项标注真实语义，严禁按模块名直接复用，复用前须读源码确认", "全体开发"], ["中", "费用支出主线扩展与 THVO AP 发票池特例冲突", "保留现有 THVO 特例并升级为可配置策略；所有扩展以不破坏现有自动下推幂等为前提，补自动化测试", "B"], ["中", "凭证模板配置复杂度与重复制单", "先 8 类高频单据试点，t_fi_docVoucherRel 唯一键幂等，生成前预览分录", "A"], ["中", "月末结账顺序错乱导致业财不平", "月结编排器与前置检查清单，强制业务模块先结账、总账最后收口，反结账逆序", "A + B + C"], ["低", "现有金蝶对接模块配置硬编码", "不沿用明文连接配置，迁移至加密配置中心；迁移期结束后整体下线 K3Cloud 对接层", "A"]], "tasks": [{"id": "A1", "name": "代码基线冻结 + 公共支持底座（多组织/账簿/日历/汇率/权限/编码）", "dev": "A", "w1": 1, "w2": 2, "phase": "S0", "deps": [], "reqs": [1, 6, 14, 57, 58, 59, 66], "deliverable": "以代码复核台账冻结 66 项基线；公共支持先行的组织/账簿/会计日历/汇率/权限/编码规则设计", "risk": "原表状态不可信，财务与开发共同签字；公共底座必须先于一切业务账务"}, {"id": "B1", "name": "客商/往来/费用支出/税务期初盘点 + 三国账套政策调研", "dev": "B", "w1": 1, "w2": 2, "phase": "S0", "deps": [], "reqs": [12, 13, 18, 19, 32, 63, 64, 65], "deliverable": "客商未核销明细、应收应付余额、费用支出在途单据、三国税务与报表口径清单", "risk": "历史挂账与多国税务口径须先由当地财务确认"}, {"id": "C1", "name": "存货/成本/资产期初盘点 + CAS/IFRS/本地准则差异清单", "dev": "C", "w1": 1, "w2": 2, "phase": "S0", "deps": [], "reqs": [28, 29, 41, 42, 43, 62], "deliverable": "存货计价与余额、工单实际成本、资产卡片缺字段清单、CAS 与 IFRS 差异矩阵", "risk": "负库存与未结工单影响期初，须先业务清洗"}, {"id": "A2", "name": "多语言国际化底座与财务术语库（复用扩展）", "dev": "A", "w1": 3, "w2": 4, "phase": "S1", "deps": ["A1"], "reqs": [61], "deliverable": "统一多语言资源表与翻译后台；zh-CN/en-US/vi-VN/th-TH/fil-PH 五语种；科目/凭证/报表/单据打印取语种规范", "risk": "必须在科目与凭证建模前定，事后补成本极高"}, {"id": "B2", "name": "客商资料增强、银行账户与多语言主数据治理", "dev": "B", "w1": 3, "w2": 4, "phase": "S1", "deps": ["B1"], "reqs": [12, 18, 26, 61], "deliverable": "客户/供应商主数据统一、重复编码合并、多语言名称字段、银行账户资料补齐", "risk": "Suppliers/SuppliersNew 新旧并存需定主线"}, {"id": "C2", "name": "存货计价与成本对象映射、现有成本接口梳理", "dev": "C", "w1": 3, "w2": 4, "phase": "S1", "deps": ["C1"], "reqs": [41, 42, 43], "deliverable": "计价方式（移动平均/FIFO/标准成本）、成本对象与出入库单据映射、Jenkins 成本任务接口", "risk": "计价方式启用后不可随意变更"}, {"id": "A3", "name": "会计科目设定、辅助核算与 CAS/IFRS/本地准则科目映射、期初试算平衡", "dev": "A", "w1": 5, "w2": 7, "phase": "S1", "deps": ["A2"], "reqs": [2, 3, 4, 5, 62], "deliverable": "沿用 t_bd_account* 扩展准则维度、核算维度组合、现金流量项目、多准则科目映射与期初试算平衡", "risk": "科目与准则是全链路地基，必须在凭证引擎前冻结"}, {"id": "B3", "name": "往来期初迁移、银行对账单与票据台账", "dev": "B", "w1": 5, "w2": 7, "phase": "S1", "deps": ["B2"], "reqs": [13, 18, 24, 26], "deliverable": "客户/供应商期初余额导入与对账、银行对账单管理、应收/应付票据全生命周期台账", "risk": "银行对账单格式需按开户行逐家适配"}, {"id": "C3", "name": "固定资产卡片全生命周期", "dev": "C", "w1": 5, "w2": 7, "phase": "S1", "deps": ["C2"], "reqs": [28, 31], "deliverable": "在申购登记基础上建资产卡片、调拨/变更/维修/拆分/清理报废、资产台账", "risk": "存量资产卡片字段缺失需补录"}, {"id": "B4", "name": "费用支出主线完善（费用支出→付款申请单→付款单，含多语言单据）", "dev": "B", "w1": 8, "w2": 10, "phase": "S2", "deps": ["B3", "A3"], "reqs": [32, 33, 34, 61], "deliverable": "沿用 CostExpenditureServices 自动下推 VAP→付款单主线，补数电票附件、预算事前校验、费用分摊、多语言单据打印与日志完善", "risk": "THVO 走 AP 发票池特例须保留并配置化；不另起报销系统"}, {"id": "C4", "name": "固定资产折旧与折旧凭证、转固减值", "dev": "C", "w1": 8, "w2": 9, "phase": "S2", "deps": ["C3"], "reqs": [29, 30], "deliverable": "多折旧方法、按月自动计提、折旧凭证接入凭证引擎、在建工程转固、减值核算", "risk": "复用设备折旧规则，但需与固定资产卡片口径对齐"}, {"id": "A4", "name": "凭证主表与凭证管理（录入/审核/红冲/多语言打印/附件）", "dev": "A", "w1": 8, "w2": 10, "phase": "S2", "deps": ["A3"], "reqs": [7, 8, 61], "deliverable": "t_fi_voucherHd/Entry、手工凭证、审核/反审核、红字冲销、多语言凭证打印、电子附件归档、凭证级权限", "risk": "全库零凭证基础，是从零新建的核心工程"}, {"id": "C5", "name": "存货与产品成本核算及费用归集", "dev": "C", "w1": 10, "w2": 12, "phase": "S2", "deps": ["C2"], "reqs": [42, 43], "deliverable": "移动平均/FIFO/标准成本多轨核算、领料/人工/制造费用自动归集，复用现有工单实际成本数据", "risk": "成本核算口径须与财务科目一一映射"}, {"id": "B5", "name": "应收单/收款单增强与银行流水导入认领", "dev": "B", "w1": 11, "w2": 12, "phase": "S2", "deps": ["B4"], "reqs": [15, 54], "deliverable": "复用现有应收/收款单据，新增银行流水文件导入、规则匹配、认领客户、自动生成收款单", "risk": "认领规则准确率需先用历史流水验证"}, {"id": "A5", "name": "智能会计平台：凭证模板引擎与自动制单（含费用支出主线）", "dev": "A", "w1": 11, "w2": 16, "phase": "S2", "deps": ["A4"], "reqs": [7, 32, 53], "deliverable": "分录类型、凭证模板配置、取数表达式、费用支出/付款单/出入库/生产单据自动制单、唯一键幂等", "risk": "模板复杂度高，先用8类高频单据试点并预览分录"}, {"id": "B6", "name": "应收核销引擎与账龄坏账（ERP 收口帆软）", "dev": "B", "w1": 13, "w2": 14, "phase": "S2", "deps": ["B5"], "reqs": [16, 17, 55], "deliverable": "财务收款核销、预收冲应收、应收转应付、账龄/逾期预警与坏账计提；账龄口径收口回 ERP", "risk": "与帆软账龄口径不一致会造成双口径"}, {"id": "C6", "name": "WIP约当分摊/完工废品/双轨差异分析", "dev": "C", "w1": 13, "w2": 14, "phase": "S2", "deps": ["C5"], "reqs": [44, 45], "deliverable": "在产品约当产量分摊、完工与废品成本、标准实际双轨与量差价差分析（勿与IMS.WIP立库混淆）", "risk": "工时/产量数据不准会放大差异"}, {"id": "B7", "name": "应付三单匹配、进项发票核销、应付核销与暂估冲回", "dev": "B", "w1": 15, "w2": 16, "phase": "S2", "deps": ["B6"], "reqs": [20, 21, 22, 23], "deliverable": "采购订单+入库单+发票三单匹配、进项发票核销、付款核销、预付冲应付、暂估入库与冲回模式", "risk": "暂估三种模式互斥，须在蓝图阶段定死"}, {"id": "C7", "name": "生产订单成本追溯与生产成本月结", "dev": "C", "w1": 15, "w2": 16, "phase": "S2", "deps": ["C6"], "reqs": [46, 53], "deliverable": "订单成本追溯、单品单位成本、生产成本月结、生产领料/完工入库自动制单适配", "risk": "工单未结案会串入在制成本"}, {"id": "A6", "name": "期末处理：调汇/待摊预提/损益结转/跨年调整", "dev": "A", "w1": 17, "w2": 18, "phase": "S3", "deps": ["A5"], "reqs": [9, 10, 58], "deliverable": "期末自动调汇、自动转账模板、损益结转、跨年账务与调整期凭证", "risk": "结转损益凭证须标识不参与多栏账汇总"}, {"id": "C8", "name": "全面预算编制完善/下达/实时控制/执行分析", "dev": "C", "w1": 17, "w2": 19, "phase": "S3", "deps": ["C7"], "reqs": [50, 51, 52], "deliverable": "在 AccountBudget 基础上补全面预算编制、下达、业务执行实时拦截、预算vs实际与调整", "risk": "预算口径须与科目/部门/核算维度一致"}, {"id": "B8", "name": "出纳现金银行/资金调拨/资金计划", "dev": "B", "w1": 17, "w2": 18, "phase": "S3", "deps": ["B7"], "reqs": [25, 27], "deliverable": "现金银行收支、资金调拨、资金日报/周预测/月度收支计划（核实 CapitalMonthValue 口径）", "risk": "资金计划依赖业务单据及时录入"}, {"id": "A7", "name": "账簿查询体系：总账/明细账/多栏账/余额表（多语言）", "dev": "A", "w1": 19, "w2": 20, "phase": "S3", "deps": ["A6"], "reqs": [11, 61], "deliverable": "多语言总账、明细账、多栏账、科目余额表与凭证→业务单据联查", "risk": "大数据量查询需分页与索引优化"}, {"id": "B9", "name": "税种主数据/纳税申报/出口退税/进销项税负收口", "dev": "B", "w1": 19, "w2": 20, "phase": "S3", "deps": ["B8"], "reqs": [35, 36, 37], "deliverable": "在 TaxDeclareApply 基础上补独立税种、出口退税联动、进销项自动抓取与税负预警；海外现行规则收口回 ERP", "risk": "海外税务规则需按国家可配置"}, {"id": "C9", "name": "资产盘点/盘盈盘亏与成本关账校验", "dev": "C", "w1": 20, "w2": 21, "phase": "S3", "deps": ["C4", "C7"], "reqs": [31, 60], "deliverable": "固定资产盘点与盘盈盘亏账务、负库存/异常余额检测、成本计算合法性检查", "risk": "负库存须业务补单，不得手工调平"}, {"id": "B10", "name": "越南/泰国/菲律宾本地化税务与单据包（VNVO/THVO/FLVO）", "dev": "B", "w1": 21, "w2": 22, "phase": "S3", "deps": ["B9", "A2"], "reqs": [63, 64, 65], "deliverable": "三国语言/币别/税务发票/法定报表模板与付款下推策略配置包；把散落硬编码收拢为 t_fi_localizationRule", "risk": "三国税务细则须当地财务与顾问确认后配置"}, {"id": "C10", "name": "利润中心/项目核算与内部转移定价", "dev": "C", "w1": 22, "w2": 23, "phase": "S3", "deps": ["C9", "A8"], "reqs": [47, 48, 49], "deliverable": "车间/产品线/事业部独立利润、内部交易与转移定价、订单/研发/维修项目盈亏", "risk": "内部转移价格政策需管理层先定"}, {"id": "B11", "name": "业财对账规则与业务端关账清单（三国口径）", "dev": "B", "w1": 23, "w2": 24, "phase": "S3", "deps": ["B10", "B6", "B7", "A7"], "reqs": [55, 60, 63, 64, 65], "deliverable": "待审核单据检查、银行与往来对账、存货收发存与总账余额对账规则，按三国账套分别校验", "risk": "业务端关账纪律需行政发文保障"}, {"id": "C11", "name": "IFRS/CAS/本地准则差异适配与多维利润管理报表", "dev": "C", "w1": 24, "w2": 24, "phase": "S3", "deps": ["C10", "A8"], "reqs": [39, 62, 63, 64, 65], "deliverable": "准则差异调整与折算差异、按产品/车间/客户/订单多维利润表、三国本地法定报表模板接入", "risk": "与帆软分析报表口径需统一"}, {"id": "A8", "name": "CAS + IFRS 法定财务报表（含多语言与准则切换）", "dev": "A", "w1": 21, "w2": 22, "phase": "S3", "deps": ["A7"], "reqs": [38, 62, 61], "deliverable": "资产负债表、利润表、现金流量表、权益变动表；按账簿准则与语种切换取数与打印（全库从零建）", "risk": "取数公式须与科目体系及准则映射逐项对账"}, {"id": "A9", "name": "内部往来抵销与多层组织合并报表（CAS / IFRS 10）", "dev": "A", "w1": 23, "w2": 24, "phase": "S3", "deps": ["A8"], "reqs": [40, 57, 62], "deliverable": "内部往来标识、自动抵销分录、多层组织合并、多账套多工厂口径收口与外币折算", "risk": "内部交易未闭环会导致合并抵不平"}, {"id": "A10", "name": "一键月结编排器与关账校验预警", "dev": "A", "w1": 25, "w2": 26, "phase": "S4", "deps": ["A9", "B11", "C11"], "reqs": [60, 66], "deliverable": "按金蝶瀑布顺序编排月结、前置检查清单、异常阻断预警、反结账逆序控制；接入现有业务关账", "risk": "上游未结账将阻断总账，须给出明确指引"}, {"id": "B12", "name": "费用支出预算拦截对接、费用分摊与试运行修复", "dev": "B", "w1": 25, "w2": 28, "phase": "S4", "deps": ["B11", "C8"], "reqs": [32, 34], "deliverable": "费用支出/付款申请单事前预算拦截、费用分摊到部门/订单、试运行问题闭环", "risk": "预算控制上线初期需设宽限与审批例外"}, {"id": "A11", "name": "全链路财务追溯与报表口径联调", "dev": "A", "w1": 27, "w2": 28, "phase": "S4", "deps": ["A10"], "reqs": [56], "deliverable": "基于 t_fi_docVoucherRel 的订单→出入库→发票→收付款→凭证→报表端到端联查与审计追溯", "risk": "历史单据无关联键，仅覆盖切换后新单"}, {"id": "C12", "name": "成本口径与月结联调、三国并行试运行修复", "dev": "C", "w1": 25, "w2": 28, "phase": "S4", "deps": ["C11"], "reqs": [41, 42, 43, 44, 45, 46, 63, 64, 65], "deliverable": "成本核算与总账对账、异常余额清零、月结演练问题修复、三国账套并行验证", "risk": "成本差异需业务与财务共同确认"}, {"id": "A12", "name": "集成测试、期初切换、金蝶替代与验收", "dev": "ALL", "w1": 29, "w2": 30, "phase": "S5", "deps": ["A11", "B12", "C12"], "reqs": [66], "deliverable": "端到端集成测试、两轮期初迁移演练、金蝶历史数据迁移与并行期对账、正式切换、首个完整月结与验收", "risk": "切换窗口选月初，旧账并行 1 个月，比对无差异后下线 K3Cloud 对接层"}], "slots": 30, "stats": {"verified": {"未实现": 25, "部分实现": 31, "已实现": 7, "无法复核": 1, "外部承接": 2}, "priority": {"P0": 36, "P1": 24, "P2": 6}, "strategy": {"新建": 25, "完善": 31, "复用": 7, "清理": 1, "外部收回": 2}, "conflicts": 28}};
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag = (cls,txt) => `<span class="tag ${cls}">${esc(txt)}</span>`;
+const devColor = k => ({A:'#2563eb',B:'#0891b2',C:'#7c3aed',ALL:'#059669'}[k]);
+const reqById = Object.fromEntries(D.reqs.map(r=>[r.no,r]));
+const taskById = Object.fromEntries(D.tasks.map(t=>[t.id,t]));
+const slotStr = (a,b) => (a===b?`序${a}`:`序${a}-${b}`);
+
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); $('#'+b.dataset.t).classList.add('on'); window.scrollTo(0,0);
+});
+function switchTab(id){document.querySelector(`#nav button[data-t="${id}"]`).click();}
+(()=>{
+  const g={}; D.reqs.forEach(r=>{g[r.verified]=(g[r.verified]||0)+1;});
+  let h='<table><thead><tr><th>复核结论</th><th style="width:90px">项数</th><th style="width:90px">占比</th><th>含义</th></tr></thead><tbody>';
+  const desc={'已实现':'UI+服务+表读写完整闭环','部分实现':'有基础资料/单据/调度壳，核心账务规则缺失','外部承接':'由金蝶/帆软/海外系统承担，v3 目标下须收口','未实现':'全库零实质代码证据','无法复核':'原表无功能描述，需补录或清理'};
+  Object.entries(g).forEach(([k,v])=>{h+=`<tr><td>${tag('t-'+k,k)}</td><td><b>${v}</b></td><td>${(v/D.reqs.length*100).toFixed(1)}%</td><td>${desc[k]||''}</td></tr>`;});
+  $('#tbl-status').innerHTML=h+'</tbody></table>';
+})();
+(()=>{
+  let h='<thead><tr><th style="width:110px">一级域</th><th style="width:170px">功能模块</th><th>仿金蝶目标能力</th><th>公司 ERP 源码真实基线</th><th>差距与建设策略</th><th style="width:70px">优先级</th></tr></thead><tbody>';
+  D.benchmark.forEach(r=>{h+=`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4]).replace(/\*\*/g,'')}</td><td>${r[5].split('/').map(p=>tag('t-'+p,p)).join(' ')}</td></tr>`;});
+  $('#tbl-bench').innerHTML=h+'</tbody>';
+  $('#tbl-loc').innerHTML='<thead><tr><th style="width:150px">范围</th><th style="width:230px">语言 / 币别 / 标准</th><th>本地化建设内容</th><th style="width:330px">现有代码证据</th><th style="width:70px">优先级</th></tr></thead><tbody>'+D.localization.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${tag('t-'+r[4],r[4])}</td></tr>`).join('')+'</tbody>';
+  $('#tbl-model').innerHTML='<thead><tr><th style="width:280px">表名</th><th style="width:90px">动作</th><th>设计要点</th></tr></thead><tbody>'+D.dataModel.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td><span class="badge">${esc(r[1])}</span></td><td>${esc(r[2])}</td></tr>`).join('')+'</tbody>';
+  $('#tbl-mile').innerHTML='<thead><tr><th style="width:60px">编号</th><th style="width:130px">顺序位</th><th style="width:260px">里程碑</th><th>验收标准</th></tr></thead><tbody>'+D.milestones.map(m=>`<tr><td><b>${m[0]}</b></td><td>序${m[1]}</td><td><b>${esc(m[2])}</b></td><td>${esc(m[3])}</td></tr>`).join('')+'</tbody>';
+  $('#tbl-risk').innerHTML='<thead><tr><th style="width:60px">等级</th><th style="width:320px">风险</th><th>对策</th><th style="width:130px">责任</th></tr></thead><tbody>'+D.risks.map(r=>`<tr><td>${tag('t-'+(r[0]==='高'?'high':r[0]==='中'?'mid':'low'),r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')+'</tbody>';
+  h='<thead><tr><th style="width:50px">ID</th><th style="width:260px">任务</th><th style="width:80px">开发员</th><th style="width:85px">顺序位</th><th style="width:110px">前置</th><th style="width:120px">覆盖需求</th><th>交付物</th></tr></thead><tbody>';
+  D.tasks.forEach(t=>{h+=`<tr><td><b>${t.id}</b></td><td>${esc(t.name)}</td><td>${t.dev==='ALL'?'A/B/C':t.dev}</td><td>${slotStr(t.w1,t.w2)}</td><td>${t.deps.join(',')||'—'}</td><td>${t.reqs.map(n=>`<a href="#" class="rq-jump" data-no="${n}" style="color:#2563eb;text-decoration:none">${n}</a>`).join(' ')||'—'}</td><td>${esc(t.deliverable)}</td></tr>`;});
+  $('#tbl-tasks').innerHTML=h+'</tbody>';
+  document.querySelectorAll('.rq-jump').forEach(a=>a.onclick=e=>{e.preventDefault();switchTab('review');['r-conf','r-src','r-ver','r-pri'].forEach(id=>$('#'+id).value='');$('#r-kw').value='';renderReview();const row=document.querySelector(`#tbl-review a[data-no="${a.dataset.no}"]`);row?.closest('tr')?.style.setProperty('background','#bfdbfe');row?.scrollIntoView({block:'center'});});
+})();
+function renderReview(){
+  const kw=$('#r-kw').value.trim().toLowerCase(), cf=$('#r-conf').value, sr=$('#r-src').value, vr=$('#r-ver').value, pr=$('#r-pri').value;
+  const list=D.reqs.filter(r=>(!cf||String(r.conflict)===cf)&&(!sr||r.source===sr)&&(!vr||r.verified===vr)&&(!pr||r.priority===pr)&&(!kw||(r.item+r.evidence+r.gap+r.mod+r.owner).toLowerCase().includes(kw)));
+  $('#r-count').textContent=`显示 ${list.length} / ${D.reqs.length} 项 · 原表冲突 ${D.stats.conflicts} 项`;
+  let h='<thead><tr><th style="width:42px">#</th><th style="width:75px">来源</th><th style="width:100px">二级模块</th><th style="width:230px">功能项</th><th style="width:70px">原表状态</th><th style="width:85px">代码复核</th><th style="width:270px">源码证据</th><th style="width:250px">真实缺口</th><th style="width:80px">优先级/策略</th></tr></thead><tbody>';
+  list.forEach(r=>{
+    h+=`<tr class="${r.conflict?'conflict':(r.source==='战略新增'?'strategic':'')}"><td><a href="#" class="rev-link" data-no="${r.no}" style="color:#2563eb;text-decoration:none;font-weight:700">${r.no}</a></td><td><span class="badge">${esc(r.source)}</span></td><td>${esc(r.mod||'—')}</td><td>${esc(r.item||'（原表未填）')}</td><td>${esc(r.status)}</td><td>${tag('t-'+r.verified,r.verified)}${r.conflict?' ⚠':''}</td><td>${esc(r.evidence)}</td><td>${esc(r.gap)}</td><td>${tag('t-'+r.priority,r.priority)} ${tag('t-'+r.strategy,r.strategy)}</td></tr>`;
+  });
+  $('#tbl-review').innerHTML=h+'</tbody>';
+  document.querySelectorAll('.rev-link').forEach(a=>a.onclick=e=>{e.preventDefault();switchTab('gantt');showReqTasks(+a.dataset.no);});
+}
+['r-conf','r-src','r-ver','r-pri','r-kw'].forEach(id=>$('#'+id).addEventListener('input',renderReview));
+renderReview();
+const phSel=$('#g-phase'); D.phases.forEach(p=>phSel.insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.name)}</option>`));
+function pct(w){return ((w-1)/D.slots*100).toFixed(4)+'%';}
+function renderGantt(){
+  const dv=$('#g-dev').value, ph=phSel.value;
+  let h='<div class="g-head"><div class="g-label">开发员与任务</div><div class="g-timeline">';
+  for(let w=1;w<=D.slots;w++){
+    const lbl=(w===1||w%4===1)?`序${w}`:'';
+    h+=`<div class="g-w ${w%2===0?'alt':''}">${lbl}</div>`;
+  }
+  h+='</div></div>';
+  h+='<div class="g-phase-band"><div class="g-label" style="background:#f8fafc">阶段划分</div><div style="flex:1;position:relative;display:flex">';
+  D.phases.forEach(p=>{h+=`<div class="g-phase" style="width:${((p.w2-p.w1+1)/D.slots*100).toFixed(4)}%;background:${p.color}18;color:${p.color}">${esc(p.name)}</div>`;});
+  h+='</div></div>';
+  const devs=dv?D.devs.filter(d=>d.key===dv):D.devs;
+  const visible=D.tasks.filter(t=>(!dv||t.dev===dv||t.dev==='ALL')&&(!ph||t.phase===ph));
+  $('#g-count').textContent=`${visible.length} / ${D.tasks.length} 条任务`;
+  devs.forEach(d=>{
+    h+=`<div class="g-lane"><div class="g-label"><div class="nm">${esc(d.name)}</div><div class="rl">${esc(d.role)}</div></div><div class="g-track"><div class="alt-bg"></div>`;
+    D.phases.forEach(p=>{h+=`<div style="position:absolute;top:0;bottom:0;left:${pct(p.w1)};width:${((p.w2-p.w1+1)/D.slots*100).toFixed(4)}%;background:${p.color}08;pointer-events:none"></div>`;});
+    if($('#g-mile').checked){D.milestones.forEach(m=>{h+=`<div class="m-line" style="left:${pct(m.w1)}"></div>`;});}
+    visible.filter(t=>t.dev===d.key||t.dev==='ALL').forEach(t=>{
+      const left=((t.w1-1)/D.slots*100).toFixed(4), width=((t.w2-t.w1+1)/D.slots*100).toFixed(4);
+      h+=`<div class="bar" data-id="${t.id}" style="left:${left}%;width:${width}%;top:22px;background:${devColor(t.dev)}" title="${esc(t.id+' '+t.name+' · '+slotStr(t.w1,t.w2))}"><span class="tid">${t.id}</span>${esc(t.name)}</div>`;
+    });
+    h+='</div></div>';
+  });
+  if($('#g-mile').checked){
+    h+='<div class="g-lane" style="min-height:44px"><div class="g-label" style="background:#fffbeb;color:#b45309">里程碑门禁</div><div class="g-track">';
+    D.milestones.forEach(m=>{h+=`<div class="m-dia" data-mile="${m[0]}" style="left:calc(${pct(m.w1)} - 5px)" title="${esc(m[0]+' '+m[2]+' · 序'+m[1])}"></div>`;});
+    h+='</div></div>';
+  }
+  $('#gantt').innerHTML=h;
+  document.querySelectorAll('.bar').forEach(b=>b.onclick=()=>showDetail(taskById[b.dataset.id]));
+  document.querySelectorAll('.m-dia').forEach(m=>m.onclick=()=>{const x=D.milestones.find(y=>y[0]===m.dataset.mile);$('#detail').innerHTML=`<h3>${x[0]} · ${esc(x[2])}</h3><div class="meta">顺序位 序${x[1]}（非工期）</div><div class="kv"><b>验收标准</b>${esc(x[3])}</div>`;});
+}
+function showDetail(t,reqNo){
+  if(!t){$('#detail').innerHTML='<h3>任务详情</h3><p class="meta">点击左侧任务条查看详细信息</p>';return;}
+  const reqList=t.reqs.map(n=>`<span data-r="${n}" title="${esc(reqById[n].item)}">#${n}</span>`).join('');
+  $('#detail').innerHTML=`<h3>${t.id} · ${esc(t.name)}</h3>
+    <div class="meta">${t.dev==='ALL'?'A/B/C 协同':t.dev+' 主责'} · ${slotStr(t.w1,t.w2)}（顺序位，非工期）</div>
+    <div class="kv"><b>前置依赖</b>${t.deps.length?t.deps.map(x=>`<span class="badge" style="margin-right:4px">${x}</span>`).join(''):'无（可立即启动）'}</div>
+    <div class="kv"><b>覆盖需求编号${reqNo?`（反查 #${reqNo}）`:''}</b><div class="reqs">${reqList||'全阶段验收 / 协同任务'}</div></div>
+    <div class="kv"><b>交付物</b>${esc(t.deliverable)}</div>
+    <div class="kv"><b>主要风险</b>${esc(t.risk)}</div>`;
+  document.querySelectorAll('#detail .reqs span').forEach(s=>s.onclick=()=>{const r=reqById[+s.dataset.r];$('#detail').insertAdjacentHTML('beforeend',`<div class="kv" style="border-top:1px dashed #cbd5e1;padding-top:8px"><b>#${r.no} ${esc(r.item||'未填')}</b> (${esc(r.source)})<br>原表：${esc(r.status)} → 代码复核：${tag('t-'+r.verified,r.verified)} ${r.priority}/${r.strategy}<br>证据：${esc(r.evidence)}<br>缺口：${esc(r.gap)}</div>`);});
+}
+function showReqTasks(no){
+  const ts=D.tasks.filter(t=>t.reqs.includes(no));
+  showDetail(ts[0]||null,no);
+  if(ts.length){document.querySelectorAll('.bar.sel').forEach(x=>x.classList.remove('sel'));$('#gantt').querySelector(`.bar[data-id="${ts[0].id}"]`)?.classList.add('sel');}
+}
+['g-dev','g-phase','g-mile'].forEach(id=>$('#'+id).addEventListener('change',()=>{renderGantt();showDetail(null);}));
+renderGantt();
+</script>
+</body>
+</html>

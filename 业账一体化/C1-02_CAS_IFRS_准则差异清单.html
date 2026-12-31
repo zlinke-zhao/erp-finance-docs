@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C1-02_CAS_IFRS_准则差异清单</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_C1/C1-02_CAS_IFRS_准则差异清单.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C1-01_存货成本资产期初差异台账.html">C1-01_存货成本资产期初差异台账</a><a href="C1-02_CAS_IFRS_准则差异清单.html" class="cur">C1-02_CAS_IFRS_准则差异清单</a><a href="C1-03_成本对象与数据源映射表.html">C1-03_成本对象与数据源映射表</a><a href="C1-04_期初清洗计划与确认单.html">C1-04_期初清洗计划与确认单</a></div><h1>C1-02 CAS / IFRS / 本地准则差异清单</h1>
+<blockquote><p>对应清单：序 1–2 · C1 检查项 2</p><p>产出：《CAS/IFRS 准则差异清单》｜ 下游：A3 多准则科目映射、A8 法定报表、C11 准则差异适配</p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>源码核实：<strong>全库 <code>IFRS</code> / 国际财务标准 / 准则映射零命中</strong>，现有仅有币别与汇率维护。替代金蝶必须新建「账簿 × 会计政策 × 会计准则」三元组与科目映射表，支持 CAS 与 IFRS 平行账簿及三国本地 GAAP 报表。<strong>具体差异处理口径须由财务与国际准则顾问逐条确认</strong>，本清单给出对照框架与系统影响，不臆断会计政策。</p>
+<h2>二、准则差异对照框架（待财务确认口径）</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>领域</th><th>CAS（中国准则）</th><th>IFRS（国际准则）</th><th>系统影响（设计结论）</th></tr></thead><tbody><tr><td>存货计价</td><td>可选用先进先出/加权平均等；禁止部分方法</td><td>允许 FIFO / 加权平均，特定情形允许 LIFO 讨论</td><td>C2/C5 计价方式须按账簿可配置，不做全局写死</td></tr><tr><td>存货跌价</td><td>成本与可变现净值孰低</td><td>成本与可变现净值孰低（口径细节有差异）</td><td>跌价准备科目按准则映射，取数公式分账簿</td></tr><tr><td>固定资产折旧</td><td>按年限/工作量等，残值率政策</td><td>component 折旧、使用寿命复核</td><td>C4 折旧规则挂会计政策，支持多准则平行计提</td></tr><tr><td>资产减值</td><td>减值损失一般不得转回（长期资产）</td><td>部分资产减值可转回</td><td>C4/C11 需准则差异调整分录入口</td></tr><tr><td>外币折算</td><td>资产负债表日即期汇率，折算差额计入当期损益/其他综合收益区分</td><td>IAS 21 货币性项目汇兑损益、境外经营折算差额计入 OCI</td><td>A6 调汇 + A8 报表须按账簿准则选择折算规则</td></tr><tr><td>收入确认</td><td>五步法（与 IFRS 15 趋同，细部有差异）</td><td>IFRS 15 五步法</td><td>业务单据确认时点与凭证模板按账簿区分</td></tr><tr><td>租赁</td><td>新租赁准则使用权资产/租赁负债</td><td>IFRS 16</td><td>若涉及，需单独科目映射与披露</td></tr><tr><td>财务报表</td><td>资产负债表、利润表、现金流量表、所有者权益变动表</td><td>IAS 1 等，报表项目与披露要求不同</td><td>A8 建 CAS / IFRS 两套报表包，按账簿准则切换</td></tr><tr><td>合并报表</td><td>CAS 33</td><td>IFRS 10</td><td>A9 合并抵销口径按准则分别配置</td></tr></tbody></table></div>
+<h2>三、系统落地设计（不依赖具体会计政策结论即可先行）</h2>
+<ol><li><strong>三元组模型</strong>：<code>t_bd_accountBook</code> 上带 <code>accountingStd</code>（CAS / IFRS / LOCAL_GAAP）与 <code>policyId</code>，同一公司可建多本平行账簿（A1-03 已建表）。</li><li><strong>科目映射表（A3 建）</strong>：<code>t_bd_accountStdMap</code>（科目 × 准则 × 报表项目），支持平行记账与报表自动取数。</li><li><strong>差异调整（C11 建）</strong>：准则差异不通过改写业务单据实现，而通过「差异调整分录 + 折算差异表」实现，保证业务口径唯一。</li><li><strong>三国本地 GAAP</strong>：VN_GAAP / TFRS / PFRS 的具体代码与报表包待 B1-02 调研后确认，本阶段仅预留 <code>localGaapCode</code> 字段。</li></ol>
+<h2>四、待财务/顾问确认清单</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>#</th><th>待确认事项</th><th>责任人</th></tr></thead><tbody><tr><td>1</td><td>首期平行账簿范围：哪些公司启用 IFRS 账簿</td><td>财务负责人</td></tr><tr><td>2</td><td>各领域差异是否存在公司特定会计政策选择</td><td>财务负责人 + 准则顾问</td></tr><tr><td>3</td><td>三国本地 GAAP 代码与法定披露要求</td><td>当地财务/顾问</td></tr><tr><td>4</td><td>境外经营外币折算差额列报口径</td><td>财务负责人</td></tr></tbody></table></div>
+<h2>五、签字栏</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>角色</th><th>姓名</th><th>签字</th><th>日期</th></tr></thead><tbody><tr><td>财务负责人</td><td>（待填）</td><td></td><td></td></tr><tr><td>开发员 C</td><td>（待填）</td><td></td><td></td></tr></tbody></table></div></div></div></body></html>

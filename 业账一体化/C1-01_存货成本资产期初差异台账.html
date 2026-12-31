@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C1-01_存货成本资产期初差异台账</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 30px 70px}
+.bar{background:#1e3a8a;color:#fff;border-radius:11px;padding:12px 18px;margin-bottom:18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar a{color:#bfdbfe;text-decoration:none;font-weight:600}
+.bar a:hover{color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 38px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+h1{font-size:23px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+h2{font-size:18px;margin:28px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a}
+h4{font-size:14px;margin:16px 0 6px;color:#334155}
+p{margin:9px 0}
+blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #93c5fd;background:#eff6ff;border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+blockquote p{margin:3px 0}
+code{background:#f1f5f9;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+pre{background:#0f172a;color:#e2e8f0;border-radius:9px;padding:14px 16px;overflow-x:auto;margin:12px 0;font-size:12.5px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.tablewrap{overflow-x:auto;margin:12px 0;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table.wide{table-layout:fixed}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f1f5f9;font-weight:600;color:#334155;white-space:nowrap}
+table.wide th{white-space:normal}
+table.wide td{line-height:1.6}
+tr:nth-child(even) td{background:#fafcff}
+ul,ol{margin:8px 0;padding-left:24px}
+li{margin:4px 0}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+strong{color:#0f172a}
+.siblings{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 16px;font-size:12.5px}
+.siblings b{color:#334155;margin-right:8px}
+.siblings a{display:inline-block;margin:2px 8px 2px 0;color:var(--blue);text-decoration:none;padding:2px 7px;border-radius:5px;background:#eff6ff;border:1px solid #dbeafe}
+.siblings a:hover{background:#dbeafe}
+.siblings a.cur{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:600}
+</style></head><body><div class="wrap"><div class="bar"><span>业账一体化 · 开发需求分析产出 ｜ 顺序位 1–2（M0 之前）</span><a href="业账一体化_开发需求分析勾选清单.html">← 交付验收清单</a> <a href="业账一体化_需求分析文档索引.html">📚 文档索引</a> <a href="业账一体化_开发需求分析工作计划.html">工作计划</a> <a href="财务模块对标金蝶_项目管理甘特图.html">路线图</a> <a href="业账一体化_参考资产复用与适配说明.html">📚 参考资产适配</a> <a href="index.html">🏠 主页</a> <span>Markdown 源文件：<code>需求分析产出/序01_C1/C1-01_存货成本资产期初差异台账.md</code>（供 Codex 读取）</span></div><div class="doc"><div class="siblings"><b>本任务全部文档：</b><a href="C1-01_存货成本资产期初差异台账.html" class="cur">C1-01_存货成本资产期初差异台账</a><a href="C1-02_CAS_IFRS_准则差异清单.html">C1-02_CAS_IFRS_准则差异清单</a><a href="C1-03_成本对象与数据源映射表.html">C1-03_成本对象与数据源映射表</a><a href="C1-04_期初清洗计划与确认单.html">C1-04_期初清洗计划与确认单</a></div><h1>C1-01 存货成本资产期初差异台账</h1>
+<blockquote><p>对应清单：序 1–2 · C1 检查项 1</p><p>产出：《存货成本资产期初差异台账》｜ 下游：C2 计价映射、C3 资产卡片、C5 成本核算</p></blockquote>
+<hr>
+<h2>一、结论先行</h2>
+<p>存货、工单成本与固定资产期初是 M0 最大的数据质量风险：<strong>负库存、未结工单、资产卡片缺字段</strong>会直接导致切换后成本核算与总账不平。本文件给取数口径、差异调节模板与只读 Codex 任务卡，实际数值待执行脚本后由财务填实，<strong>不编造数据</strong>。</p>
+<h2>二、盘点范围与源码证据</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:240px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>盘点项</th><th>现有模块/表（源码证据）</th><th>主要风险</th><th>处理原则</th></tr></thead><tbody><tr><td>存货余额与计价</td><td><code>InvtCommon</code>(130)、<code>InvtPriceSet</code>(369)、<code>StoreOut</code>(73)、<code>StockIn</code>(37)</td><td>负库存、计价方式不统一、异常余额</td><td>负库存须业务补单，不得手工调平</td></tr><tr><td>未结工单与在制</td><td><code>ProActualCost</code>、<code>19.工单实际成本核算</code>、<code>CostExpenditure</code>；<strong>注意 <code>IMS.WIP</code> 是立库物流，不是财务 WIP</strong></td><td>工单跨期未结案串入在制成本</td><td>切换前清洗或单独挂账标识</td></tr><tr><td>成本计算任务</td><td><code>CostCalculation</code> 仅 Jenkins 任务触发+锁+状态查询，无 ERP 内算法</td><td>误以为已有成本引擎</td><td>按从零新建对待</td></tr><tr><td>固定资产</td><td><code>PrintFiveReg/FixedAssetsReg</code>（申购登记）、<code>Fixed</code>（结报同步 OA）；<code>EquipmentDepreciation</code> 为设备折旧入生产成本</td><td>无资产卡片、原值/累计折旧/减值/年限字段缺失</td><td>存量卡片补录清单 + 与设备折旧口径对齐</td></tr><tr><td>业务关账</td><td><code>CloseAccount</code>(18 文件)、<code>Get_Close_Account</code></td><td>业务/存货关账与财务结账混淆</td><td>明确保留业务关账，财务结账另建</td></tr></tbody></table></div>
+<h2>三、取数 SQL 骨架（只读，先验证字段）</h2>
+<p>```sql -- 步骤 1：确认实际对象与字段 EXEC sp_help &#x27;dbo.invt_common&#x27;; EXEC sp_help &#x27;dbo.InvtPriceSet&#x27;; -- 工单实际成本、资产申购登记表名以 Models/VoionERP.Models/ 实体类为准</p>
+<p>-- 步骤 2：负库存/异常余额检测（列名待核实后补全） -- SELECT companyid, 物料编码, 仓库, SUM(数量) AS qty, SUM(金额) AS amt -- FROM &lt;确认后的存货表&gt; GROUP BY companyid, 物料编码, 仓库 -- HAVING SUM(数量) &lt; 0;</p>
+<pre><code>
+## 四、差异调节模板（待填）
+
+| 公司 | 盘点项 | ERP 业务数 | 金蝶/财务账数 | 差异 | 差异原因 | 处理结论 | 责任人 |
+|---|---|---|---|---|---|---|---|
+| 各公司 | 负库存 SKU 数 | 待填 | — | — | 未入库/错出库 | 业务补单 | 待填 |
+| 各公司 | 未结工单数/金额 | 待填 | 待填 | 待填 | 跨期在制 | 单独标识或结案 | 待填 |
+| 各公司 | 资产卡片缺失字段率 | 待填 | 待填 | 待填 | 原值/累计折旧/年限 | 补录清单 | 待填 |
+
+## 五、Codex 任务卡（只读分析）
+
+```text
+任务：生成存货/工单/资产期初盘点只读取数脚本
+工程根：D:/Develop/VoionCode/VoionCode
+
+上下文：AGENTS.md、docs/架构分层与约束.md、本文件
+实现步骤：
+1. 在 Models/VoionERP.Models/ 中定位存货、工单实际成本、资产申购登记相关实体类，列出真实表名与关键字段。
+2. 在 SQL/ 下新建只读脚本 20261231_fi_opening_inv_cost_asset_query.sql，参数 @companyid，输出：负库存清单、异常余额清单、未结工单清单、资产卡片字段缺失统计骨架。
+3. 所有列名必须先从实体类或 sp_help 核实，禁止猜测字段名；不确定处标注 TODO 待 DBA 确认。
+4. 禁止 UPDATE/DELETE/INSERT。
+验收：只读脚本可编译/执行；输出表头与本文件第四节模板一致。</code></pre>
+<h2>六、签字栏</h2>
+<div class="tablewrap"><table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:150px"><col style="width:150px"></colgroup><thead><tr><th>角色</th><th>姓名</th><th>签字</th><th>日期</th></tr></thead><tbody><tr><td>财务负责人</td><td>（待填）</td><td></td><td></td></tr><tr><td>开发员 C</td><td>（待填）</td><td></td><td></td></tr></tbody></table></div></div></div></body></html>
